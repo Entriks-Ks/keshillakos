@@ -41,6 +41,7 @@ const ChatBlock_1 = require("./models/ChatBlock");
 const PlatformFeedback_1 = require("./models/PlatformFeedback");
 const Call_1 = require("./models/Call");
 const EmailVerificationCode_1 = require("./models/EmailVerificationCode");
+const emailVerificationService_1 = require("./services/emailVerificationService");
 const notification_routes_1 = __importDefault(require("./routes/notification.routes"));
 const publicCache_1 = require("./middleware/publicCache");
 const app = (0, express_1.default)();
@@ -107,6 +108,7 @@ async function start() {
         }
         process.exit(1);
     }
+    (0, emailVerificationService_1.logEmailVerificationConfig)();
     const server = http_1.default.createServer(app);
     const io = (0, socketServer_1.attachRealtimeSocket)(server);
     (0, chatSocket_1.registerChatHandlers)(io);

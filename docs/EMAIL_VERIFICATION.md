@@ -30,7 +30,8 @@ All require `Authorization: Bearer <Firebase ID token>` and work for unverified 
 
 Errors are `{ message, code, retryAfterSeconds?, attemptsRemaining? }` with codes `OTP_FORMAT`, `OTP_INVALID`,
 `OTP_EXPIRED`, `OTP_TOO_MANY_ATTEMPTS`, `RESEND_COOLDOWN`, `SEND_LIMIT`, `EMAIL_DELIVERY_FAILED`, `RATE_LIMITED`,
-`EMAIL_ALREADY_VERIFIED`. Every other `requireAuth` route (and the Socket.IO handshake) answers
+`EMAIL_ALREADY_VERIFIED`, `VERIFICATION_UNAVAILABLE` (503, server misconfigured). Unexpected failures return
+`500 { message: 'Server error', ref }`; `ref` matches the server log line. Every other `requireAuth` route (and the Socket.IO handshake) answers
 `403 { code: 'EMAIL_NOT_VERIFIED' }` for pending accounts. `GET /api/auth/me` stays available.
 
 ## Security rules
@@ -59,7 +60,7 @@ sign-up for the same address). A Firebase identity with no `User` record is trea
 | `RESEND_API_KEY` | yes | Resend API key with sending access. Backend only. |
 | `EMAIL_FROM` | yes | Sender on a domain verified in Resend, e.g. `Këshillohu <no-reply@your-domain>`. |
 | `FRONTEND_URL` | yes | Web app origin for the link in the email (defaults to `http://localhost:5173`). |
-| `EMAIL_OTP_SECRET` | production | Long random secret. Without it, production refuses to issue codes; development uses a per-process secret. Rotating it invalidates outstanding codes only. |
+| `EMAIL_OTP_SECRET` | recommended | Long random secret used to hash codes. If unset, the key is derived from `RESEND_API_KEY` (so rotating that key also invalidates outstanding codes). With neither set, production answers `503 VERIFICATION_UNAVAILABLE`; development uses a per-process secret. |
 | `TRUST_PROXY` | behind a proxy | Express `trust proxy` value (`1`, `true`, or trusted addresses). |
 
 ### Resend setup
@@ -69,4 +70,15 @@ sign-up for the same address). A Firebase identity with no `User` record is trea
 2. Create an API key under **API Keys** with *Sending access* (optionally restricted to that domain).
 3. Set `RESEND_API_KEY`, `EMAIL_FROM` (an address on the verified domain) and `FRONTEND_URL` in the backend
    environment, plus `EMAIL_OTP_SECRET` and, if applicable, `TRUST_PROXY`.
-4. Restart the backend. Register a test account and check the email arrives; Resend's **Emails** log shows deliveries.
+4. Restart the backend and check the startup line `[email-verification] config: …` in the logs: it says which
+   settings are present (never their values). Then register a test account and check the email arrives; Resend's **Emails** log shows deliveries.
+
+## Diagnosing production failures
+
+- Startup logs one `[email-verification] config:` line (key present or missing, sender domain, frontend URL, hashing-key
+  source, `TRUST_PROXY`), plus a warning when running on Render without `TRUST_PROXY`.
+- Every verification failure that is not a normal user error is logged as
+  `[email-verification] <METHOD> <path> failed (ref <id>): <ErrorType>[<code>]: <message>` with a few stack frames.
+  Email addresses, 6-digit numbers and Resend keys are redacted; request bodies are never logged.
+- Resend rejections are logged as `[email-verification] delivery failed: …` with Resend's reason (for example an
+  unverified sender domain) and answered `503 EMAIL_DELIVERY_FAILED`.

@@ -88,6 +88,7 @@ export const API_ERROR_KEYS: Readonly<Record<string, string>> = {
   'Prit pak para se të kërkosh një kod të ri': 'apiErrors.otpResendCooldown',
   'Ke kërkuar shumë kode. Provo përsëri më vonë': 'apiErrors.otpSendLimit',
   'Email-i me kodin nuk u dërgua. Provo sërish pas pak': 'apiErrors.otpDeliveryFailed',
+  'Verifikimi i email-it nuk është i disponueshëm për momentin. Provo sërish pas pak': 'apiErrors.verificationUnavailable',
   'Shumë kërkesa. Provo përsëri më vonë': 'apiErrors.tooManyRequests',
   'Shumë tentativa. Provo më vonë': 'apiErrors.tooManyAttempts',
   'Hyrja dështoi': 'apiErrors.loginFailed',

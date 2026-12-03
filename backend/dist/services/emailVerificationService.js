@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.EmailVerificationError = exports.EMAIL_VERIFICATION_MESSAGES = exports.MAX_SENDS_PER_WINDOW = exports.SEND_WINDOW_MS = exports.MAX_VERIFY_ATTEMPTS = exports.RESEND_COOLDOWN_MS = exports.OTP_TTL_MS = exports.OTP_LENGTH = void 0;
+exports.logEmailVerificationConfig = logEmailVerificationConfig;
 exports.generateOtp = generateOtp;
 exports.isOtpFormat = isOtpFormat;
 exports.issueVerificationCode = issueVerificationCode;
@@ -12,6 +13,7 @@ const node_crypto_1 = require("node:crypto");
 const EmailVerificationCode_1 = require("../models/EmailVerificationCode");
 const User_1 = require("../models/User");
 const emailService_1 = require("./emailService");
+const safeErrorLog_1 = require("./safeErrorLog");
 const verificationCodeEmail_1 = require("./emailTemplates/verificationCodeEmail");
 exports.OTP_LENGTH = 6;
 exports.OTP_TTL_MS = 10 * 60 * 1000;
@@ -35,6 +37,7 @@ exports.EMAIL_VERIFICATION_MESSAGES = {
     SEND_LIMIT: 'Ke kërkuar shumë kode. Provo përsëri më vonë',
     EMAIL_DELIVERY_FAILED: 'Email-i me kodin nuk u dërgua. Provo sërish pas pak',
     RATE_LIMITED: 'Shumë kërkesa. Provo përsëri më vonë',
+    VERIFICATION_UNAVAILABLE: 'Verifikimi i email-it nuk është i disponueshëm për momentin. Provo sërish pas pak',
 };
 const STATUS = {
     EMAIL_NOT_VERIFIED: 403,
@@ -47,6 +50,7 @@ const STATUS = {
     SEND_LIMIT: 429,
     EMAIL_DELIVERY_FAILED: 503,
     RATE_LIMITED: 429,
+    VERIFICATION_UNAVAILABLE: 503,
 };
 class EmailVerificationError extends Error {
     constructor(code, extra = {}) {
@@ -68,25 +72,70 @@ class EmailVerificationError extends Error {
 }
 exports.EmailVerificationError = EmailVerificationError;
 /* ── Hashing ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
+const DERIVED_PEPPER_LABEL = 'keshillohu/email-verification/otp-pepper/v1';
 let devSecret = null;
-let warnedDevSecret = false;
+let derivedSecret = null;
+const warned = new Set();
+function warnOnce(key, message) {
+    if (warned.has(key))
+        return;
+    warned.add(key);
+    console.warn(message);
+}
+function otpSecretSource() {
+    if (process.env.EMAIL_OTP_SECRET?.trim())
+        return 'EMAIL_OTP_SECRET';
+    if (process.env.RESEND_API_KEY?.trim())
+        return 'derived-from-RESEND_API_KEY';
+    return process.env.NODE_ENV === 'production' ? 'missing' : 'development-random';
+}
 /**
  * Codes are stored as HMAC-SHA256 keyed with a server-side secret (a "pepper"), so a database leak alone cannot be
- * brute-forced over the 10^6 code space. Production refuses to issue codes without `EMAIL_OTP_SECRET`.
+ * brute-forced over the 10^6 code space. `EMAIL_OTP_SECRET` is preferred. Without it the key is derived from
+ * `RESEND_API_KEY`, which is also server-only, stable across restarts and instances, and always present when emails
+ * can be sent at all. Only when neither is configured does production refuse (a typed 503, never an unhandled 500).
  */
 function otpSecret() {
     const configured = process.env.EMAIL_OTP_SECRET?.trim();
     if (configured)
         return Buffer.from(configured, 'utf8');
+    const resendKey = process.env.RESEND_API_KEY?.trim();
+    if (resendKey) {
+        warnOnce('derived', '[email-verification] EMAIL_OTP_SECRET is not set; deriving the code-hashing key from RESEND_API_KEY. Set EMAIL_OTP_SECRET to keep the two independent.');
+        if (!derivedSecret || derivedSecret.from !== resendKey) {
+            derivedSecret = { from: resendKey, key: (0, node_crypto_1.createHmac)('sha256', resendKey).update(DERIVED_PEPPER_LABEL).digest() };
+        }
+        return derivedSecret.key;
+    }
     if (process.env.NODE_ENV === 'production') {
-        throw new emailService_1.EmailDeliveryError('EMAIL_OTP_SECRET is not configured');
+        console.error('[email-verification] cannot hash codes: neither EMAIL_OTP_SECRET nor RESEND_API_KEY is configured.');
+        throw new EmailVerificationError('VERIFICATION_UNAVAILABLE');
     }
-    if (!warnedDevSecret) {
-        warnedDevSecret = true;
-        console.warn('[email-verification] EMAIL_OTP_SECRET is not set; using a per-process development secret.');
-    }
+    warnOnce('dev', '[email-verification] EMAIL_OTP_SECRET is not set; using a per-process development secret.');
     devSecret ?? (devSecret = (0, node_crypto_1.randomBytes)(32));
     return devSecret;
+}
+/**
+ * Logs (once, at startup) which settings the verification flow will use, without printing any secret, so a broken
+ * deployment is visible in the host's logs before the first user hits it.
+ */
+function logEmailVerificationConfig() {
+    const from = process.env.EMAIL_FROM?.trim();
+    const fromDomain = from?.match(/@([^\s>]+)>?\s*$/)?.[1];
+    const lines = [
+        `RESEND_API_KEY ${process.env.RESEND_API_KEY?.trim() ? 'set' : 'MISSING'}`,
+        `EMAIL_FROM ${from ? `set (domain ${fromDomain ?? 'unparsed'})` : 'MISSING'}`,
+        `FRONTEND_URL ${process.env.FRONTEND_URL?.trim() ? (0, emailService_1.frontendUrl)() : `not set (links use ${(0, emailService_1.frontendUrl)()})`}`,
+        `code hashing key: ${otpSecretSource()}`,
+        `TRUST_PROXY ${process.env.TRUST_PROXY?.trim() || 'not set'}`,
+    ];
+    console.log(`[email-verification] config: ${lines.join('; ')}`);
+    if (process.env.NODE_ENV === 'production' && (!process.env.RESEND_API_KEY?.trim() || !from)) {
+        console.error('[email-verification] RESEND_API_KEY and EMAIL_FROM are required in production; verification emails cannot be sent.');
+    }
+    if (process.env.RENDER && !process.env.TRUST_PROXY?.trim()) {
+        console.warn('[email-verification] Running on Render without TRUST_PROXY: per-IP rate limits see the proxy address, so all clients share one limit. Set TRUST_PROXY.');
+    }
 }
 function hashCode(uid, codeId, code) {
     return (0, node_crypto_1.createHmac)('sha256', otpSecret()).update(`${uid}:${codeId}:${code}`).digest('hex');
@@ -119,6 +168,7 @@ function isDuplicateKeyError(err) {
 async function issueVerificationCode(input) {
     const now = input.now ?? new Date();
     const email = normalizeEmail(input.email);
+    otpSecret(); // fail fast (typed) on missing configuration, before any state changes
     const existing = await EmailVerificationCode_1.EmailVerificationCode.findOne({ email });
     let windowStartedAt = now;
     let sendsInWindow = 1;
@@ -180,8 +230,8 @@ async function issueVerificationCode(input) {
         await (0, emailService_1.sendEmail)({ to: email, subject: message.subject, html: message.html, text: message.text, idempotencyKey: `email-verification/${codeId}` });
     }
     catch (err) {
-        // Never log the code or provider payloads; the reason string is provider-side only.
-        console.error('[email-verification] delivery failed:', err instanceof Error ? err.message : 'unknown error');
+        // Never log the code or provider payloads; the reason is redacted (providers may quote the recipient).
+        console.error(`[email-verification] delivery failed: ${(0, safeErrorLog_1.describeError)(err, 0)}`);
         await EmailVerificationCode_1.EmailVerificationCode.updateOne({ email, codeId }, {
             $set: {
                 expiresAt: now,
@@ -203,6 +253,7 @@ async function issueVerificationCode(input) {
 async function verifyEmailCode(input) {
     if (!isOtpFormat(input.code))
         throw new EmailVerificationError('OTP_FORMAT');
+    otpSecret(); // a configuration problem must not burn one of the user's attempts
     const now = input.now ?? new Date();
     const email = normalizeEmail(input.email);
     const claimed = await EmailVerificationCode_1.EmailVerificationCode.findOneAndUpdate({ email, uid: input.uid, consumedAt: null, expiresAt: { $gt: now }, attempts: { $lt: exports.MAX_VERIFY_ATTEMPTS } }, { $inc: { attempts: 1 } }, { new: true });

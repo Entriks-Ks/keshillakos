@@ -36,6 +36,7 @@ import { ChatBlock } from './models/ChatBlock'
 import { PlatformFeedback } from './models/PlatformFeedback'
 import { Call } from './models/Call'
 import { EmailVerificationCode } from './models/EmailVerificationCode'
+import { logEmailVerificationConfig } from './services/emailVerificationService'
 import notificationRoutes from './routes/notification.routes'
 import { publicCache } from './middleware/publicCache'
 
@@ -121,6 +122,7 @@ async function start() {
     process.exit(1)
   }
 
+  logEmailVerificationConfig()
   const server = http.createServer(app)
   const io = attachRealtimeSocket(server)
   registerChatHandlers(io)

@@ -13,6 +13,7 @@ export const VERIFICATION_ERROR_CODES = [
   'SEND_LIMIT',
   'EMAIL_DELIVERY_FAILED',
   'RATE_LIMITED',
+  'VERIFICATION_UNAVAILABLE',
 ] as const
 
 /** `verifyEmail.errors.<CODE>` for a known backend code, otherwise null (callers fall back to the API message). */

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { Router, type Request, type Response } from 'express'
 import { Types } from 'mongoose'
 import { z } from 'zod'
@@ -23,6 +24,7 @@ import {
   firebaseUpdateDisplayName,
   firebaseVerifyIdToken,
 } from '../services/firebaseAuth'
+import { describeError } from '../services/safeErrorLog'
 import {
   deleteUpload,
   imageUpload,
@@ -128,13 +130,17 @@ function bearerToken(req: Request) {
   return header?.startsWith('Bearer ') ? header.slice(7).trim() : ''
 }
 
-function sendVerificationError(res: Response, err: unknown) {
+function sendVerificationError(req: Request, res: Response, err: unknown) {
   if (err instanceof EmailVerificationError) {
+    if (err.status >= 500) console.error(`[email-verification] ${req.method} ${req.originalUrl} -> ${err.status} ${err.code}`)
     if (err.retryAfterSeconds !== undefined) res.setHeader('Retry-After', String(err.retryAfterSeconds))
     return res.status(err.status).json(err.toJSON())
   }
-  console.error('[email-verification] unexpected error:', err instanceof Error ? err.message : err)
-  return res.status(500).json({ message: 'Server error' })
+  // `ref` ties the client's error to this log line. The log carries the error type, message and stack frames
+  // (redacted), never the request body, the code or the user's email.
+  const ref = randomUUID().slice(0, 8)
+  console.error(`[email-verification] ${req.method} ${req.originalUrl} failed (ref ${ref}): ${describeError(err)}`)
+  return res.status(500).json({ message: 'Server error', ref })
 }
 
 export type EmailVerificationStart = {
@@ -154,7 +160,7 @@ async function startEmailVerification(user: { uid: string; email: string }, loca
       return { required: true, sent: false, resendAvailableInSeconds: err.retryAfterSeconds ?? 0 }
     }
     if (!(err instanceof EmailVerificationError)) {
-      console.error('[email-verification] could not issue code:', err instanceof Error ? err.message : err)
+      console.error(`[email-verification] could not issue the sign-up code: ${describeError(err)}`)
     }
     return { required: true, sent: false, deliveryFailed: true, resendAvailableInSeconds: 0 }
   }
@@ -255,7 +261,7 @@ router.get('/email-verification/status', requireAuthAllowUnverified, async (req,
     const status = await verificationStatus({ uid: req.user!.uid, email: req.user!.email })
     return res.json({ emailVerified: false, email: req.user!.email, ...status })
   } catch (err) {
-    return sendVerificationError(res, err)
+    return sendVerificationError(req, res, err)
   }
 })
 
@@ -272,7 +278,7 @@ router.post('/email-verification/send', sendIpLimit, requireAuthAllowUnverified,
       resendAvailableInSeconds: Math.ceil(RESEND_COOLDOWN_MS / 1000),
     })
   } catch (err) {
-    return sendVerificationError(res, err)
+    return sendVerificationError(req, res, err)
   }
 })
 
@@ -284,7 +290,7 @@ router.post('/email-verification/verify', verifyIpLimit, requireAuthAllowUnverif
     if (!user) return res.status(404).json({ message: 'Llogaria nuk u gjet' })
     return res.json({ user: publicUser(user) })
   } catch (err) {
-    return sendVerificationError(res, err)
+    return sendVerificationError(req, res, err)
   }
 })
 
@@ -301,7 +307,7 @@ router.delete('/email-verification/account', discardIpLimit, requireAuthAllowUnv
     return res.status(204).end()
   } catch (err) {
     if (err instanceof FirebaseAuthError) return res.status(400).json({ message: err.message })
-    return sendVerificationError(res, err)
+    return sendVerificationError(req, res, err)
   }
 })
 

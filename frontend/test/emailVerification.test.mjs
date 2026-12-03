@@ -62,6 +62,7 @@ test('backend verification messages are translated through apiErrors', () => {
     'Ke kërkuar shumë kode. Provo përsëri më vonë',
     'Email-i me kodin nuk u dërgua. Provo sërish pas pak',
     'Shumë kërkesa. Provo përsëri më vonë',
+    'Verifikimi i email-it nuk është i disponueshëm për momentin. Provo sërish pas pak',
   ]
   for (const message of messages) {
     const translation = apiErrorTranslation(message)

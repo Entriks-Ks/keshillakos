@@ -1,5 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+const node_crypto_1 = require("node:crypto");
 const express_1 = require("express");
 const mongoose_1 = require("mongoose");
 const zod_1 = require("zod");
@@ -9,6 +10,7 @@ const User_1 = require("../models/User");
 const emailVerificationService_1 = require("../services/emailVerificationService");
 const verificationCodeEmail_1 = require("../services/emailTemplates/verificationCodeEmail");
 const firebaseAuth_1 = require("../services/firebaseAuth");
+const safeErrorLog_1 = require("../services/safeErrorLog");
 const mediaService_1 = require("../services/mediaService");
 const userService_1 = require("../services/userService");
 const profileCompletionService_1 = require("../services/profileCompletionService");
@@ -66,14 +68,19 @@ function bearerToken(req) {
     const header = req.headers.authorization;
     return header?.startsWith('Bearer ') ? header.slice(7).trim() : '';
 }
-function sendVerificationError(res, err) {
+function sendVerificationError(req, res, err) {
     if (err instanceof emailVerificationService_1.EmailVerificationError) {
+        if (err.status >= 500)
+            console.error(`[email-verification] ${req.method} ${req.originalUrl} -> ${err.status} ${err.code}`);
         if (err.retryAfterSeconds !== undefined)
             res.setHeader('Retry-After', String(err.retryAfterSeconds));
         return res.status(err.status).json(err.toJSON());
     }
-    console.error('[email-verification] unexpected error:', err instanceof Error ? err.message : err);
-    return res.status(500).json({ message: 'Server error' });
+    // `ref` ties the client's error to this log line. The log carries the error type, message and stack frames
+    // (redacted), never the request body, the code or the user's email.
+    const ref = (0, node_crypto_1.randomUUID)().slice(0, 8);
+    console.error(`[email-verification] ${req.method} ${req.originalUrl} failed (ref ${ref}): ${(0, safeErrorLog_1.describeError)(err)}`);
+    return res.status(500).json({ message: 'Server error', ref });
 }
 /** Sends the first code after sign-up. Never throws: the account exists either way and the screen can resend. */
 async function startEmailVerification(user, locale) {
@@ -86,7 +93,7 @@ async function startEmailVerification(user, locale) {
             return { required: true, sent: false, resendAvailableInSeconds: err.retryAfterSeconds ?? 0 };
         }
         if (!(err instanceof emailVerificationService_1.EmailVerificationError)) {
-            console.error('[email-verification] could not issue code:', err instanceof Error ? err.message : err);
+            console.error(`[email-verification] could not issue the sign-up code: ${(0, safeErrorLog_1.describeError)(err)}`);
         }
         return { required: true, sent: false, deliveryFailed: true, resendAvailableInSeconds: 0 };
     }
@@ -179,7 +186,7 @@ router.get('/email-verification/status', auth_1.requireAuthAllowUnverified, asyn
         return res.json({ emailVerified: false, email: req.user.email, ...status });
     }
     catch (err) {
-        return sendVerificationError(res, err);
+        return sendVerificationError(req, res, err);
     }
 });
 router.post('/email-verification/send', sendIpLimit, auth_1.requireAuthAllowUnverified, sendAccountLimit, async (req, res) => {
@@ -198,7 +205,7 @@ router.post('/email-verification/send', sendIpLimit, auth_1.requireAuthAllowUnve
         });
     }
     catch (err) {
-        return sendVerificationError(res, err);
+        return sendVerificationError(req, res, err);
     }
 });
 router.post('/email-verification/verify', verifyIpLimit, auth_1.requireAuthAllowUnverified, verifyAccountLimit, async (req, res) => {
@@ -212,7 +219,7 @@ router.post('/email-verification/verify', verifyIpLimit, auth_1.requireAuthAllow
         return res.json({ user: publicUser(user) });
     }
     catch (err) {
-        return sendVerificationError(res, err);
+        return sendVerificationError(req, res, err);
     }
 });
 /**
@@ -231,7 +238,7 @@ router.delete('/email-verification/account', discardIpLimit, auth_1.requireAuthA
     catch (err) {
         if (err instanceof firebaseAuth_1.FirebaseAuthError)
             return res.status(400).json({ message: err.message });
-        return sendVerificationError(res, err);
+        return sendVerificationError(req, res, err);
     }
 });
 router.post('/login', async (req, res) => {
