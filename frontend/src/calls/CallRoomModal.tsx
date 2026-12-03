@@ -198,6 +198,7 @@ export default function CallRoomModal() {
   const [peerShareSurface, setPeerShareSurface] = useState<ShareSurface>('unknown')
   const localShareSurfaceRef = useRef<ShareSurface | null>(null)
   const localScreenPreviewRef = useRef<HTMLVideoElement | null>(null)
+  const [isPreviewExpanded, setIsPreviewExpanded] = useState(false)
   const [isRecording, setIsRecording] = useState(false)
   const [recordingSeconds, setRecordingSeconds] = useState(0)
   const [peerIsRecording, setPeerIsRecording] = useState(false)
@@ -577,6 +578,7 @@ export default function CallRoomModal() {
         surfaceSwitching: 'include',
       })
       setIsScreenSharing(next)
+      setIsPreviewExpanded(false)
       if (next) {
         const surface = getLocalShareSurface(room)
         localShareSurfaceRef.current = surface
@@ -810,8 +812,29 @@ export default function CallRoomModal() {
 
         {/* Preview of what the other participant sees from our screen */}
         {isScreenSharing && (
-          <div className="call-share-preview">
-            <video ref={localScreenPreviewRef} autoPlay playsInline muted />
+          <div className={`call-share-preview${isPreviewExpanded ? ' is-expanded' : ''}`}>
+            <div className="call-share-preview-head">
+              <ScreenShare size={14} />
+              <span className="call-share-preview-title">
+                {t('calls.room.sharingWhat', { what: t(`calls.room.surface.${localShareSurface}`) })}
+              </span>
+              <button
+                type="button"
+                className="call-share-preview-btn"
+                onClick={() => setIsPreviewExpanded((v) => !v)}
+                aria-label={isPreviewExpanded ? t('calls.room.previewShrink') : t('calls.room.previewExpand')}
+                title={isPreviewExpanded ? t('calls.room.previewShrink') : t('calls.room.previewExpand')}
+              >
+                {isPreviewExpanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+              </button>
+            </div>
+            <video
+              ref={localScreenPreviewRef}
+              autoPlay
+              playsInline
+              muted
+              onClick={() => setIsPreviewExpanded((v) => !v)}
+            />
             <span className="call-share-preview-label">
               {t('calls.room.peerSeesThis', { name: activeCall.peer.name })}
             </span>
