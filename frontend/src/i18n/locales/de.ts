@@ -1874,6 +1874,8 @@ const de = {
       sharingWhat: 'Du teilst {{what}}',
       peerSharingWhat: '{{name}} teilt {{what}}',
       peerSeesThis: '{{name}} sieht das',
+      previewExpand: 'Vorschau vergrößern',
+      previewShrink: 'Vorschau verkleinern',
       surface: {
         monitor: 'den gesamten Bildschirm',
         window: 'ein Fenster',

@@ -1874,6 +1874,8 @@ const sq = {
       sharingWhat: 'Po ndan {{what}}',
       peerSharingWhat: '{{name}} po ndan {{what}}',
       peerSeesThis: '{{name}} sheh këtë',
+      previewExpand: 'Zmadho pamjen',
+      previewShrink: 'Zvogëlo pamjen',
       surface: {
         monitor: 'të gjithë ekranin',
         window: 'një dritare',
