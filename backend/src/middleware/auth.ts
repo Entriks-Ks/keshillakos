@@ -121,6 +121,23 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   }
 }
 
+/**
+ * Attaches req.user when a valid token is sent, but never rejects the request: public routes use it to tailor the
+ * response (e.g. `isMine` on anonymous community posts) while staying readable by guests.
+ */
+export async function optionalAuth(req: Request, res: Response, next: NextFunction) {
+  if (!req.headers.authorization?.startsWith('Bearer ')) return next()
+  const passthrough = {
+    status: () => ({
+      json: () => {
+        req.user = undefined
+        next()
+      },
+    }),
+  } as unknown as Response
+  return requireAuth(req, passthrough, next)
+}
+
 export function requireRole(...roles: UserRole[]) {
   return (req: Request, res: Response, next: NextFunction) => {
     if (!req.user) {

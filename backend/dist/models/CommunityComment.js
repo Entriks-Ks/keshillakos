@@ -41,6 +41,7 @@ const communityCommentSchema = new mongoose_1.Schema({
     authorName: { type: String, required: true, trim: true },
     authorRole: { type: String, default: 'user' },
     authorPhoto: { type: String, default: '' },
+    anonymous: { type: Boolean, default: false },
     content: { type: String, required: true, trim: true, minlength: 2, maxlength: 2000 },
     suggestedPrice: { type: String, trim: true, default: '' },
     suggestedProviderUid: { type: String, trim: true, default: '' },

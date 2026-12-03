@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.requireAuth = requireAuth;
+exports.optionalAuth = optionalAuth;
 exports.requireRole = requireRole;
 const firebaseAuth_1 = require("../services/firebaseAuth");
 const userService_1 = require("../services/userService");
@@ -80,6 +81,23 @@ async function requireAuth(req, res, next) {
             message: err instanceof Error ? err.message : 'Autentifikim i dështuar',
         });
     }
+}
+/**
+ * Attaches req.user when a valid token is sent, but never rejects the request: public routes use it to tailor the
+ * response (e.g. `isMine` on anonymous community posts) while staying readable by guests.
+ */
+async function optionalAuth(req, res, next) {
+    if (!req.headers.authorization?.startsWith('Bearer '))
+        return next();
+    const passthrough = {
+        status: () => ({
+            json: () => {
+                req.user = undefined;
+                next();
+            },
+        }),
+    };
+    return requireAuth(req, passthrough, next);
 }
 function requireRole(...roles) {
     return (req, res, next) => {

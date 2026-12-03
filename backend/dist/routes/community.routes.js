@@ -5,9 +5,10 @@ const auth_1 = require("../middleware/auth");
 const CommunityPost_1 = require("../models/CommunityPost");
 const CommunityComment_1 = require("../models/CommunityComment");
 const Notification_1 = require("../models/Notification");
+const communityPrivacy_1 = require("../services/communityPrivacy");
 const router = (0, express_1.Router)();
 // GET /api/community/posts - List community posts with filters
-router.get('/posts', async (req, res) => {
+router.get('/posts', auth_1.optionalAuth, async (req, res) => {
     try {
         const { category, city, status, search, sort = 'recent', page = '1', limit = '15', } = req.query;
         const pageNum = Math.max(1, parseInt(String(page), 10) || 1);
@@ -47,7 +48,7 @@ router.get('/posts', async (req, res) => {
             CommunityPost_1.CommunityPost.countDocuments(filter),
         ]);
         res.json({
-            posts,
+            posts: posts.map((post) => (0, communityPrivacy_1.toPublicAuthored)(post, req.user)),
             total,
             page: pageNum,
             totalPages: Math.ceil(total / limitNum) || 1,
@@ -59,13 +60,13 @@ router.get('/posts', async (req, res) => {
     }
 });
 // GET /api/community/posts/:id - Single post
-router.get('/posts/:id', async (req, res) => {
+router.get('/posts/:id', auth_1.optionalAuth, async (req, res) => {
     try {
         const post = await CommunityPost_1.CommunityPost.findById(req.params.id).lean();
         if (!post) {
             return res.status(404).json({ message: 'Postimi nuk u gjet' });
         }
-        res.json(post);
+        res.json((0, communityPrivacy_1.toPublicAuthored)(post, req.user));
     }
     catch (err) {
         res.status(500).json({ message: 'Gabim gjatë ngarkimit të postimit' });
@@ -76,6 +77,10 @@ router.post('/posts', auth_1.requireAuth, async (req, res) => {
     try {
         const user = req.user;
         const { title, content, category, city, budget } = req.body;
+        const anonymous = req.body.anonymous === true;
+        if (anonymous && !(0, communityPrivacy_1.canPostAnonymously)(user)) {
+            return res.status(403).json({ message: 'Ekspertët dhe kompanitë nuk mund të postojnë anonimisht' });
+        }
         if (!title || typeof title !== 'string' || title.trim().length < 5) {
             return res.status(400).json({ message: 'Titulli duhet të ketë së paku 5 karaktere' });
         }
@@ -91,6 +96,7 @@ router.post('/posts', auth_1.requireAuth, async (req, res) => {
             authorName: user.name || 'Përdorues',
             authorRole: user.activeContext || user.role || 'user',
             authorPhoto: user.profilePhoto || '',
+            anonymous,
             title: title.trim(),
             content: content.trim(),
             category: cat,
@@ -100,7 +106,7 @@ router.post('/posts', auth_1.requireAuth, async (req, res) => {
             commentsCount: 0,
             status: 'open',
         });
-        res.status(201).json(post);
+        res.status(201).json((0, communityPrivacy_1.toPublicAuthored)(post, user));
     }
     catch (err) {
         console.error('Error creating community post:', err);
@@ -125,7 +131,7 @@ router.patch('/posts/:id/status', auth_1.requireAuth, async (req, res) => {
         }
         post.status = status;
         await post.save();
-        res.json(post);
+        res.json((0, communityPrivacy_1.toPublicAuthored)(post, user));
     }
     catch (err) {
         res.status(500).json({ message: 'Gabim gjatë përditësimit të statusit' });
@@ -180,12 +186,17 @@ router.post('/posts/:id/like', auth_1.requireAuth, async (req, res) => {
     }
 });
 // GET /api/community/posts/:id/comments - List comments for post
-router.get('/posts/:id/comments', async (req, res) => {
+router.get('/posts/:id/comments', auth_1.optionalAuth, async (req, res) => {
     try {
-        const comments = await CommunityComment_1.CommunityComment.find({ postId: req.params.id })
-            .sort({ createdAt: 1 })
-            .lean();
-        res.json(comments);
+        const [post, comments] = await Promise.all([
+            CommunityPost_1.CommunityPost.findById(req.params.id).select('authorUid').lean(),
+            CommunityComment_1.CommunityComment.find({ postId: req.params.id }).sort({ createdAt: 1 }).lean(),
+        ]);
+        res.json(comments.map((comment) => ({
+            ...(0, communityPrivacy_1.toPublicAuthored)(comment, req.user),
+            // Lets readers follow an anonymous asker's replies in the thread without revealing who they are.
+            byPostAuthor: !!post && comment.authorUid === post.authorUid,
+        })));
     }
     catch (err) {
         console.error('Error fetching comments:', err);
@@ -197,6 +208,10 @@ router.post('/posts/:id/comments', auth_1.requireAuth, async (req, res) => {
     try {
         const user = req.user;
         const { content, suggestedPrice, suggestedProviderUid, suggestedProviderName } = req.body;
+        const anonymous = req.body.anonymous === true;
+        if (anonymous && !(0, communityPrivacy_1.canPostAnonymously)(user)) {
+            return res.status(403).json({ message: 'Ekspertët dhe kompanitë nuk mund të komentojnë anonimisht' });
+        }
         if (!content || typeof content !== 'string' || content.trim().length < 2) {
             return res.status(400).json({ message: 'Komenti duhet të ketë së paku 2 karaktere' });
         }
@@ -210,6 +225,7 @@ router.post('/posts/:id/comments', auth_1.requireAuth, async (req, res) => {
             authorName: user.name || 'Përdorues',
             authorRole: user.activeContext || user.role || 'user',
             authorPhoto: user.profilePhoto || '',
+            anonymous,
             content: content.trim(),
             suggestedPrice: typeof suggestedPrice === 'string' ? suggestedPrice.trim().slice(0, 50) : '',
             suggestedProviderUid: typeof suggestedProviderUid === 'string' ? suggestedProviderUid.trim() : '',
@@ -223,7 +239,7 @@ router.post('/posts/:id/comments', auth_1.requireAuth, async (req, res) => {
             Notification_1.Notification.create({
                 recipientUid: post.authorUid,
                 type: 'community_comment',
-                title: `${user.name || 'Një anëtar'} komentoi në kërkesën tënde`,
+                title: `${anonymous ? communityPrivacy_1.ANONYMOUS_AUTHOR_NAME : user.name || 'Një anëtar'} komentoi në kërkesën tënde`,
                 body: content.trim().slice(0, 120),
                 href: `/komuniteti#post-${post._id}`,
                 eventKey: `comm-comment-${comment._id}`,
@@ -231,7 +247,7 @@ router.post('/posts/:id/comments', auth_1.requireAuth, async (req, res) => {
                 console.warn('Failed to dispatch community comment notification:', notifErr);
             });
         }
-        res.status(201).json(comment);
+        res.status(201).json({ ...(0, communityPrivacy_1.toPublicAuthored)(comment, user), byPostAuthor: comment.authorUid === post.authorUid });
     }
     catch (err) {
         console.error('Error creating comment:', err);

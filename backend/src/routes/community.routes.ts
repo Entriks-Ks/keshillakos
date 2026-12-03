@@ -1,13 +1,14 @@
 import { Router, type Request, type Response } from 'express'
-import { requireAuth } from '../middleware/auth'
+import { optionalAuth, requireAuth } from '../middleware/auth'
 import { CommunityPost, type CommunityCategory } from '../models/CommunityPost'
 import { CommunityComment } from '../models/CommunityComment'
 import { Notification } from '../models/Notification'
+import { ANONYMOUS_AUTHOR_NAME, canPostAnonymously, toPublicAuthored } from '../services/communityPrivacy'
 
 const router = Router()
 
 // GET /api/community/posts - List community posts with filters
-router.get('/posts', async (req: Request, res: Response) => {
+router.get('/posts', optionalAuth, async (req: Request, res: Response) => {
   try {
     const {
       category,
@@ -62,7 +63,7 @@ router.get('/posts', async (req: Request, res: Response) => {
     ])
 
     res.json({
-      posts,
+      posts: posts.map((post) => toPublicAuthored(post, req.user)),
       total,
       page: pageNum,
       totalPages: Math.ceil(total / limitNum) || 1,
@@ -74,13 +75,13 @@ router.get('/posts', async (req: Request, res: Response) => {
 })
 
 // GET /api/community/posts/:id - Single post
-router.get('/posts/:id', async (req: Request, res: Response) => {
+router.get('/posts/:id', optionalAuth, async (req: Request, res: Response) => {
   try {
     const post = await CommunityPost.findById(req.params.id).lean()
     if (!post) {
       return res.status(404).json({ message: 'Postimi nuk u gjet' })
     }
-    res.json(post)
+    res.json(toPublicAuthored(post, req.user))
   } catch (err) {
     res.status(500).json({ message: 'Gabim gjatë ngarkimit të postimit' })
   }
@@ -91,6 +92,11 @@ router.post('/posts', requireAuth, async (req: Request, res: Response) => {
   try {
     const user = req.user!
     const { title, content, category, city, budget } = req.body
+    const anonymous = req.body.anonymous === true
+
+    if (anonymous && !canPostAnonymously(user)) {
+      return res.status(403).json({ message: 'Ekspertët dhe kompanitë nuk mund të postojnë anonimisht' })
+    }
 
     if (!title || typeof title !== 'string' || title.trim().length < 5) {
       return res.status(400).json({ message: 'Titulli duhet të ketë së paku 5 karaktere' })
@@ -110,6 +116,7 @@ router.post('/posts', requireAuth, async (req: Request, res: Response) => {
       authorName: user.name || 'Përdorues',
       authorRole: user.activeContext || user.role || 'user',
       authorPhoto: user.profilePhoto || '',
+      anonymous,
       title: title.trim(),
       content: content.trim(),
       category: cat,
@@ -120,7 +127,7 @@ router.post('/posts', requireAuth, async (req: Request, res: Response) => {
       status: 'open',
     })
 
-    res.status(201).json(post)
+    res.status(201).json(toPublicAuthored(post, user))
   } catch (err) {
     console.error('Error creating community post:', err)
     res.status(500).json({ message: 'Gabim gjatë krijimit të postimit' })
@@ -150,7 +157,7 @@ router.patch('/posts/:id/status', requireAuth, async (req: Request, res: Respons
     post.status = status
     await post.save()
 
-    res.json(post)
+    res.json(toPublicAuthored(post, user))
   } catch (err) {
     res.status(500).json({ message: 'Gabim gjatë përditësimit të statusit' })
   }
@@ -211,13 +218,20 @@ router.post('/posts/:id/like', requireAuth, async (req: Request, res: Response) 
 })
 
 // GET /api/community/posts/:id/comments - List comments for post
-router.get('/posts/:id/comments', async (req: Request, res: Response) => {
+router.get('/posts/:id/comments', optionalAuth, async (req: Request, res: Response) => {
   try {
-    const comments = await CommunityComment.find({ postId: req.params.id })
-      .sort({ createdAt: 1 })
-      .lean()
+    const [post, comments] = await Promise.all([
+      CommunityPost.findById(req.params.id).select('authorUid').lean(),
+      CommunityComment.find({ postId: req.params.id }).sort({ createdAt: 1 }).lean(),
+    ])
 
-    res.json(comments)
+    res.json(
+      comments.map((comment) => ({
+        ...toPublicAuthored(comment, req.user),
+        // Lets readers follow an anonymous asker's replies in the thread without revealing who they are.
+        byPostAuthor: !!post && comment.authorUid === post.authorUid,
+      })),
+    )
   } catch (err) {
     console.error('Error fetching comments:', err)
     res.status(500).json({ message: 'Gabim gjatë marrjes së komenteve' })
@@ -229,6 +243,11 @@ router.post('/posts/:id/comments', requireAuth, async (req: Request, res: Respon
   try {
     const user = req.user!
     const { content, suggestedPrice, suggestedProviderUid, suggestedProviderName } = req.body
+    const anonymous = req.body.anonymous === true
+
+    if (anonymous && !canPostAnonymously(user)) {
+      return res.status(403).json({ message: 'Ekspertët dhe kompanitë nuk mund të komentojnë anonimisht' })
+    }
 
     if (!content || typeof content !== 'string' || content.trim().length < 2) {
       return res.status(400).json({ message: 'Komenti duhet të ketë së paku 2 karaktere' })
@@ -245,6 +264,7 @@ router.post('/posts/:id/comments', requireAuth, async (req: Request, res: Respon
       authorName: user.name || 'Përdorues',
       authorRole: user.activeContext || user.role || 'user',
       authorPhoto: user.profilePhoto || '',
+      anonymous,
       content: content.trim(),
       suggestedPrice: typeof suggestedPrice === 'string' ? suggestedPrice.trim().slice(0, 50) : '',
       suggestedProviderUid: typeof suggestedProviderUid === 'string' ? suggestedProviderUid.trim() : '',
@@ -260,7 +280,7 @@ router.post('/posts/:id/comments', requireAuth, async (req: Request, res: Respon
       Notification.create({
         recipientUid: post.authorUid,
         type: 'community_comment',
-        title: `${user.name || 'Një anëtar'} komentoi në kërkesën tënde`,
+        title: `${anonymous ? ANONYMOUS_AUTHOR_NAME : user.name || 'Një anëtar'} komentoi në kërkesën tënde`,
         body: content.trim().slice(0, 120),
         href: `/komuniteti#post-${post._id}`,
         eventKey: `comm-comment-${comment._id}`,
@@ -269,7 +289,7 @@ router.post('/posts/:id/comments', requireAuth, async (req: Request, res: Respon
       })
     }
 
-    res.status(201).json(comment)
+    res.status(201).json({ ...toPublicAuthored(comment, user), byPostAuthor: comment.authorUid === post.authorUid })
   } catch (err) {
     console.error('Error creating comment:', err)
     res.status(500).json({ message: 'Gabim gjatë krijimit të komentit' })

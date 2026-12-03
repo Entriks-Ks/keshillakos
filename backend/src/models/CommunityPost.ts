@@ -15,6 +15,8 @@ export interface CommunityPostDoc extends Document {
   authorName: string
   authorRole: string
   authorPhoto?: string
+  /** Hide the author's name and photo from everyone except admins. authorUid is still stored for ownership/moderation. */
+  anonymous: boolean
   title: string
   content: string
   category: CommunityCategory
@@ -33,6 +35,7 @@ const communityPostSchema = new Schema<CommunityPostDoc>(
     authorName: { type: String, required: true, trim: true },
     authorRole: { type: String, default: 'user' },
     authorPhoto: { type: String, default: '' },
+    anonymous: { type: Boolean, default: false },
     title: { type: String, required: true, trim: true, maxlength: 180 },
     content: { type: String, required: true, trim: true, minlength: 10, maxlength: 3000 },
     category: {

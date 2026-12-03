@@ -40,6 +40,7 @@ const AdminFeedbackPanel = lazy(() => import('./dashboard/AdminFeedbackPanel'))
 const AdminReportsPanel = lazy(() => import('./dashboard/AdminReportsPanel'))
 const DashboardRedirect = lazy(() => import('./pages/DashboardRedirect'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
+const HowItWorksPage = lazy(() => import('./pages/HowItWorksPage'))
 const PlansPage = lazy(() => import('./pages/PlansPage'))
 const LegalPage = lazy(() => import('./pages/LegalPage'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
@@ -106,6 +107,7 @@ export default function App() {
             {/* Public pages: one route per language, built from src/routes/routeMap.ts. */}
             {localizedRoutes('home', <HomePage />)}
             {localizedRoutes('about', <AboutPage />)}
+            {localizedRoutes('howItWorks', <HowItWorksPage />)}
             {localizedRoutes('plans', <PlansPage />)}
             {localizedRoutes('terms', <LegalPage kind="terms" />)}
             {localizedRoutes('privacy', <LegalPage kind="privacy" />)}

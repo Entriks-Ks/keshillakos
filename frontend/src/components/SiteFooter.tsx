@@ -21,7 +21,7 @@ export default function SiteFooter() {
       links: [
         { label: t('footer.explore'), to: routePath('home', { hash: 'categories' }) },
         { label: t('footer.offers'), to: routePath('services') },
-        { label: t('footer.how'), to: routePath('home', { hash: 'how' }) },
+        { label: t('footer.how'), to: routePath('howItWorks') },
       ],
     },
     {
@@ -35,7 +35,7 @@ export default function SiteFooter() {
     {
       title: t('footer.support'),
       links: [
-        { label: t('footer.how'), to: routePath('home', { hash: 'how' }) },
+        { label: t('footer.how'), to: routePath('howItWorks') },
         { label: t('footer.create'), to: routePath('register') },
       ],
     },

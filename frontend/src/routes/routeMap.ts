@@ -28,6 +28,7 @@ export type RouteKey =
   | 'aiAssistant'
   | 'plans'
   | 'about'
+  | 'howItWorks'
   | 'terms'
   | 'privacy'
   | 'cookies'
@@ -62,6 +63,7 @@ export const ROUTES: Record<RouteKey, RouteDefinition> = {
   aiAssistant: { paths: { sq: '/ai-asistenti', en: '/ai-assistant', de: '/ki-assistent' }, seo: 'translated' },
   plans: { paths: { sq: '/planet', en: '/plans', de: '/tarife' }, seo: 'translated' },
   about: { paths: { sq: '/rreth-nesh', en: '/about', de: '/ueber-uns' }, seo: 'translated' },
+  howItWorks: { paths: { sq: '/si-funksionon', en: '/how-it-works', de: '/so-funktionierts' }, seo: 'translated' },
   terms: { paths: { sq: '/kushtet', en: '/terms', de: '/agb' }, seo: 'translated' },
   privacy: { paths: { sq: '/privatesia', en: '/privacy', de: '/datenschutz' }, seo: 'translated' },
   cookies: { paths: { sq: '/cookies', en: '/cookies', de: '/cookies' }, seo: 'translated' },

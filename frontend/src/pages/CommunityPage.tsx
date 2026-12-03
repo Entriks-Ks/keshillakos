@@ -31,6 +31,7 @@ import {
   MessageSquareText,
   ShieldCheck,
   TrendingUp,
+  VenetianMask,
 } from 'lucide-react'
 import { Button, toast } from '@heroui/react'
 import { Trans, useTranslation } from 'react-i18next'
@@ -144,6 +145,40 @@ function formatRelativeTime(dateStr: string, t: TFunction): string {
   } catch {
     return t('community.time.recently')
   }
+}
+
+/** Avatar + name for a post/comment author, hiding both when the item is anonymous. */
+function AuthorIdentity({
+  item,
+  size = 'sm',
+}: {
+  item: { authorUid: string; authorName: string; authorPhoto?: string; authorRole: string; anonymous?: boolean }
+  size?: 'sm' | 'md'
+}) {
+  const { t } = useTranslation()
+  // The server only leaves authorUid on anonymous items for admins.
+  const hidden = item.anonymous && !item.authorUid
+  if (hidden) {
+    return (
+      <>
+        <span className={`kk-comm-anon-avatar is-${size}`} aria-hidden>
+          <VenetianMask size={size === 'md' ? 18 : 14} />
+        </span>
+        <strong>{t('community.anon.name')}</strong>
+      </>
+    )
+  }
+  return (
+    <>
+      <ProfileAvatar src={item.authorPhoto} seed={item.authorUid} alt={item.authorName} size={size} />
+      <strong>{item.authorName}</strong>
+      {item.anonymous ? (
+        <span className="kk-comm-anon-pill" title={t('community.anon.adminNote')}>
+          <VenetianMask size={11} aria-hidden /> {t('community.anon.name')}
+        </span>
+      ) : null}
+    </>
+  )
 }
 
 function RoleBadge({ role }: { role?: string }) {
@@ -274,6 +309,7 @@ export default function CommunityPage() {
   const [newCity, setNewCity] = useState('Prishtinë')
   const [newBudget, setNewBudget] = useState('')
   const [submittingPost, setSubmittingPost] = useState(false)
+  const [newAnonymous, setNewAnonymous] = useState(false)
 
   // Comments state
   const [expandedComments, setExpandedComments] = useState<Record<string, boolean>>({})
@@ -283,6 +319,7 @@ export default function CommunityPage() {
   const [commentPrice, setCommentPrice] = useState<Record<string, string>>({})
   const [commentProvider, setCommentProvider] = useState<Record<string, string>>({})
   const [submittingComment, setSubmittingComment] = useState<Record<string, boolean>>({})
+  const [commentAnonymous, setCommentAnonymous] = useState<Record<string, boolean>>({})
 
   const hasActiveFilters =
     selectedCategory !== 'all' || selectedCity !== ALL_CITIES || searchQuery.trim() !== ''
@@ -380,6 +417,7 @@ export default function CommunityPage() {
         category: newCategory,
         city: newCity,
         budget: newBudget.trim(),
+        anonymous: canBeAnonymous && newAnonymous,
       })
       toast.success(t('community.toast.postCreated'))
       setPosts((prev) => [created, ...prev])
@@ -388,6 +426,7 @@ export default function CommunityPage() {
       setNewTitle('')
       setNewContent('')
       setNewBudget('')
+      setNewAnonymous(false)
       setIsPublisherExpanded(false)
     } catch (err: any) {
       toast.danger(err?.response?.data?.message || t('community.toast.postFailed'))
@@ -466,6 +505,7 @@ export default function CommunityPage() {
         content: text,
         suggestedPrice: (commentPrice[postId] || '').trim(),
         suggestedProviderName: (commentProvider[postId] || '').trim(),
+        anonymous: canBeAnonymous && !!commentAnonymous[postId],
       })
 
       setCommentsMap((prev) => ({
@@ -533,6 +573,8 @@ export default function CommunityPage() {
   const firstName = user?.name?.trim().split(/\s+/)[0] || ''
   const activeCategory = categoryOf(selectedCategory)
   const isAdmin = !!user && (user.role === 'admin' || !!user.roles?.includes('admin'))
+  // Mirrors the server rule: only regular members may hide their name; experts and companies answer as themselves.
+  const canBeAnonymous = !!user && (user.activeContext || user.role || 'user') === 'user'
 
   return (
     <div className="kk-community-page">
@@ -610,7 +652,13 @@ export default function CommunityPage() {
               {user ? (
                 <>
                   <div className="kk-comm-composer-head">
-                    <ProfileAvatar src={user.profilePhoto} seed={user.uid} alt={user.name} size="md" />
+                    {isPublisherExpanded && newAnonymous && canBeAnonymous ? (
+                      <span className="kk-comm-anon-avatar is-md" aria-hidden>
+                        <VenetianMask size={18} />
+                      </span>
+                    ) : (
+                      <ProfileAvatar src={user.profilePhoto} seed={user.uid} alt={user.name} size="md" />
+                    )}
                     {!isPublisherExpanded ? (
                       <button
                         type="button"
@@ -757,6 +805,24 @@ export default function CommunityPage() {
                           </div>
                         </div>
                       </div>
+
+                      {canBeAnonymous ? (
+                        <label className={`kk-comm-anon-toggle ${newAnonymous ? 'is-on' : ''}`}>
+                          <input
+                            type="checkbox"
+                            checked={newAnonymous}
+                            onChange={(e) => setNewAnonymous(e.target.checked)}
+                          />
+                          <span className="kk-comm-anon-switch" aria-hidden />
+                          <span className="kk-comm-anon-toggle-icon" aria-hidden>
+                            <VenetianMask size={18} />
+                          </span>
+                          <span className="kk-comm-anon-toggle-copy">
+                            <strong>{t('community.anon.postLabel')}</strong>
+                            <span>{t('community.anon.postHint')}</span>
+                          </span>
+                        </label>
+                      ) : null}
 
                       <div className="kk-comm-form-actions">
                         <span className="kk-comm-form-hint">
@@ -956,7 +1022,7 @@ export default function CommunityPage() {
               ) : (
                 posts.map((post, index) => {
                   const hasLiked = !!user && post.likes?.includes(user.uid)
-                  const isAuthor = !!user && user.uid === post.authorUid
+                  const isAuthor = post.isMine ?? (!!user && user.uid === post.authorUid)
                   const isResolved = post.status === 'resolved'
                   const areCommentsOpen = !!expandedComments[post._id]
                   const commentsList = commentsMap[post._id] || []
@@ -1026,14 +1092,8 @@ export default function CommunityPage() {
                         {/* Author + budget */}
                         <div className="kk-comm-post-byline">
                           <div className="kk-comm-post-author">
-                            <ProfileAvatar
-                              src={post.authorPhoto}
-                              seed={post.authorUid}
-                              alt={post.authorName}
-                              size="sm"
-                            />
-                            <strong>{post.authorName}</strong>
-                            <RoleBadge role={post.authorRole} />
+                            <AuthorIdentity item={post} />
+                            {post.anonymous && !post.authorUid ? null : <RoleBadge role={post.authorRole} />}
                           </div>
                           {post.budget && (
                             <span className="kk-comm-budget-ticket">
@@ -1127,7 +1187,8 @@ export default function CommunityPage() {
                             ) : (
                               <ol className="kk-comm-comments-list">
                                 {commentsList.map((comm) => {
-                                  const isCommAuthor = !!user && user.uid === comm.authorUid
+                                  const isCommAuthor = comm.isMine ?? (!!user && user.uid === comm.authorUid)
+                                  const commHidden = comm.anonymous && !comm.authorUid
                                   const commLiked = !!user && comm.likes?.includes(user.uid)
                                   const isExpert = comm.authorRole === 'provider' || comm.authorRole === 'company'
 
@@ -1137,12 +1198,18 @@ export default function CommunityPage() {
                                       className={`kk-comm-comment-item ${isExpert ? 'is-expert-comment' : ''}`}
                                     >
                                       <div className="kk-comm-comment-avatar">
-                                        <ProfileAvatar
-                                          src={comm.authorPhoto}
-                                          seed={comm.authorUid}
-                                          alt={comm.authorName}
-                                          size="sm"
-                                        />
+                                        {commHidden ? (
+                                          <span className="kk-comm-anon-avatar is-sm" aria-hidden>
+                                            <VenetianMask size={14} />
+                                          </span>
+                                        ) : (
+                                          <ProfileAvatar
+                                            src={comm.authorPhoto}
+                                            seed={comm.authorUid}
+                                            alt={comm.authorName}
+                                            size="sm"
+                                          />
+                                        )}
                                       </div>
                                       <div className="kk-comm-comment-content-box">
                                         {isExpert && (
@@ -1152,8 +1219,17 @@ export default function CommunityPage() {
                                         )}
                                         <div className="kk-comm-comment-author-bar">
                                           <div className="kk-comm-author-left">
-                                            <strong>{comm.authorName}</strong>
-                                            <RoleBadge role={comm.authorRole} />
+                                            <strong>{commHidden ? t('community.anon.name') : comm.authorName}</strong>
+                                            {comm.anonymous && !commHidden ? (
+                                              <span className="kk-comm-anon-pill" title={t('community.anon.adminNote')}>
+                                                <VenetianMask size={11} aria-hidden /> {t('community.anon.name')}
+                                              </span>
+                                            ) : null}
+                                            {comm.byPostAuthor ? (
+                                              <span className="kk-comm-op-pill">{t('community.anon.postAuthor')}</span>
+                                            ) : commHidden ? null : (
+                                              <RoleBadge role={comm.authorRole} />
+                                            )}
                                             <span className="kk-comm-comment-date">
                                               {formatRelativeTime(comm.createdAt, t)}
                                             </span>
@@ -1238,12 +1314,18 @@ export default function CommunityPage() {
                                 onSubmit={(e) => handleAddComment(post._id, e)}
                                 className="kk-comm-new-comment-form"
                               >
-                                <ProfileAvatar
-                                  src={user.profilePhoto}
-                                  seed={user.uid}
-                                  alt={user.name}
-                                  size="sm"
-                                />
+                                {canBeAnonymous && commentAnonymous[post._id] ? (
+                                  <span className="kk-comm-anon-avatar is-sm" aria-hidden>
+                                    <VenetianMask size={14} />
+                                  </span>
+                                ) : (
+                                  <ProfileAvatar
+                                    src={user.profilePhoto}
+                                    seed={user.uid}
+                                    alt={user.name}
+                                    size="sm"
+                                  />
+                                )}
                                 <div className="kk-comm-comment-input-wrap">
                                   <textarea
                                     rows={2}
@@ -1286,6 +1368,23 @@ export default function CommunityPage() {
                                         className="kk-comm-mini-input"
                                       />
                                     </label>
+
+                                    {canBeAnonymous ? (
+                                      <label
+                                        className={`kk-comm-anon-chip ${commentAnonymous[post._id] ? 'is-on' : ''}`}
+                                        title={t('community.anon.commentHint')}
+                                      >
+                                        <input
+                                          type="checkbox"
+                                          checked={!!commentAnonymous[post._id]}
+                                          onChange={(e) =>
+                                            setCommentAnonymous((prev) => ({ ...prev, [post._id]: e.target.checked }))
+                                          }
+                                        />
+                                        <VenetianMask size={14} aria-hidden />
+                                        <span>{t('community.anon.commentLabel')}</span>
+                                      </label>
+                                    ) : null}
 
                                     <Button
                                       type="submit"
