@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Button, FieldError, Input, Label, TextField, toast } from '@heroui/react'
 import { ArrowRight, Building2, Eye, EyeOff, Scale, UserRound } from 'lucide-react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { useAuth } from '../auth/AuthContext'
 import AuthShowcase from '../components/AuthShowcase'
@@ -40,9 +40,11 @@ export default function RegisterPage() {
   const { t } = useTranslation()
   const { register } = useAuth()
   const navigate = useNavigate()
+  // "Use a different email" on the verification screen returns here with the names already entered.
+  const prefill = (useLocation().state as { prefill?: { firstName?: string; lastName?: string } } | null)?.prefill
   const [step, setStep] = useState<1 | 2>(1)
-  const [firstName, setFirstName] = useState('')
-  const [lastName, setLastName] = useState('')
+  const [firstName, setFirstName] = useState(prefill?.firstName ?? '')
+  const [lastName, setLastName] = useState(prefill?.lastName ?? '')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -87,8 +89,8 @@ export default function RegisterPage() {
     setSubmitting(true)
     try {
       await register(result.data.firstName, result.data.lastName, result.data.email, result.data.password)
-      toast.success(t('register.success'))
-      navigate('/dashboard', { replace: true })
+      // The account stays inactive until the emailed code is confirmed.
+      navigate(routePath('verifyEmail'), { replace: true })
     } catch (err) {
       toast.danger(getErrorMessage(err))
     } finally {

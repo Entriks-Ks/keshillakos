@@ -12,6 +12,7 @@ import i18n from '../i18n'
 import {
   changePassword as changePasswordRequest,
   API_BASE_URL,
+  discardUnverifiedAccount,
   fetchMe,
   loginUser,
   loginWithGoogleToken,
@@ -21,20 +22,28 @@ import {
   uploadProfilePhoto as uploadProfilePhotoRequest,
   type AuthUser,
   type DashboardContext,
+  type EmailVerificationStart,
   type ProfileUpdatePayload,
 } from '../api/auth'
 
 type AuthContextValue = {
+  /** The signed-in, email-verified account. Null while a sign-up verification is pending. */
   user: AuthUser | null
+  /** A signed-in account that still has to confirm its email (the server rejects it everywhere else). */
+  pendingVerification: AuthUser | null
   loading: boolean
-  login: (email: string, password: string) => Promise<void>
+  login: (email: string, password: string) => Promise<AuthUser>
   loginWithGoogle: () => Promise<boolean>
   register: (
     firstName: string,
     lastName: string,
     email: string,
     password: string,
-  ) => Promise<void>
+  ) => Promise<EmailVerificationStart | undefined>
+  /** Stores the account returned by a successful code verification. */
+  completeEmailVerification: (verified: AuthUser) => void
+  /** Deletes the unverified sign-up and signs out, so the person can register with another address. */
+  discardPendingRegistration: () => Promise<void>
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>
   updateProfile: (payload: ProfileUpdatePayload) => Promise<AuthUser>
   uploadProfilePhoto: (file: File) => Promise<AuthUser>
@@ -94,7 +103,9 @@ function initialSession(): { user: AuthUser | null; loading: boolean } {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [initial] = useState(initialSession)
-  const [user, setUserState] = useState<AuthUser | null>(initial.user)
+  const [session, setUserState] = useState<AuthUser | null>(initial.user)
+  const user = session && session.emailVerified !== false ? session : null
+  const pendingVerification = session && session.emailVerified === false ? session : null
   const [loading, setLoading] = useState(initial.loading)
 
   const setUser = useCallback((next: AuthUser | null) => {
@@ -145,6 +156,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const data = await loginUser({ email, password })
     localStorage.setItem('token', data.token)
     setUser(data.user)
+    return data.user
   }, [setUser])
 
   const loginWithGoogle = useCallback(async () => {
@@ -173,12 +185,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(
     async (firstName: string, lastName: string, email: string, password: string) => {
-      const data = await registerUser({ firstName, lastName, email, password })
+      const data = await registerUser({ firstName, lastName, email, password, locale: i18n.language })
       localStorage.setItem('token', data.token)
       setUser(data.user)
+      return data.emailVerification
     },
-    [],
+    [setUser],
   )
+
+  const completeEmailVerification = useCallback((verified: AuthUser) => {
+    setUser({ ...verified, emailVerified: true })
+  }, [setUser])
+
+  const discardPendingRegistration = useCallback(async () => {
+    await discardUnverifiedAccount()
+    clearSession()
+    setUserState(null)
+  }, [])
 
   const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
     const data = await changePasswordRequest({ currentPassword, newPassword })
@@ -218,10 +241,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       user,
+      pendingVerification,
       loading,
       login,
       loginWithGoogle,
       register,
+      completeEmailVerification,
+      discardPendingRegistration,
       changePassword,
       updateProfile,
       uploadProfilePhoto,
@@ -231,10 +257,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }),
     [
       user,
+      pendingVerification,
       loading,
       login,
       loginWithGoogle,
       register,
+      completeEmailVerification,
+      discardPendingRegistration,
       changePassword,
       updateProfile,
       uploadProfilePhoto,

@@ -2,6 +2,7 @@ import type { Server as HttpServer } from 'http'
 import { Server } from 'socket.io'
 import { firebaseVerifyIdToken } from './firebaseAuth'
 import { findUserByUid } from './userService'
+import { EMAIL_VERIFICATION_MESSAGES } from './emailVerificationService'
 import { setRealtimeServer } from './realtime'
 import { registerPresence } from './presenceSocket'
 
@@ -36,6 +37,9 @@ export function attachRealtimeSocket(httpServer: HttpServer) {
       const dbUser = await findUserByUid(firebaseUser.localId)
       if (dbUser && dbUser.accountStatus && dbUser.accountStatus !== 'active') {
         return next(new Error('Llogaria nuk është aktive'))
+      }
+      if (!dbUser || !dbUser.emailVerified) {
+        return next(new Error(EMAIL_VERIFICATION_MESSAGES.EMAIL_NOT_VERIFIED))
       }
 
       const user: SocketUser = {

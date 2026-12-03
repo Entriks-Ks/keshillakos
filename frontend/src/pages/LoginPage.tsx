@@ -45,7 +45,11 @@ export default function LoginPage() {
     setFieldErrors({})
     setSubmitting(true)
     try {
-      await login(email, password)
+      const signedIn = await login(email, password)
+      if (signedIn.emailVerified === false) {
+        navigate(routePath('verifyEmail'), { replace: true })
+        return
+      }
       toast.success(t('auth.hello'))
       navigate('/dashboard', { replace: true })
     } catch (err) {
