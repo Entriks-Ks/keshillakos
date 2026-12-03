@@ -7,6 +7,8 @@ import {
   type RemoteTrack,
   type TrackPublication,
   type RemoteParticipant,
+  type Participant,
+  type LocalTrackPublication,
 } from 'livekit-client'
 import {
   Mic,
@@ -22,6 +24,8 @@ import {
   Radio,
   Wifi,
   WifiOff,
+  ScreenShare,
+  ScreenShareOff,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import ProfileAvatar from '../components/ProfileAvatar'
@@ -49,12 +53,20 @@ export default function CallRoomModal() {
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [videoDevices, setVideoDevices] = useState<MediaDeviceInfo[]>([])
   const [currentDeviceIndex, setCurrentDeviceIndex] = useState(0)
+  const [isScreenSharing, setIsScreenSharing] = useState(false)
+  const [hasRemoteScreen, setHasRemoteScreen] = useState(false)
+  // Screen capture is only available on desktop browsers (not on iOS / most mobile browsers).
+  const canShareScreen =
+    typeof navigator !== 'undefined' &&
+    typeof navigator.mediaDevices?.getDisplayMedia === 'function'
 
   // Elements and room references
   const containerRef = useRef<HTMLDivElement | null>(null)
   const remoteVideoRef = useRef<HTMLVideoElement | null>(null)
   const localVideoRef = useRef<HTMLVideoElement | null>(null)
   const remoteAudioRef = useRef<HTMLAudioElement | null>(null)
+  const remoteScreenRef = useRef<HTMLVideoElement | null>(null)
+  const remoteScreenAudioRef = useRef<HTMLAudioElement | null>(null)
   const roomRef = useRef<Room | null>(null)
 
   // Format call duration MM:SS or HH:MM:SS
@@ -131,7 +143,16 @@ export default function CallRoomModal() {
 
         // Helper to attach tracks safely
         const attachTrack = (track: RemoteTrack) => {
-          if (track.kind === Track.Kind.Video) {
+          if (track.source === Track.Source.ScreenShare) {
+            if (remoteScreenRef.current) {
+              track.attach(remoteScreenRef.current)
+            }
+            setHasRemoteScreen(true)
+          } else if (track.source === Track.Source.ScreenShareAudio) {
+            if (remoteScreenAudioRef.current) {
+              track.attach(remoteScreenAudioRef.current)
+            }
+          } else if (track.kind === Track.Kind.Video) {
             if (remoteVideoRef.current) {
               track.attach(remoteVideoRef.current)
             }
@@ -153,23 +174,42 @@ export default function CallRoomModal() {
 
         room.on(RoomEvent.TrackUnsubscribed, (track: RemoteTrack) => {
           track.detach()
-          if (track.kind === Track.Kind.Video) {
+          if (track.source === Track.Source.ScreenShare) {
+            setHasRemoteScreen(false)
+          } else if (track.kind === Track.Kind.Video) {
             setHasRemoteVideo(false)
           }
         })
 
-        room.on(RoomEvent.TrackMuted, (pub: TrackPublication) => {
-          if (pub.kind === Track.Kind.Video) {
+        // TrackMuted/TrackUnmuted also fire for our own tracks, so ignore the local participant.
+        room.on(RoomEvent.TrackMuted, (pub: TrackPublication, participant: Participant) => {
+          if (participant.isLocal) return
+          if (pub.source === Track.Source.ScreenShare) {
+            setHasRemoteScreen(false)
+          } else if (pub.kind === Track.Kind.Video) {
             setHasRemoteVideo(false)
           }
         })
 
-        room.on(RoomEvent.TrackUnmuted, (pub: TrackPublication) => {
-          if (pub.kind === Track.Kind.Video) {
+        room.on(RoomEvent.TrackUnmuted, (pub: TrackPublication, participant: Participant) => {
+          if (participant.isLocal) return
+          if (pub.source === Track.Source.ScreenShare) {
+            if (pub.track && remoteScreenRef.current) {
+              pub.track.attach(remoteScreenRef.current)
+            }
+            setHasRemoteScreen(true)
+          } else if (pub.kind === Track.Kind.Video) {
             if (pub.track && remoteVideoRef.current) {
               pub.track.attach(remoteVideoRef.current)
             }
             setHasRemoteVideo(true)
+          }
+        })
+
+        // Fired when we stop sharing, including via the browser's own "Stop sharing" bar.
+        room.on(RoomEvent.LocalTrackUnpublished, (pub: LocalTrackPublication) => {
+          if (pub.source === Track.Source.ScreenShare && !isDisposed) {
+            setIsScreenSharing(false)
           }
         })
 
@@ -331,6 +371,26 @@ export default function CallRoomModal() {
     }
   }, [isVoiceOnly])
 
+  // Toggle Screen Share
+  const toggleScreenShare = useCallback(async () => {
+    const room = roomRef.current
+    if (!room) return
+    const next = !isScreenSharing
+    try {
+      await room.localParticipant.setScreenShareEnabled(next, {
+        audio: false,
+        selfBrowserSurface: 'exclude',
+        surfaceSwitching: 'include',
+      })
+      setIsScreenSharing(next)
+    } catch (err: any) {
+      // The user closed the browser's screen picker: not an error.
+      if (err?.name === 'NotAllowedError' || err?.name === 'AbortError') return
+      console.warn('Screen share failed:', err)
+      setPermissionError('calls.room.errors.screenShareFailed')
+    }
+  }, [isScreenSharing])
+
   // Toggle Fullscreen
   const toggleFullscreen = useCallback(() => {
     if (!containerRef.current) return
@@ -356,6 +416,7 @@ export default function CallRoomModal() {
     >
       {/* Hidden remote audio element */}
       <audio ref={remoteAudioRef} autoPlay playsInline />
+      <audio ref={remoteScreenAudioRef} autoPlay playsInline />
 
       {/* Header bar: Peer info, connection status & timer */}
       <header className="call-room-head">
@@ -432,13 +493,41 @@ export default function CallRoomModal() {
       <main className="call-stage-area">
         {/* Remote video element is kept always mounted in DOM so track.attach never misses a null ref */}
         <video
+          ref={remoteScreenRef}
+          className={`call-remote-video call-remote-screen${hasRemoteScreen ? '' : ' is-hidden'}`}
+          aria-label={t('calls.room.peerSharing', { name: activeCall.peer.name })}
+          autoPlay
+          playsInline
+          muted
+        />
+
+        {/* While the peer shares their screen, their camera moves to a small tile */}
+        <video
           ref={remoteVideoRef}
-          className={`call-remote-video${hasRemoteVideo && !isVoiceOnly ? '' : ' is-hidden'}`}
+          className={`call-remote-video${hasRemoteScreen ? ' is-pip' : ''}${hasRemoteVideo && !isVoiceOnly ? '' : ' is-hidden'}`}
+          aria-label={hasRemoteScreen ? t('calls.room.peerCamera', { name: activeCall.peer.name }) : undefined}
           autoPlay
           playsInline
         />
 
-        {(!hasRemoteVideo || isVoiceOnly) && (
+        {hasRemoteScreen && (
+          <div className="call-share-pill is-peer">
+            <ScreenShare size={14} />
+            <span>{t('calls.room.peerSharing', { name: activeCall.peer.name })}</span>
+          </div>
+        )}
+
+        {isScreenSharing && (
+          <div className="call-share-pill" role="status">
+            <ScreenShare size={14} />
+            <span>{t('calls.room.youAreSharing')}</span>
+            <button type="button" className="call-share-pill-btn" onClick={toggleScreenShare}>
+              {t('calls.room.stopShare')}
+            </button>
+          </div>
+        )}
+
+        {!hasRemoteScreen && (!hasRemoteVideo || isVoiceOnly) && (
           <div className="call-voice-only-stage">
             <div className="call-voice-pulse-wrap">
               <div className="call-voice-wave wave-1" />
@@ -524,6 +613,22 @@ export default function CallRoomModal() {
           <Volume2 size={22} />
           <span>{isVoiceOnly ? t('calls.room.voiceOnly') : t('calls.room.videoVoice')}</span>
         </button>
+
+        {/* Screen Share Toggle (desktop browsers only) */}
+        {canShareScreen && (
+          <button
+            type="button"
+            className={`call-ctrl-btn${isScreenSharing ? ' is-active-mode' : ''}`}
+            onClick={toggleScreenShare}
+            disabled={connectionState !== ConnectionState.Connected}
+            aria-pressed={isScreenSharing}
+            aria-label={isScreenSharing ? t('calls.room.stopShareAction') : t('calls.room.shareScreenAction')}
+            title={isScreenSharing ? t('calls.room.stopShareAction') : t('calls.room.shareScreenAction')}
+          >
+            {isScreenSharing ? <ScreenShareOff size={22} /> : <ScreenShare size={22} />}
+            <span>{isScreenSharing ? t('calls.room.stopShare') : t('calls.room.shareScreen')}</span>
+          </button>
+        )}
 
         {/* Mobile camera flip (if 2+ cameras available) */}
         {videoDevices.length > 1 && !isCameraOff && !isVoiceOnly && (

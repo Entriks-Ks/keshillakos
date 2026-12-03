@@ -327,6 +327,72 @@
   background: #020617;
 }
 
+/* Screen share */
+.call-remote-screen {
+  position: absolute;
+  inset: 0;
+}
+
+/* Peer camera shown as a small tile while they share their screen */
+.call-remote-video.is-pip {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 200px;
+  height: 130px;
+  object-fit: cover;
+  border-radius: 16px;
+  z-index: 6;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.call-share-pill {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.92);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.call-share-pill.is-peer {
+  top: auto;
+  bottom: 110px;
+  padding: 6px 12px;
+  background: rgba(15, 23, 42, 0.8);
+}
+
+.call-share-pill-btn {
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  border: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.call-share-pill-btn:hover {
+  background: rgba(255, 255, 255, 0.38);
+}
+
+.call-ctrl-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* Voice-Only Stage */
 .call-voice-only-stage {
   display: flex;
@@ -519,6 +585,18 @@
     width: 120px;
     height: 85px;
     border-radius: 12px;
+  }
+
+  .call-remote-video.is-pip {
+    top: 12px;
+    left: 12px;
+    width: 110px;
+    height: 75px;
+    border-radius: 12px;
+  }
+
+  .call-share-pill.is-peer {
+    bottom: 96px;
   }
 
   .call-controls-dock {
