@@ -36,6 +36,35 @@ import { useCall } from './CallContext'
 import './Call.css'
 
 const RECORDING_MESSAGE = 'call-recording'
+const SCREEN_SHARE_MESSAGE = 'call-screen-share'
+
+/** What the browser says is being captured: a whole screen, one window or one browser tab. */
+type ShareSurface = 'monitor' | 'window' | 'browser' | 'unknown'
+
+function toShareSurface(value: unknown): ShareSurface {
+  return value === 'monitor' || value === 'window' || value === 'browser' ? value : 'unknown'
+}
+
+/** Read which kind of surface our current screen-share track captures. */
+function getLocalShareSurface(room: Room): ShareSurface {
+  const track = room.localParticipant.getTrackPublication(Track.Source.ScreenShare)?.track
+  const settings = track?.mediaStreamTrack.getSettings() as
+    | (MediaTrackSettings & { displaySurface?: string })
+    | undefined
+  return toShareSurface(settings?.displaySurface)
+}
+
+/** Tell the other participant(s) what we are sharing (or that we stopped). */
+async function announceScreenShare(room: Room, surface: ShareSurface | null) {
+  try {
+    const payload = new TextEncoder().encode(
+      JSON.stringify({ type: SCREEN_SHARE_MESSAGE, active: surface !== null, surface }),
+    )
+    await room.localParticipant.publishData(payload, { reliable: true })
+  } catch (err) {
+    console.warn('Could not announce screen share:', err)
+  }
+}
 
 /** Tell the other participant(s) that this call is (no longer) being recorded. */
 async function announceRecording(room: Room, active: boolean) {
@@ -165,6 +194,10 @@ export default function CallRoomModal() {
   const [currentDeviceIndex, setCurrentDeviceIndex] = useState(0)
   const [isScreenSharing, setIsScreenSharing] = useState(false)
   const [hasRemoteScreen, setHasRemoteScreen] = useState(false)
+  const [localShareSurface, setLocalShareSurface] = useState<ShareSurface>('unknown')
+  const [peerShareSurface, setPeerShareSurface] = useState<ShareSurface>('unknown')
+  const localShareSurfaceRef = useRef<ShareSurface | null>(null)
+  const localScreenPreviewRef = useRef<HTMLVideoElement | null>(null)
   const [isRecording, setIsRecording] = useState(false)
   const [recordingSeconds, setRecordingSeconds] = useState(0)
   const [peerIsRecording, setPeerIsRecording] = useState(false)
@@ -303,6 +336,7 @@ export default function CallRoomModal() {
           track.detach()
           if (track.source === Track.Source.ScreenShare) {
             setHasRemoteScreen(false)
+            setPeerShareSurface('unknown')
           } else if (track.kind === Track.Kind.Video) {
             setHasRemoteVideo(false)
           }
@@ -337,6 +371,8 @@ export default function CallRoomModal() {
         room.on(RoomEvent.LocalTrackUnpublished, (pub: LocalTrackPublication) => {
           if (pub.source === Track.Source.ScreenShare && !isDisposed) {
             setIsScreenSharing(false)
+            localShareSurfaceRef.current = null
+            void announceScreenShare(room, null)
           }
         })
 
@@ -345,17 +381,21 @@ export default function CallRoomModal() {
           if (!participant) return
           try {
             const msg = JSON.parse(new TextDecoder().decode(payload))
-            if (msg?.type === RECORDING_MESSAGE && !isDisposed) {
+            if (isDisposed) return
+            if (msg?.type === RECORDING_MESSAGE) {
               setPeerIsRecording(Boolean(msg.active))
+            } else if (msg?.type === SCREEN_SHARE_MESSAGE) {
+              setPeerShareSurface(msg.active ? toShareSurface(msg.surface) : 'unknown')
             }
           } catch {
             // Not one of our messages
           }
         })
 
-        // Someone (re)joined: let them know if we are recording.
+        // Someone (re)joined: let them know if we are recording or sharing.
         room.on(RoomEvent.ParticipantConnected, () => {
           if (recordingRef.current) void announceRecording(room, true)
+          if (localShareSurfaceRef.current) void announceScreenShare(room, localShareSurfaceRef.current)
         })
 
         room.on(RoomEvent.ConnectionStateChanged, (state: ConnectionState) => {
@@ -367,7 +407,10 @@ export default function CallRoomModal() {
         })
 
         room.on(RoomEvent.ParticipantDisconnected, (participant: RemoteParticipant) => {
-          if (!isDisposed) setPeerIsRecording(false)
+          if (!isDisposed) {
+            setPeerIsRecording(false)
+            setPeerShareSurface('unknown')
+          }
           console.log('[CallRoom] Remote participant disconnected:', participant.identity)
         })
 
@@ -534,11 +577,29 @@ export default function CallRoomModal() {
         surfaceSwitching: 'include',
       })
       setIsScreenSharing(next)
+      if (next) {
+        const surface = getLocalShareSurface(room)
+        localShareSurfaceRef.current = surface
+        setLocalShareSurface(surface)
+        void announceScreenShare(room, surface)
+      }
     } catch (err: any) {
       // The user closed the browser's screen picker: not an error.
       if (err?.name === 'NotAllowedError' || err?.name === 'AbortError') return
       console.warn('Screen share failed:', err)
       setPermissionError('calls.room.errors.screenShareFailed')
+    }
+  }, [isScreenSharing])
+
+  // Show the sharer a small preview of exactly what the other side sees
+  useEffect(() => {
+    const room = roomRef.current
+    const el = localScreenPreviewRef.current
+    if (!isScreenSharing || !room || !el) return
+    const track = room.localParticipant.getTrackPublication(Track.Source.ScreenShare)?.videoTrack
+    track?.attach(el)
+    return () => {
+      track?.detach(el)
     }
   }, [isScreenSharing])
 
@@ -628,12 +689,17 @@ export default function CallRoomModal() {
               )}
               {isScreenSharing && (
                 <span className="call-badge is-share">
-                  <ScreenShare size={12} /> {t('calls.room.youAreSharingShort')}
+                  <ScreenShare size={12} />{' '}
+                  {t('calls.room.sharingWhat', { what: t(`calls.room.surface.${localShareSurface}`) })}
                 </span>
               )}
               {hasRemoteScreen && (
                 <span className="call-badge is-share">
-                  <ScreenShare size={12} /> {t('calls.room.screenShareBadge')}
+                  <ScreenShare size={12} />{' '}
+                  {t('calls.room.peerSharingWhat', {
+                    name: activeCall.peer.name,
+                    what: t(`calls.room.surface.${peerShareSurface}`),
+                  })}
                 </span>
               )}
               {isRecording && (
@@ -700,7 +766,10 @@ export default function CallRoomModal() {
         <video
           ref={remoteScreenRef}
           className={`call-remote-video call-remote-screen${hasRemoteScreen ? '' : ' is-hidden'}`}
-          aria-label={t('calls.room.peerSharing', { name: activeCall.peer.name })}
+          aria-label={t('calls.room.peerSharingWhat', {
+            name: activeCall.peer.name,
+            what: t(`calls.room.surface.${peerShareSurface}`),
+          })}
           autoPlay
           playsInline
           muted
@@ -718,17 +787,34 @@ export default function CallRoomModal() {
         {hasRemoteScreen && (
           <div className="call-share-pill is-peer" role="status">
             <ScreenShare size={14} />
-            <span>{t('calls.room.peerSharing', { name: activeCall.peer.name })}</span>
+            <span>
+              {t('calls.room.peerSharingWhat', {
+                name: activeCall.peer.name,
+                what: t(`calls.room.surface.${peerShareSurface}`),
+              })}
+            </span>
           </div>
         )}
 
         {isScreenSharing && (
           <div className={`call-share-pill${hasRemoteScreen ? ' is-stacked' : ''}`} role="status">
             <ScreenShare size={14} />
-            <span>{t('calls.room.youAreSharing')}</span>
+            <span>
+              {t('calls.room.sharingWhat', { what: t(`calls.room.surface.${localShareSurface}`) })}
+            </span>
             <button type="button" className="call-share-pill-btn" onClick={toggleScreenShare}>
               {t('calls.room.stopShare')}
             </button>
+          </div>
+        )}
+
+        {/* Preview of what the other participant sees from our screen */}
+        {isScreenSharing && (
+          <div className="call-share-preview">
+            <video ref={localScreenPreviewRef} autoPlay playsInline muted />
+            <span className="call-share-preview-label">
+              {t('calls.room.peerSeesThis', { name: activeCall.peer.name })}
+            </span>
           </div>
         )}
 
