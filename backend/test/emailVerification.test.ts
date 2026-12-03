@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import http from 'node:http'
-import { after, afterEach, beforeEach, describe, test } from 'node:test'
+import { after, afterEach, beforeEach, describe, mock, test } from 'node:test'
 import express from 'express'
 import type { Model } from 'mongoose'
 import { EmailVerificationCode } from '../src/models/EmailVerificationCode'
@@ -21,6 +21,7 @@ import {
   verifyEmailCode,
 } from '../src/services/emailVerificationService'
 import { verificationCodeEmail } from '../src/services/emailTemplates/verificationCodeEmail'
+import { describeError, redactSensitive } from '../src/services/safeErrorLog'
 import { toPublicUser } from '../src/services/userService'
 
 process.env.FIREBASE_API_KEY = 'test-only-key'
@@ -149,6 +150,40 @@ function seedPendingUser(uid = 'firebase-uid-1', email = 'ana@example.com') {
   users.rows.push({ _id: `user-${uid}`, uid, email, name: 'Ana Krasniqi', role: 'user', roles: ['user'], accountStatus: 'active', emailVerificationStatus: 'pending' })
   return { uid, email }
 }
+
+
+/** Runs `run` with the given env overrides (undefined deletes), restoring the previous values afterwards. */
+async function withEnv(vars: Record<string, string | undefined>, run: () => unknown) {
+  const saved = Object.fromEntries(Object.keys(vars).map((key) => [key, process.env[key]]))
+  const apply = (values: Record<string, string | undefined>) => {
+    for (const [key, value] of Object.entries(values)) {
+      if (value === undefined) delete process.env[key]
+      else process.env[key] = value
+    }
+  }
+  apply(vars)
+  try {
+    await run()
+  } finally {
+    apply(saved)
+  }
+}
+
+/** Captures console output for the duration of `run`. */
+async function captureLogs(run: () => unknown) {
+  const lines: string[] = []
+  const spies = (['log', 'warn', 'error'] as const).map((level) =>
+    mock.method(console, level, (...args: unknown[]) => { lines.push(args.map(String).join(' ')) }),
+  )
+  try {
+    await run()
+  } finally {
+    for (const spy of spies) spy.mock.restore()
+  }
+  return lines
+}
+
+const FAKE_RESEND_KEY = 're_testonly_0123456789abcdef'
 
 /* ── Service ────────────────────────────────────────────────────────────────────────────────────────────────────── */
 
@@ -590,5 +625,138 @@ describe('sign-up verification over HTTP', async () => {
     const refused = await call('DELETE', '/api/auth/email-verification/account', { token: corrected.body.token })
     assert.equal(refused.status, 409)
     assert.equal(users.rows.length, 1)
+  })
+  /* ── Production configuration (regression: "Server error" on the verification screen) ───────────────────────── */
+
+  test('production without EMAIL_OTP_SECRET still registers, sends and verifies (key derived from RESEND_API_KEY)', async () => {
+    await withEnv({ NODE_ENV: 'production', EMAIL_OTP_SECRET: undefined, RESEND_API_KEY: FAKE_RESEND_KEY }, async () => {
+      const res = await register()
+      assert.equal(res.status, 201)
+      assert.deepEqual(res.body.emailVerification, { required: true, sent: true, resendAvailableInSeconds: 60 })
+      const code = lastCode()
+      assert.equal(codes.rows[0].codeHash.includes(code), false)
+
+      const wrong = await call('POST', '/api/auth/email-verification/verify', { token: res.body.token, body: { code: wrongCode(code) } })
+      assert.equal(wrong.status, 400)
+      assert.equal(wrong.body.code, 'OTP_INVALID')
+
+      const verified = await call('POST', '/api/auth/email-verification/verify', { token: res.body.token, body: { code } })
+      assert.equal(verified.status, 200)
+      assert.equal(verified.body.user.emailVerified, true)
+    })
+  })
+
+  test('production with no hashing key answers a typed 503 and changes nothing', async () => {
+    let token = ''
+    await withEnv({ NODE_ENV: 'production', EMAIL_OTP_SECRET: undefined, RESEND_API_KEY: FAKE_RESEND_KEY }, async () => {
+      token = (await register()).body.token
+    })
+    await withEnv({ NODE_ENV: 'production', EMAIL_OTP_SECRET: undefined, RESEND_API_KEY: undefined }, async () => {
+      const logs = await captureLogs(async () => {
+        const verify = await call('POST', '/api/auth/email-verification/verify', { token, body: { code: lastCode() } })
+        assert.equal(verify.status, 503)
+        assert.equal(verify.body.code, 'VERIFICATION_UNAVAILABLE')
+        assert.equal(codes.rows[0].attempts, 0, 'a configuration problem must not burn an attempt')
+
+        const send = await call('POST', '/api/auth/email-verification/send', { token })
+        assert.equal(send.status, 503)
+        assert.equal(send.body.code, 'VERIFICATION_UNAVAILABLE')
+      })
+      assert.equal(outbox.length, 1, 'no further email was sent')
+      assert.ok(logs.some((line) => line.includes('neither EMAIL_OTP_SECRET nor RESEND_API_KEY')))
+      assert.ok(logs.some((line) => line.includes('/email-verification/verify -> 503 VERIFICATION_UNAVAILABLE')))
+    })
+    assert.equal(users.rows[0].emailVerificationStatus, 'pending')
+  })
+
+  test('an unexpected failure returns a reference and logs the cause without the code or email', async () => {
+    const { body } = await register()
+    const code = lastCode()
+    const original = EmailVerificationCode.findOneAndUpdate
+    EmailVerificationCode.findOneAndUpdate = (() => query(async () => {
+      throw Object.assign(new Error(`not authorized on keshillakos to execute command { filter: { email: "ana@example.com" }, code: "${code}" }`), {
+        name: 'MongoServerError',
+        code: 13,
+        codeName: 'Unauthorized',
+      })
+    })) as any
+    let res: Awaited<ReturnType<typeof call>> | undefined
+    const logs = await captureLogs(async () => {
+      res = await call('POST', '/api/auth/email-verification/verify', { token: body.token, body: { code } })
+    })
+    EmailVerificationCode.findOneAndUpdate = original
+
+    assert.equal(res!.status, 500)
+    assert.equal(res!.body.message, 'Server error')
+    assert.match(res!.body.ref, /^[0-9a-f]{8}$/)
+    const line = logs.find((entry) => entry.includes(`ref ${res!.body.ref}`))
+    assert.ok(line, 'the reference appears in the server log')
+    assert.match(line, /POST \/api\/auth\/email-verification\/verify failed/)
+    assert.match(line, /MongoServerError\[13\/Unauthorized\]: not authorized/)
+    assert.match(line, /at /, 'stack frames are kept')
+    for (const entry of logs) {
+      assert.equal(entry.includes('ana@example.com'), false)
+      assert.equal(entry.includes(code), false)
+    }
+    assert.equal(users.rows[0].emailVerificationStatus, 'pending')
+  })
+
+  test('Resend rejections are logged with the reason but without the recipient', async () => {
+    const { body } = await register()
+    setEmailTransport(async () => {
+      throw new EmailDeliveryError('Resend rejected the email: validation_error The keshillohu.com domain is not verified (to ana@example.com)')
+    })
+    codes.rows[0].lastSentAt = new Date(Date.now() - 2 * 60_000)
+    let res: Awaited<ReturnType<typeof call>> | undefined
+    const logs = await captureLogs(async () => {
+      res = await call('POST', '/api/auth/email-verification/send', { token: body.token })
+    })
+    assert.equal(res!.status, 503)
+    assert.equal(res!.body.code, 'EMAIL_DELIVERY_FAILED')
+    const line = logs.find((entry) => entry.includes('delivery failed'))
+    assert.ok(line)
+    assert.match(line, /domain is not verified/)
+    assert.equal(logs.some((entry) => entry.includes('ana@example.com')), false)
+  })
+})
+
+describe('production diagnostics', () => {
+  test('error descriptions redact emails, codes and API keys', () => {
+    assert.equal(
+      redactSensitive('send to ana.k+test@example.co failed, code 482913, key re_AbC123456789xyz'),
+      'send to [redacted-email] failed, code [redacted-digits], key [redacted-key]',
+    )
+    assert.equal(redactSensitive('port 27017 timeout 30000ms id 1234567'), 'port 27017 timeout 30000ms id 1234567')
+    const described = describeError(Object.assign(new Error('E11000 dup key: { email: "x@y.com" }'), { code: 11000 }))
+    assert.match(described, /^Error\[11000\]: E11000 dup key: \{ email: "\[redacted-email\]" \}/)
+  })
+
+  test('the startup config summary names what is missing without printing secrets', async () => {
+    const { logEmailVerificationConfig } = await import('../src/services/emailVerificationService')
+    let logs: string[] = []
+    await withEnv({
+      NODE_ENV: 'production',
+      RENDER: 'true',
+      RESEND_API_KEY: FAKE_RESEND_KEY,
+      EMAIL_FROM: 'Keshillohu <info@keshillohu.com>',
+      FRONTEND_URL: 'https://keshillohu.com/',
+      EMAIL_OTP_SECRET: undefined,
+      TRUST_PROXY: undefined,
+    }, async () => {
+      logs = await captureLogs(() => logEmailVerificationConfig())
+    })
+    const text = logs.join('\n')
+    assert.match(text, /RESEND_API_KEY set/)
+    assert.match(text, /EMAIL_FROM set \(domain keshillohu\.com\)/)
+    assert.match(text, /FRONTEND_URL https:\/\/keshillohu\.com;/)
+    assert.match(text, /code hashing key: derived-from-RESEND_API_KEY/)
+    assert.match(text, /without TRUST_PROXY/)
+    assert.equal(text.includes(FAKE_RESEND_KEY), false)
+    assert.equal(text.includes('info@keshillohu.com'), false)
+
+    await withEnv({ NODE_ENV: 'production', RESEND_API_KEY: undefined, EMAIL_FROM: undefined, EMAIL_OTP_SECRET: undefined, RENDER: undefined }, async () => {
+      logs = await captureLogs(() => logEmailVerificationConfig())
+    })
+    assert.match(logs.join('\n'), /RESEND_API_KEY MISSING.*EMAIL_FROM MISSING.*code hashing key: missing/s)
   })
 })

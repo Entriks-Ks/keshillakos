@@ -90,6 +90,7 @@ export type EmailVerificationErrorCode =
   | 'SEND_LIMIT'
   | 'EMAIL_DELIVERY_FAILED'
   | 'RATE_LIMITED'
+  | 'VERIFICATION_UNAVAILABLE'
 
 export { mediaUrl } from './media'
 
