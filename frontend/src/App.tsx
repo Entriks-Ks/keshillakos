@@ -6,7 +6,7 @@ import { RouterProvider, Toast } from '@heroui/react'
 import { BrowserRouter, Navigate, Route, Routes, useHref, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { AuthProvider, useAuth } from './auth/AuthContext'
-import { ProtectedRoute, PublicOnlyRoute, RoleRoute } from './auth/ProtectedRoute'
+import { PendingVerificationRoute, ProtectedRoute, PublicOnlyRoute, RoleRoute } from './auth/ProtectedRoute'
 import ScrollToTop from './components/ScrollToTop'
 import { LegacyRedirect, LocaleSync } from './routes/LocaleRouting'
 import { localizedRoutes } from './routes/localizedRoutes'
@@ -48,6 +48,7 @@ const OffersPage = lazy(() => import('./pages/OffersPage'))
 const CompanyOnboardingPage = lazy(() => import('./dashboard/OnboardingPages').then((module) => ({ default: module.CompanyOnboardingPage })))
 const ExpertOnboardingPage = lazy(() => import('./dashboard/OnboardingPages').then((module) => ({ default: module.ExpertOnboardingPage })))
 const RegisterPage = lazy(() => import('./pages/RegisterPage'))
+const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage'))
 const ServiceDetailPage = lazy(() => import('./pages/ServiceDetailPage'))
 const ProviderProfilePage = lazy(() => import('./pages/ProviderProfilePage'))
 const AiChatPage = lazy(() => import('./pages/AiChatPage'))
@@ -124,6 +125,10 @@ export default function App() {
             <Route element={<PublicOnlyRoute />}>
               {localizedRoutes('login', <LoginPage />)}
               {localizedRoutes('register', <RegisterPage />)}
+            </Route>
+
+            <Route element={<PendingVerificationRoute />}>
+              {localizedRoutes('verifyEmail', <VerifyEmailPage />)}
             </Route>
 
             {/* Dashboards stay language-neutral (private, noindex, linked from backend notifications). */}

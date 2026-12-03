@@ -20,6 +20,11 @@ export type UserDoc = {
   activeContext?: 'user' | 'provider' | 'company'
   requestedRole?: UserRole // Legacy; no longer used for normal Expert/Company creation.
   verification?: { email: boolean; phone: boolean; identity: boolean }
+  /**
+   * Sign-up email verification gate. `pending` blocks protected API access until the OTP is confirmed. Absent means
+   * the account predates email verification (or signed in with a provider that verifies email) and is not gated.
+   */
+  emailVerificationStatus?: 'pending' | 'verified'
   privacy?: { profileVisibility: 'public' | 'private'; marketingConsent: boolean }
   accountStatus?: 'active' | 'suspended' | 'closed'
   // Shared personal fields; provider-specific profile data remains on ProviderProfile.
@@ -77,6 +82,7 @@ export const userSchema = new Schema<UserDoc>(
       marketingConsent: { type: Boolean, default: false },
     },
     accountStatus: { type: String, enum: ['active', 'suspended', 'closed'], default: 'active' },
+    emailVerificationStatus: { type: String, enum: ['pending', 'verified'] },
     // Retain the field names used by existing web/profile clients.
     headline: String,
     bio: String,

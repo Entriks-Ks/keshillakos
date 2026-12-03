@@ -40,10 +40,17 @@ const Notification_1 = require("./models/Notification");
 const ChatBlock_1 = require("./models/ChatBlock");
 const PlatformFeedback_1 = require("./models/PlatformFeedback");
 const Call_1 = require("./models/Call");
+const EmailVerificationCode_1 = require("./models/EmailVerificationCode");
 const notification_routes_1 = __importDefault(require("./routes/notification.routes"));
 const publicCache_1 = require("./middleware/publicCache");
 const app = (0, express_1.default)();
 const PORT = Number(process.env.PORT) || 4000;
+// Behind a reverse proxy/load balancer, TRUST_PROXY makes req.ip the client address (used by auth rate limits).
+// Accepts what Express accepts: a hop count ("1"), "true", or a comma-separated list of trusted addresses/subnets.
+const trustProxy = process.env.TRUST_PROXY?.trim();
+if (trustProxy) {
+    app.set('trust proxy', /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy === 'true' ? true : trustProxy);
+}
 app.use((0, cors_1.default)({ origin: true, credentials: true }));
 // Negotiate Brotli/gzip; leave already-compressed images and tiny responses alone.
 app.use((0, compression_1.default)());
@@ -88,7 +95,7 @@ async function start() {
     try {
         await (0, db_1.connectDB)();
         await Notification_1.Notification.init();
-        await Promise.all([ChatBlock_1.ChatBlock.init(), PlatformFeedback_1.PlatformFeedback.init(), Call_1.Call.init()]);
+        await Promise.all([ChatBlock_1.ChatBlock.init(), PlatformFeedback_1.PlatformFeedback.init(), Call_1.Call.init(), EmailVerificationCode_1.EmailVerificationCode.init()]);
         // Clean up any dangling calls orphaned from prior server restarts
         await Call_1.Call.updateMany({ status: { $in: ['ringing', 'accepted'] } }, { $set: { status: 'completed', endedAt: new Date() } });
     }

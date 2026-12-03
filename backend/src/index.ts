@@ -35,11 +35,19 @@ import { Notification } from './models/Notification'
 import { ChatBlock } from './models/ChatBlock'
 import { PlatformFeedback } from './models/PlatformFeedback'
 import { Call } from './models/Call'
+import { EmailVerificationCode } from './models/EmailVerificationCode'
 import notificationRoutes from './routes/notification.routes'
 import { publicCache } from './middleware/publicCache'
 
 const app = express()
 const PORT = Number(process.env.PORT) || 4000
+
+// Behind a reverse proxy/load balancer, TRUST_PROXY makes req.ip the client address (used by auth rate limits).
+// Accepts what Express accepts: a hop count ("1"), "true", or a comma-separated list of trusted addresses/subnets.
+const trustProxy = process.env.TRUST_PROXY?.trim()
+if (trustProxy) {
+  app.set('trust proxy', /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy === 'true' ? true : trustProxy)
+}
 
 app.use(cors({ origin: true, credentials: true }))
 // Negotiate Brotli/gzip; leave already-compressed images and tiny responses alone.
@@ -96,7 +104,7 @@ async function start() {
   try {
     await connectDB()
     await Notification.init()
-    await Promise.all([ChatBlock.init(), PlatformFeedback.init(), Call.init()])
+    await Promise.all([ChatBlock.init(), PlatformFeedback.init(), Call.init(), EmailVerificationCode.init()])
     // Clean up any dangling calls orphaned from prior server restarts
     await Call.updateMany(
       { status: { $in: ['ringing', 'accepted'] } },

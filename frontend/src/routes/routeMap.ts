@@ -34,6 +34,7 @@ export type RouteKey =
   | 'cookies'
   | 'login'
   | 'register'
+  | 'verifyEmail'
 
 export type RouteParams = { slug?: string }
 
@@ -69,6 +70,8 @@ export const ROUTES: Record<RouteKey, RouteDefinition> = {
   cookies: { paths: { sq: '/cookies', en: '/cookies', de: '/cookies' }, seo: 'translated' },
   login: { paths: { sq: '/kycu', en: '/login', de: '/anmelden' }, seo: 'noindex' },
   register: { paths: { sq: '/regjistrohu', en: '/register', de: '/registrieren' }, seo: 'noindex' },
+  // Linked from the verification email (backend/src/services/emailTemplates/verificationCodeEmail.ts); keep in sync.
+  verifyEmail: { paths: { sq: '/verifiko-emailin', en: '/verify-email', de: '/e-mail-bestaetigen' }, seo: 'noindex' },
 }
 
 export const ROUTE_KEYS = Object.keys(ROUTES) as RouteKey[]

@@ -76,6 +76,7 @@ exports.userSchema = new mongoose_1.Schema({
         marketingConsent: { type: Boolean, default: false },
     },
     accountStatus: { type: String, enum: ['active', 'suspended', 'closed'], default: 'active' },
+    emailVerificationStatus: { type: String, enum: ['pending', 'verified'] },
     // Retain the field names used by existing web/profile clients.
     headline: String,
     bio: String,

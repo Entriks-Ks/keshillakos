@@ -5,8 +5,17 @@ import { useAuth } from './AuthContext'
 import { getDashboardPath, resolveActiveContext } from '../utils/dashboardPath'
 import { routePath } from '../routes/routeMap'
 
+function Loading() {
+  const { t } = useTranslation()
+  return (
+    <div className="page-center">
+      <p className="muted">{t('notifications.loading')}</p>
+    </div>
+  )
+}
+
 export function ProtectedRoute() {
-  const { user, loading } = useAuth()
+  const { user, pendingVerification, loading } = useAuth()
   const { t } = useTranslation()
 
   if (loading) {
@@ -17,12 +26,13 @@ export function ProtectedRoute() {
     )
   }
 
+  if (pendingVerification) return <Navigate to={routePath('verifyEmail')} replace />
   if (!user) return <Navigate to={routePath('login')} replace />
   return <Outlet />
 }
 
 export function RoleRoute({ roles }: { roles: UserRole[] }) {
-  const { user, loading } = useAuth()
+  const { user, pendingVerification, loading } = useAuth()
   const { t } = useTranslation()
 
   if (loading) {
@@ -33,6 +43,7 @@ export function RoleRoute({ roles }: { roles: UserRole[] }) {
     )
   }
 
+  if (pendingVerification) return <Navigate to={routePath('verifyEmail')} replace />
   if (!user) return <Navigate to={routePath('login')} replace />
   const userRoles = user.roles ?? ['user']
   if (!roles.some((role) => userRoles.includes(role))) {
@@ -42,7 +53,7 @@ export function RoleRoute({ roles }: { roles: UserRole[] }) {
 }
 
 export function PublicOnlyRoute() {
-  const { user, loading } = useAuth()
+  const { user, pendingVerification, loading } = useAuth()
   const { t } = useTranslation()
 
   if (loading) {
@@ -53,6 +64,16 @@ export function PublicOnlyRoute() {
     )
   }
 
+  if (pendingVerification) return <Navigate to={routePath('verifyEmail')} replace />
   if (user) return <Navigate to={getDashboardPath(resolveActiveContext(user))} replace />
+  return <Outlet />
+}
+
+/** The email verification screen: only for a signed-in account whose sign-up verification is still pending. */
+export function PendingVerificationRoute() {
+  const { user, pendingVerification, loading } = useAuth()
+  if (loading && !pendingVerification) return <Loading />
+  if (user) return <Navigate to={getDashboardPath(resolveActiveContext(user))} replace />
+  if (!pendingVerification) return <Navigate to={routePath('login')} replace />
   return <Outlet />
 }

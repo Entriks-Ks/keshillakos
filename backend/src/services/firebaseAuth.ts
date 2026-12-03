@@ -17,10 +17,21 @@ type AccountInfoResponse = {
   users?: Array<{
     localId: string
     email?: string
+    emailVerified?: boolean
     displayName?: string
     photoUrl?: string
   }>
   error?: { message: string }
+}
+
+/** Carries Firebase's error code (e.g. `EMAIL_EXISTS`) next to the localised message. */
+export class FirebaseAuthError extends Error {
+  readonly firebaseCode: string
+  constructor(firebaseCode: string) {
+    super(mapFirebaseError(firebaseCode))
+    this.name = 'FirebaseAuthError'
+    this.firebaseCode = firebaseCode.split(' ')[0]
+  }
 }
 
 async function postFirebase<T>(path: string, body: Record<string, unknown>): Promise<T> {
@@ -40,7 +51,7 @@ async function postFirebase<T>(path: string, body: Record<string, unknown>): Pro
 
   const data = (await res.json()) as T & { error?: { message: string } }
   if (!res.ok || data.error) {
-    throw new Error(mapFirebaseError(data.error?.message || 'AUTH_ERROR'))
+    throw new FirebaseAuthError(data.error?.message || 'AUTH_ERROR')
   }
   return data
 }
@@ -110,4 +121,9 @@ export async function firebaseUpdateDisplayName(idToken: string, displayName: st
     returnSecureToken: true,
   })
   return data
+}
+
+/** Deletes the signed-in Firebase account (used only to discard an unverified sign-up). */
+export async function firebaseDeleteAccount(idToken: string) {
+  await postFirebase<Record<string, unknown>>('accounts:delete', { idToken })
 }

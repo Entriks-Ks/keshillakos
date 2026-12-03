@@ -1,11 +1,24 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.requireAuth = requireAuth;
+exports.requireAuthAllowUnverified = requireAuthAllowUnverified;
 exports.optionalAuth = optionalAuth;
 exports.requireRole = requireRole;
 const firebaseAuth_1 = require("../services/firebaseAuth");
 const userService_1 = require("../services/userService");
-async function requireAuth(req, res, next) {
+const emailVerificationService_1 = require("../services/emailVerificationService");
+/**
+ * Authenticates the Firebase ID token and loads the account. Accounts with a pending sign-up email verification are
+ * rejected with `403 EMAIL_NOT_VERIFIED`, so every protected route enforces verification server-side.
+ */
+function requireAuth(req, res, next) {
+    return authenticate(req, res, next, false);
+}
+/** Like `requireAuth`, but lets unverified accounts through. Only for the verification flow and `GET /auth/me`. */
+function requireAuthAllowUnverified(req, res, next) {
+    return authenticate(req, res, next, true);
+}
+async function authenticate(req, res, next, allowUnverified) {
     try {
         const header = req.headers.authorization;
         if (!header?.startsWith('Bearer ')) {
@@ -31,6 +44,8 @@ async function requireAuth(req, res, next) {
             verification: dbUser?.verification,
             privacy: dbUser?.privacy,
             accountStatus: dbUser?.accountStatus,
+            // A Firebase identity without an account record never went through register/login; it must verify first.
+            emailVerified: dbUser ? dbUser.emailVerified : false,
             headline: dbUser?.headline,
             bio: dbUser?.bio,
             location: dbUser?.location,
@@ -45,6 +60,9 @@ async function requireAuth(req, res, next) {
         });
         if (publicUser.accountStatus !== 'active') {
             return res.status(403).json({ message: 'Llogaria nuk është aktive' });
+        }
+        if (!allowUnverified && !publicUser.emailVerified) {
+            return res.status(403).json({ message: emailVerificationService_1.EMAIL_VERIFICATION_MESSAGES.EMAIL_NOT_VERIFIED, code: 'EMAIL_NOT_VERIFIED' });
         }
         req.user = {
             uid: publicUser.uid,
@@ -63,6 +81,7 @@ async function requireAuth(req, res, next) {
             activeContext: publicUser.activeContext,
             requestedRole: publicUser.requestedRole,
             accountStatus: publicUser.accountStatus ?? 'active',
+            emailVerified: publicUser.emailVerified,
             headline: publicUser.headline || '',
             bio: publicUser.bio || '',
             location: publicUser.location || '',

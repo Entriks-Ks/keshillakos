@@ -68,6 +68,7 @@ function toPublicUser(user) {
         verification: user.verification,
         privacy: user.privacy,
         accountStatus: user.accountStatus ?? 'active',
+        emailVerified: user.emailVerificationStatus ? user.emailVerificationStatus !== 'pending' : user.emailVerified !== false,
         headline: user.headline || '',
         bio: user.bio || '',
         location: typeof user.location === 'string' ? user.location : user.legacyLocation || '',
@@ -101,6 +102,8 @@ async function upsertUser(input) {
         roles: input.grantedRoles ?? ['user'],
         requestedRole: input.requestedRole,
     };
+    if (input.pendingEmailVerification)
+        $setOnInsert.emailVerificationStatus = 'pending';
     if (!input.updateName)
         Object.assign($setOnInsert, { name, ...splitName(name) });
     const user = await User_1.User.findOneAndUpdate({ uid: input.uid }, { $set, $setOnInsert }, { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true });

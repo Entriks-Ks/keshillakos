@@ -4,6 +4,7 @@ exports.attachRealtimeSocket = attachRealtimeSocket;
 const socket_io_1 = require("socket.io");
 const firebaseAuth_1 = require("./firebaseAuth");
 const userService_1 = require("./userService");
+const emailVerificationService_1 = require("./emailVerificationService");
 const realtime_1 = require("./realtime");
 const presenceSocket_1 = require("./presenceSocket");
 function attachRealtimeSocket(httpServer) {
@@ -27,6 +28,9 @@ function attachRealtimeSocket(httpServer) {
             const dbUser = await (0, userService_1.findUserByUid)(firebaseUser.localId);
             if (dbUser && dbUser.accountStatus && dbUser.accountStatus !== 'active') {
                 return next(new Error('Llogaria nuk është aktive'));
+            }
+            if (!dbUser || !dbUser.emailVerified) {
+                return next(new Error(emailVerificationService_1.EMAIL_VERIFICATION_MESSAGES.EMAIL_NOT_VERIFIED));
             }
             const user = {
                 uid: firebaseUser.localId,
