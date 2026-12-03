@@ -336,7 +336,7 @@
 /* Peer camera shown as a small tile while they share their screen */
 .call-remote-video.is-pip {
   position: absolute;
-  top: 16px;
+  top: 84px;
   left: 16px;
   width: 200px;
   height: 130px;
@@ -349,7 +349,7 @@
 
 .call-share-pill {
   position: absolute;
-  top: 16px;
+  top: 132px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 8;
@@ -367,10 +367,73 @@
 }
 
 .call-share-pill.is-peer {
-  top: auto;
-  bottom: 110px;
-  padding: 6px 12px;
-  background: rgba(15, 23, 42, 0.8);
+  padding: 6px 14px;
+}
+
+.call-share-pill.is-stacked {
+  top: 174px;
+}
+
+/* Blue frame around the stage while the peer's screen is shown */
+.call-stage-area.is-screen-share::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid rgba(56, 189, 248, 0.85);
+  pointer-events: none;
+  z-index: 7;
+}
+
+/* Header badges: screen share / recording */
+.call-room-status-indicator {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.call-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+}
+
+.call-badge.is-share {
+  background: rgba(56, 189, 248, 0.9);
+}
+
+.call-badge.is-rec {
+  background: rgba(239, 68, 68, 0.92);
+  font-variant-numeric: tabular-nums;
+}
+
+.call-rec-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: call-rec-blink 1.2s ease-in-out infinite;
+}
+
+.call-banner.is-recording {
+  background: rgba(239, 68, 68, 0.95);
+  color: #ffffff;
+}
+
+@keyframes call-rec-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+.call-ctrl-btn.is-recording {
+  background: rgba(239, 68, 68, 0.25);
+  border-color: rgba(239, 68, 68, 0.6);
+  color: #fca5a5;
 }
 
 .call-share-pill-btn {
@@ -588,15 +651,16 @@
   }
 
   .call-remote-video.is-pip {
-    top: 12px;
+    top: 72px;
     left: 12px;
     width: 110px;
     height: 75px;
     border-radius: 12px;
   }
 
-  .call-share-pill.is-peer {
-    bottom: 96px;
+  .call-share-pill {
+    font-size: 0.74rem;
+    max-width: calc(100% - 24px);
   }
 
   .call-controls-dock {

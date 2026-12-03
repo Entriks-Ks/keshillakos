@@ -26,12 +26,122 @@ import {
   WifiOff,
   ScreenShare,
   ScreenShareOff,
+  Circle,
+  Square,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import ProfileAvatar from '../components/ProfileAvatar'
 import { fetchLivekitToken } from '../api/calls'
 import { useCall } from './CallContext'
 import './Call.css'
+
+const RECORDING_MESSAGE = 'call-recording'
+
+/** Tell the other participant(s) that this call is (no longer) being recorded. */
+async function announceRecording(room: Room, active: boolean) {
+  try {
+    const payload = new TextEncoder().encode(JSON.stringify({ type: RECORDING_MESSAGE, active }))
+    await room.localParticipant.publishData(payload, { reliable: true })
+  } catch (err) {
+    console.warn('Could not announce recording state:', err)
+  }
+}
+
+interface CallRecording {
+  addAudio: (track: MediaStreamTrack) => void
+  stop: () => void
+}
+
+function pickRecordingMimeType(): string {
+  const candidates = [
+    'video/mp4;codecs=avc1,mp4a.40.2',
+    'video/mp4',
+    'video/webm;codecs=vp9,opus',
+    'video/webm;codecs=vp8,opus',
+    'video/webm',
+  ]
+  return candidates.find((type) => MediaRecorder.isTypeSupported(type)) ?? ''
+}
+
+/**
+ * Records the call: the picture comes from a capture of this tab (so it includes
+ * the shared screen, the cameras and everything visible in the call), the sound is
+ * a mix of our microphone and every remote audio track. When stopped, the video is
+ * downloaded to this device.
+ */
+async function startCallRecording(
+  room: Room,
+  peerName: string,
+  onCaptureEnded: () => void,
+): Promise<CallRecording> {
+  const display = await navigator.mediaDevices.getDisplayMedia({
+    video: { frameRate: 30 },
+    audio: false,
+    // Chrome: offer "this tab" first in the picker
+    preferCurrentTab: true,
+    selfBrowserSurface: 'include',
+  } as DisplayMediaStreamOptions)
+
+  const audioCtx = new AudioContext()
+  const destination = audioCtx.createMediaStreamDestination()
+  const mixedIds = new Set<string>()
+  const addAudio = (track: MediaStreamTrack | undefined) => {
+    if (!track || track.kind !== 'audio' || mixedIds.has(track.id)) return
+    mixedIds.add(track.id)
+    audioCtx.createMediaStreamSource(new MediaStream([track])).connect(destination)
+  }
+
+  addAudio(room.localParticipant.getTrackPublication(Track.Source.Microphone)?.track?.mediaStreamTrack)
+  room.remoteParticipants.forEach((p) => {
+    p.audioTrackPublications.forEach((pub) => addAudio(pub.track?.mediaStreamTrack))
+  })
+
+  const stream = new MediaStream([
+    ...display.getVideoTracks(),
+    ...destination.stream.getAudioTracks(),
+  ])
+  const mimeType = pickRecordingMimeType()
+  const recorder = new MediaRecorder(stream, {
+    ...(mimeType ? { mimeType } : {}),
+    videoBitsPerSecond: 2_500_000,
+  })
+  const chunks: Blob[] = []
+  const startedAt = new Date()
+
+  recorder.ondataavailable = (e) => {
+    if (e.data.size > 0) chunks.push(e.data)
+  }
+  recorder.onstop = () => {
+    display.getTracks().forEach((tr) => tr.stop())
+    void audioCtx.close()
+    if (chunks.length === 0) return
+    const type = recorder.mimeType || mimeType || 'video/webm'
+    const ext = type.startsWith('video/mp4') ? 'mp4' : 'webm'
+    const blob = new Blob(chunks, { type })
+    const stamp = startedAt.toISOString().slice(0, 16).replace('T', '_').replace(':', '-')
+    const safeName = peerName.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'call'
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `keshillakos-${safeName}-${stamp}.${ext}`
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  }
+
+  display.getVideoTracks()[0]?.addEventListener('ended', onCaptureEnded)
+  // Flush data every second so a long call does not sit in one huge chunk.
+  recorder.start(1000)
+
+  return {
+    addAudio,
+    stop: () => {
+      if (recorder.state !== 'inactive') recorder.stop()
+      else display.getTracks().forEach((tr) => tr.stop())
+    },
+  }
+}
 
 export default function CallRoomModal() {
   const { activeCall, endCall, peerDisconnected } = useCall()
@@ -55,6 +165,9 @@ export default function CallRoomModal() {
   const [currentDeviceIndex, setCurrentDeviceIndex] = useState(0)
   const [isScreenSharing, setIsScreenSharing] = useState(false)
   const [hasRemoteScreen, setHasRemoteScreen] = useState(false)
+  const [isRecording, setIsRecording] = useState(false)
+  const [recordingSeconds, setRecordingSeconds] = useState(0)
+  const [peerIsRecording, setPeerIsRecording] = useState(false)
   // Screen capture is only available on desktop browsers (not on iOS / most mobile browsers).
   const canShareScreen =
     typeof navigator !== 'undefined' &&
@@ -67,6 +180,7 @@ export default function CallRoomModal() {
   const remoteAudioRef = useRef<HTMLAudioElement | null>(null)
   const remoteScreenRef = useRef<HTMLVideoElement | null>(null)
   const remoteScreenAudioRef = useRef<HTMLAudioElement | null>(null)
+  const recordingRef = useRef<CallRecording | null>(null)
   const roomRef = useRef<Room | null>(null)
 
   // Format call duration MM:SS or HH:MM:SS
@@ -89,6 +203,16 @@ export default function CallRoomModal() {
     }, 1000)
     return () => clearInterval(interval)
   }, [connectionState])
+
+  // Recording timer
+  useEffect(() => {
+    if (!isRecording) return
+    setRecordingSeconds(0)
+    const interval = window.setInterval(() => {
+      setRecordingSeconds((prev) => prev + 1)
+    }, 1000)
+    return () => clearInterval(interval)
+  }, [isRecording])
 
   // Enumerate video devices for mobile camera switching
   useEffect(() => {
@@ -169,6 +293,9 @@ export default function CallRoomModal() {
           RoomEvent.TrackSubscribed,
           (track: RemoteTrack, _pub: TrackPublication, _participant: RemoteParticipant) => {
             attachTrack(track)
+            if (track.kind === Track.Kind.Audio) {
+              recordingRef.current?.addAudio(track.mediaStreamTrack)
+            }
           },
         )
 
@@ -213,6 +340,24 @@ export default function CallRoomModal() {
           }
         })
 
+        // The peer tells us when they start/stop recording the call.
+        room.on(RoomEvent.DataReceived, (payload: Uint8Array, participant?: RemoteParticipant) => {
+          if (!participant) return
+          try {
+            const msg = JSON.parse(new TextDecoder().decode(payload))
+            if (msg?.type === RECORDING_MESSAGE && !isDisposed) {
+              setPeerIsRecording(Boolean(msg.active))
+            }
+          } catch {
+            // Not one of our messages
+          }
+        })
+
+        // Someone (re)joined: let them know if we are recording.
+        room.on(RoomEvent.ParticipantConnected, () => {
+          if (recordingRef.current) void announceRecording(room, true)
+        })
+
         room.on(RoomEvent.ConnectionStateChanged, (state: ConnectionState) => {
           if (!isDisposed) setConnectionState(state)
         })
@@ -222,6 +367,7 @@ export default function CallRoomModal() {
         })
 
         room.on(RoomEvent.ParticipantDisconnected, (participant: RemoteParticipant) => {
+          if (!isDisposed) setPeerIsRecording(false)
           console.log('[CallRoom] Remote participant disconnected:', participant.identity)
         })
 
@@ -296,6 +442,11 @@ export default function CallRoomModal() {
 
     return () => {
       isDisposed = true
+      // Ending the call while recording still saves the file.
+      if (recordingRef.current) {
+        recordingRef.current.stop()
+        recordingRef.current = null
+      }
       if (roomRef.current) {
         roomRef.current.disconnect()
         roomRef.current = null
@@ -391,6 +542,38 @@ export default function CallRoomModal() {
     }
   }, [isScreenSharing])
 
+  // Start / stop recording the call (saved as a video file on this device)
+  const stopRecording = useCallback(() => {
+    const rec = recordingRef.current
+    if (!rec) return
+    recordingRef.current = null
+    rec.stop()
+    setIsRecording(false)
+    if (roomRef.current) void announceRecording(roomRef.current, false)
+  }, [])
+
+  const toggleRecording = useCallback(async () => {
+    const room = roomRef.current
+    if (!room || !activeCall) return
+    if (recordingRef.current) {
+      stopRecording()
+      return
+    }
+    try {
+      const rec = await startCallRecording(room, activeCall.peer.name, () => {
+        // Capture ended from the browser's own "Stop sharing" bar
+        if (recordingRef.current === rec) stopRecording()
+      })
+      recordingRef.current = rec
+      setIsRecording(true)
+      void announceRecording(room, true)
+    } catch (err: any) {
+      if (err?.name === 'NotAllowedError' || err?.name === 'AbortError') return
+      console.warn('Recording failed:', err)
+      setPermissionError('calls.room.errors.recordingFailed')
+    }
+  }, [activeCall, stopRecording])
+
   // Toggle Fullscreen
   const toggleFullscreen = useCallback(() => {
     if (!containerRef.current) return
@@ -443,6 +626,21 @@ export default function CallRoomModal() {
                   <Radio size={13} className="animate-spin" /> {t('calls.connecting')}
                 </span>
               )}
+              {isScreenSharing && (
+                <span className="call-badge is-share">
+                  <ScreenShare size={12} /> {t('calls.room.youAreSharingShort')}
+                </span>
+              )}
+              {hasRemoteScreen && (
+                <span className="call-badge is-share">
+                  <ScreenShare size={12} /> {t('calls.room.screenShareBadge')}
+                </span>
+              )}
+              {isRecording && (
+                <span className="call-badge is-rec" role="status">
+                  <span className="call-rec-dot" /> REC {formatTime(recordingSeconds)}
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -489,8 +687,15 @@ export default function CallRoomModal() {
         </div>
       )}
 
+      {peerIsRecording && (
+        <div className="call-banner is-recording" role="status">
+          <span className="call-rec-dot" />
+          <span>{t('calls.room.peerRecording', { name: activeCall.peer.name })}</span>
+        </div>
+      )}
+
       {/* Main View Area: Remote Participant Video / Audio Visualizer */}
-      <main className="call-stage-area">
+      <main className={`call-stage-area${hasRemoteScreen ? ' is-screen-share' : ''}`}>
         {/* Remote video element is kept always mounted in DOM so track.attach never misses a null ref */}
         <video
           ref={remoteScreenRef}
@@ -511,14 +716,14 @@ export default function CallRoomModal() {
         />
 
         {hasRemoteScreen && (
-          <div className="call-share-pill is-peer">
+          <div className="call-share-pill is-peer" role="status">
             <ScreenShare size={14} />
             <span>{t('calls.room.peerSharing', { name: activeCall.peer.name })}</span>
           </div>
         )}
 
         {isScreenSharing && (
-          <div className="call-share-pill" role="status">
+          <div className={`call-share-pill${hasRemoteScreen ? ' is-stacked' : ''}`} role="status">
             <ScreenShare size={14} />
             <span>{t('calls.room.youAreSharing')}</span>
             <button type="button" className="call-share-pill-btn" onClick={toggleScreenShare}>
@@ -641,6 +846,22 @@ export default function CallRoomModal() {
           >
             <SwitchCamera size={22} />
             <span>{t('calls.room.camera')}</span>
+          </button>
+        )}
+
+        {/* Record Toggle (desktop browsers only) */}
+        {canShareScreen && typeof MediaRecorder !== 'undefined' && (
+          <button
+            type="button"
+            className={`call-ctrl-btn${isRecording ? ' is-recording' : ''}`}
+            onClick={toggleRecording}
+            disabled={connectionState !== ConnectionState.Connected}
+            aria-pressed={isRecording}
+            aria-label={isRecording ? t('calls.room.stopRecordingAction') : t('calls.room.recordAction')}
+            title={isRecording ? t('calls.room.stopRecordingAction') : t('calls.room.recordAction')}
+          >
+            {isRecording ? <Square size={22} /> : <Circle size={22} />}
+            <span>{isRecording ? t('calls.room.stopRecording') : t('calls.room.record')}</span>
           </button>
         )}
 
