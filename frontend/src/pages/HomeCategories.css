@@ -239,13 +239,12 @@
   font-weight: 750;
   cursor: pointer;
   flex-shrink: 0;
-  transition: all 0.2s ease;
+  transition: var(--kk-btn-transition);
   box-shadow: 0 4px 14px rgb(10 33 192 / 35%);
 }
 
 .hm-search-submit:hover {
   background: #061587;
-  transform: translateY(-1px);
 }
 
 .hm-search-submit:focus-visible {
@@ -800,8 +799,10 @@
 
 .hm-subcategories-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 6px 24px;
   margin-bottom: 24px;
 }
 
@@ -1077,13 +1078,12 @@
   font-size: 0.92rem;
   font-weight: 750;
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: var(--kk-btn-transition);
   box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 .hm-featured-btn:hover {
   background: color-mix(in srgb, var(--accent) 85%, #000);
-  transform: translateY(-2px);
 }
 
 /* Secondary Guides Stack */
@@ -1281,13 +1281,12 @@
   text-decoration: none;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: all 0.2s ease;
+  transition: var(--kk-btn-transition);
   box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 .hm-ai-bar-cta:hover {
   background: color-mix(in srgb, var(--accent) 85%, #000);
-  transform: translateY(-2px);
 }
 
 /* --------------------------------------------------------------------------
@@ -1403,12 +1402,11 @@
   color: var(--heading);
   cursor: pointer;
   text-align: left;
-  transition: all 0.2s ease;
+  transition: var(--kk-btn-transition);
 }
 
 .hm-choice-card:hover {
   border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
-  transform: translateY(-2px);
 }
 
 .hm-choice-card.is-selected {
@@ -1738,7 +1736,12 @@
   font-size: 0.95rem;
   font-weight: 750;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: var(--kk-btn-transition);
+}
+
+.tt-cta-button:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
 }
 
 .tt-cta-button[data-variant="primary"],
@@ -1750,20 +1753,29 @@
 .tt-cta-button[data-variant="primary"]:hover,
 .tt-cta-button.is-primary:hover {
   background: #f1f5f9;
-  transform: translateY(-2px);
 }
 
+/* Secondary CTA on the dark band ("Search directly"). The only definition: text and icons stay white in every state
+   (they follow `color`), only the glass background and border brighten. Same in light and dark themes. */
 .tt-cta-button.tt-cta-register,
 .tt-cta-button[data-variant="outline"] {
   background: rgb(255 255 255 / 12%);
   border: 1px solid rgb(255 255 255 / 24%);
   color: #ffffff;
+  font-weight: 700;
 }
 
 .tt-cta-button.tt-cta-register:hover,
 .tt-cta-button[data-variant="outline"]:hover {
   background: rgb(255 255 255 / 20%);
-  transform: translateY(-2px);
+  border-color: rgb(255 255 255 / 40%);
+  color: #ffffff;
+}
+
+.tt-cta-button.tt-cta-register:active,
+.tt-cta-button[data-variant="outline"]:active {
+  background: rgb(255 255 255 / 26%);
+  color: #ffffff;
 }
 
 /* --------------------------------------------------------------------------
@@ -1945,6 +1957,67 @@
 
   .hm-wizard-stepper-track {
     gap: 4px;
+  }
+}
+
+/* Phones: the four floating preview cards overlap in a 343px box, so they settle into
+   a 2x2 grid (same cards, same content) instead of absolute corner positions. */
+@media (max-width: 640px) {
+  .hm-visual-wrapper,
+  .hm-visual-scene {
+    min-height: 0;
+    border-radius: 26px;
+  }
+
+  .hm-visual-scene {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 14px;
+    transform: none !important;
+  }
+
+  .hm-visual-core {
+    display: none;
+  }
+
+  .hm-card-3d,
+  .hm-card-legal,
+  .hm-card-acc,
+  .hm-card-ai,
+  .hm-card-calendar {
+    position: relative;
+    inset: auto;
+    width: auto;
+    min-width: 0;
+    padding: 12px;
+    border-radius: 16px;
+    animation: none;
+  }
+
+  .hm-card-top {
+    align-items: flex-start;
+  }
+
+  .hm-card-info {
+    min-width: 0;
+  }
+
+  .hm-card-title,
+  .hm-card-sub {
+    overflow-wrap: anywhere;
+  }
+
+  .hm-card-bottom {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* Section title above its hint instead of squeezed beside it */
+  .hm-subcategories-head {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 18px;
   }
 }
 

@@ -56,17 +56,16 @@
   border: 1px solid rgba(255, 255, 255, 0.2);
   box-shadow: 0 10px 25px -5px rgba(10, 33, 192, 0.4), 0 8px 10px -6px rgba(10, 33, 192, 0.2);
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: var(--kk-btn-transition);
   position: relative;
 }
 
 .kk-ai-trigger-btn:hover {
-  transform: translateY(-2px) scale(1.05);
-  box-shadow: 0 14px 28px -5px rgba(10, 33, 192, 0.5), 0 10px 10px -5px rgba(10, 33, 192, 0.3);
+  filter: brightness(1.08);
 }
 
 .kk-ai-trigger-btn:active {
-  transform: translateY(0) scale(0.97);
+  filter: brightness(0.95);
 }
 
 .kk-ai-trigger-badge {
@@ -94,13 +93,12 @@
   align-items: center;
   gap: 0.4rem;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: var(--kk-btn-transition);
   user-select: none;
 }
 
 .kk-ai-trigger-pill:hover {
   background: var(--surface-muted);
-  transform: translateX(-2px);
 }
 
 @keyframes kk-ai-pulse {
@@ -121,31 +119,6 @@
   z-index: 998;
   background: transparent;
   pointer-events: auto;
-}
-
-/* Mobile Sheet Drag Handle */
-.kk-ai-drag-handle-bar {
-  display: none;
-  width: 100%;
-  padding: 8px 0 2px;
-  background: var(--surface);
-  border: none;
-  cursor: pointer;
-  align-items: center;
-  justify-content: center;
-}
-
-.kk-ai-drag-handle {
-  width: 38px;
-  height: 4px;
-  border-radius: 9999px;
-  background: var(--border);
-  transition: background-color 0.15s ease;
-}
-
-.kk-ai-drag-handle-bar:hover .kk-ai-drag-handle,
-.kk-ai-drag-handle-bar:active .kk-ai-drag-handle {
-  background: var(--muted);
 }
 
 /* Chat Popup Window */
@@ -466,7 +439,7 @@
   border-radius: 0.75rem;
   color: var(--foreground);
   cursor: pointer;
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: var(--kk-btn-transition);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -476,8 +449,6 @@
 .kk-ai-starter-chip:hover {
   background: color-mix(in srgb, var(--accent) 8%, var(--surface));
   border-color: var(--accent);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
 }
 
 .kk-ai-starter-left {
@@ -529,7 +500,6 @@
 }
 
 .kk-ai-starter-chip:hover .kk-ai-starter-arrow {
-  transform: translateX(2px);
   color: var(--accent);
 }
 
@@ -728,7 +698,7 @@
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: var(--kk-btn-transition);
   user-select: none;
 }
 
@@ -736,7 +706,6 @@
   background: var(--accent);
   color: #ffffff;
   border-color: var(--accent);
-  transform: translateY(-1px);
 }
 
 .kk-ai-action-sparkle {
@@ -988,14 +957,13 @@
   background: var(--accent);
   color: #ffffff;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: var(--kk-btn-transition);
   flex-shrink: 0;
   margin-bottom: 1px;
 }
 
 .kk-ai-send-btn:hover:not(:disabled) {
   background: var(--accent-hover);
-  transform: scale(1.05);
 }
 
 .kk-ai-send-btn:disabled {
@@ -1033,32 +1001,12 @@
 }
 
 /* Mobile Responsiveness */
+/* Phones: the chat opens in the shared bottom sheet (components/BottomSheet) */
+.kk-ai-sheet {
+  height: 88dvh;
+}
+
 @media (max-width: 640px) {
-  .kk-ai-backdrop {
-    background: rgba(15, 23, 42, 0.45);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    animation: kk-ai-fade-in 0.22s ease-out forwards;
-  }
-
-  .kk-ai-drag-handle-bar {
-    display: flex;
-  }
-
-  .kk-ai-window {
-    bottom: 0;
-    right: 0;
-    left: 0;
-    width: 100vw;
-    max-width: 100vw;
-    height: 88dvh;
-    max-height: 88dvh;
-    border-radius: 1.25rem 1.25rem 0 0;
-    border-bottom: none;
-    box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.22);
-    animation: kk-ai-sheet-up 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-
   .kk-ai-trigger-container {
     bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
     right: calc(1rem + env(safe-area-inset-right, 0px));
@@ -1101,28 +1049,10 @@
   }
 
   .kk-ai-footer {
-    padding: 0.65rem 0.85rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    padding: 0.65rem 0.85rem 0.75rem; /* the sheet already pads the home-bar area */
   }
 
   .kk-ai-textarea {
     font-size: 16px; /* Prevents auto-zoom on iOS Safari */
-  }
-}
-
-@keyframes kk-ai-sheet-up {
-  from {
-    transform: translateY(100%);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-
-@keyframes kk-ai-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
   }
 }

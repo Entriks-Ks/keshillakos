@@ -3,7 +3,7 @@ import KeshillaPagination from '../components/KeshillaPagination'
 import { emptyPagination, type PaginationMeta } from '../api/pagination'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import i18n, { uiText } from '../i18n'
+import i18n, { dateLocale, uiText } from '../i18n'
 import { Button, buttonVariants, Card, Chip, Skeleton, toast, Tooltip } from '@heroui/react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
@@ -43,6 +43,7 @@ import type { MatchIntake } from '../api/match'
 import { SOCIAL_LINK_KEYS, SOCIAL_LINK_LABELS } from '../api/socialLinks'
 import BackButton from '../components/BackButton'
 import ProfileAvatar from '../components/ProfileAvatar'
+import ProfileCover from '../components/ProfileCover'
 import ProviderReviews from '../components/ProviderReviews'
 import SendRequestButton from '../components/SendRequestButton'
 import ServiceMediaPlaceholder from '../components/ServiceMediaPlaceholder'
@@ -54,6 +55,8 @@ import { isProviderVerified } from '../components/providerCardUtils'
 import { humanLabels } from '../utils/displayLabels'
 import { getErrorMessage } from '../utils/errors'
 import { idFromPublicParam, providerPath, servicePath } from '../utils/publicPaths'
+import { localeOfPath, routePath } from '../routes/routeMap'
+import { usePageMeta } from '../routes/pageMeta'
 import { formatServicePrice } from '../utils/serviceDiscovery'
 import { marketplaceLink } from '../utils/siteNavMenu'
 import { AiTrustBadge } from '../components/ai/AiTrustBadge'
@@ -61,13 +64,6 @@ import { AiTrustRecommendationsCard } from '../components/ai/AiTrustRecommendati
 import { useAuth } from '../auth/AuthContext'
 import { useCompareLawyers } from '../hooks/useCompareLawyers'
 import './PublicProfile.css'
-
-function dateLocale() {
-  const language = (i18n.language || 'sq').toLowerCase()
-  if (language.startsWith('de')) return 'de-DE'
-  if (language.startsWith('en')) return 'en-GB'
-  return 'sq-AL'
-}
 
 function modeLabel(mode: 'online' | 'on_site') {
   if (mode === 'on_site') return uiText('Në vend', 'On site', 'Vor Ort')
@@ -209,9 +205,9 @@ function ServiceRow({ service }: { service: ServiceItem }) {
 
 export default function ProviderProfilePage() {
   const { user } = useAuth()
-  const { i18n: ui } = useTranslation()
+  const { t, i18n: ui } = useTranslation()
   void ui.language
-  const { uid: param } = useParams<{ uid: string }>()
+  const { slug: param } = useParams<{ slug: string }>()
   const uid = idFromPublicParam(param)
   const navigate = useNavigate()
   const location = useLocation()
@@ -237,7 +233,7 @@ export default function ProviderProfilePage() {
 
   useEffect(() => {
     if (!uid) {
-      setError('Profili nuk u gjet')
+      setError(i18n.t('detail.profileNotFound'))
       setLoading(false)
       return
     }
@@ -284,11 +280,13 @@ export default function ProviderProfilePage() {
 
   useEffect(() => {
     if (!provider || provider.uid !== uid) return
-    const canonical = providerPath(provider)
+    const canonical = providerPath(provider, localeOfPath(location.pathname) ?? undefined)
     if (location.pathname !== canonical) {
       navigate({ pathname: canonical, search: location.search, hash: location.hash }, { replace: true })
     }
   }, [provider, uid, location.pathname, location.search, location.hash, navigate])
+
+  usePageMeta(provider && provider.uid === uid ? { title: provider.name, description: provider.headline || provider.bio } : null)
 
   useEffect(() => {
     if (!provider?.uid) {
@@ -352,7 +350,7 @@ export default function ProviderProfilePage() {
 
   const backFallback = provider
     ? marketplaceLink(provider.role === 'company' ? 'companies' : 'experts').to
-    : '/ofertat'
+    : routePath('services')
 
   async function shareProfile() {
     const url = window.location.href
@@ -404,7 +402,7 @@ export default function ProviderProfilePage() {
               <Card.Content className="pp-card-body">
                 <h1>{uiText('Profili nuk u gjet', 'Profile not found', 'Profil nicht gefunden')}</h1>
                 <p>{error}</p>
-                <Link className={buttonVariants({ variant: 'primary' })} to="/ofertat">
+                <Link className={buttonVariants({ variant: 'primary' })} to={routePath('services')}>
                   {uiText('Shiko ofertat', 'View offers', 'Angebote ansehen')}
                 </Link>
               </Card.Content>
@@ -414,12 +412,9 @@ export default function ProviderProfilePage() {
           {!loading && provider ? (
             <article className="pp-layout">
               <Card className="pp-card pp-hero">
-                {cover ? (
-                  <div className="pp-cover">
-                    <img src={cover} alt="" />
-                  </div>
-                ) : null}
-                <div className={`pp-hero-body${cover ? ' has-cover' : ''}`}>
+                {/* The account's own cover, or its own default design: never a shared image. */}
+                <ProfileCover src={cover} seed={provider.uid} className="pp-cover" />
+                <div className="pp-hero-body has-cover">
                   <ProfileAvatar
                     src={photo}
                     seed={provider.uid}
@@ -712,7 +707,7 @@ export default function ProviderProfilePage() {
                           <li>
                             <a href={`mailto:${email}`}>
                               <span className="pp-contact-icon"><Mail size={16} aria-hidden /></span>
-                              <span><small>Email</small>{email}</span>
+                              <span><small>{t('req.email')}</small>{email}</span>
                             </a>
                           </li>
                         ) : null}
@@ -720,7 +715,7 @@ export default function ProviderProfilePage() {
                           <li>
                             <a href={externalHref(website)} target="_blank" rel="noopener noreferrer">
                               <span className="pp-contact-icon"><Globe size={16} aria-hidden /></span>
-                              <span><small>Website</small>{displayUrl(website)}</span>
+                              <span><small>{t('cards.website')}</small>{displayUrl(website)}</span>
                             </a>
                           </li>
                         ) : null}

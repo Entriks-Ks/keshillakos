@@ -40,6 +40,7 @@ const communityPostSchema = new mongoose_1.Schema({
     authorName: { type: String, required: true, trim: true },
     authorRole: { type: String, default: 'user' },
     authorPhoto: { type: String, default: '' },
+    anonymous: { type: Boolean, default: false },
     title: { type: String, required: true, trim: true, maxlength: 180 },
     content: { type: String, required: true, trim: true, minlength: 10, maxlength: 3000 },
     category: {

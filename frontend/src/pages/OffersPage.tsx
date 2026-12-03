@@ -2,7 +2,7 @@ import KeshillaPagination from '../components/KeshillaPagination'
 import { emptyPagination, type PaginationMeta } from '../api/pagination'
 import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button, SearchField, Tabs, ToggleButton } from '@heroui/react'
 import {
   AlertCircle,
@@ -21,7 +21,7 @@ import {
   type LucideIcon,
   Tag,
 } from 'lucide-react'
-import { Drawer } from 'vaul'
+import { BottomSheet, BottomSheetBody, BottomSheetFooter, BottomSheetHeader } from '../components/BottomSheet'
 import {
   fetchCategories,
   fetchSubcategories,
@@ -45,6 +45,7 @@ import { humanLabels } from '../utils/displayLabels'
 import { getErrorMessage } from '../utils/errors'
 import { withCategoryLabels } from '../utils/marketplaceProvider'
 import { providerPath, servicePath } from '../utils/publicPaths'
+import { KEEP_SCROLL_STATE, localeOfPath, localizedPath, routePath } from '../routes/routeMap'
 import {
   formatServicePrice,
   isVerified,
@@ -70,27 +71,22 @@ function trackSpotlight(event: PointerEvent<HTMLElement>) {
 }
 
 const SORT_OPTIONS: Array<{ id: MarketplaceSort; label: string }> = [
-  { id: 'relevance', label: 'Relevanca' },
-  { id: 'newest', label: 'Më të rejat' },
-  { id: 'rating', label: 'Vlerësimi më i lartë' },
-  { id: 'reviews', label: 'Më të vlerësuarat' },
+  { id: 'relevance', label: 'offers.relevance' },
+  { id: 'newest', label: 'offers.newest' },
+  { id: 'rating', label: 'offers.rating' },
+  { id: 'reviews', label: 'offers.reviews' },
 ]
 
 const RATING_FILTERS = [
-  { id: '', label: 'Të gjitha' },
-  { id: '4', label: '4+ yje' },
-  { id: '4.5', label: '4.5+ yje' },
+  { id: '', label: 'offers.all' },
+  { id: '4', label: 'offers.stars4' },
+  { id: '4.5', label: 'offers.stars45' },
 ]
 
 const VISIBLE_CATEGORY_COUNT = 8
 
 function catalogLabel(item: { name: { sq: string; en: string } }, language: 'sq' | 'en') {
   return item.name[language] || item.name.sq
-}
-
-function parseTab(value: string | null): MarketplaceTab {
-  if (value === 'experts' || value === 'companies') return value
-  return 'services'
 }
 
 const TABS: Array<{ id: MarketplaceTab; icon: LucideIcon }> = [
@@ -144,10 +140,13 @@ function ResultsState({
 
 type ActiveChip = { key: string; label: string; clear: () => void }
 
-export default function OffersPage() {
+/** One page behind three localised URLs: services (/sherbime), experts (/eksperte), companies (/kompani). */
+export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
   const { t, i18n } = useTranslation()
   const namesLang = catalogLanguage(i18n.language)
   const [searchParams, setSearchParams] = useSearchParams()
+  const location = useLocation()
+  const navigate = useNavigate()
   const { languages } = useCatalogOptions()
   const [providers, setProviders] = useState<MarketplaceProvider[]>([])
   const [services, setServices] = useState<ServiceItem[]>([])
@@ -158,12 +157,11 @@ export default function OffersPage() {
   const [servicesLoading, setServicesLoading] = useState(true)
   const [servicesError, setServicesError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
-  const tabParam = searchParams.get('tab')
-  const [tab, setTab] = useState<MarketplaceTab>(() => parseTab(tabParam))
-  const [syncedTabParam, setSyncedTabParam] = useState(tabParam)
-  if (tabParam !== syncedTabParam) {
-    setSyncedTabParam(tabParam)
-    setTab(parseTab(tabParam))
+  const [tab, setTab] = useState<MarketplaceTab>(routeTab)
+  const [syncedRouteTab, setSyncedRouteTab] = useState(routeTab)
+  if (routeTab !== syncedRouteTab) {
+    setSyncedRouteTab(routeTab)
+    setTab(routeTab)
   }
   const [sort, setSort] = useState<MarketplaceSort>(() => parseSort(searchParams.get('sort')))
   const [query, setQuery] = useState(searchParams.get('q') ?? '')
@@ -225,7 +223,7 @@ export default function OffersPage() {
   const filtersChanged = previousExtraFilters.current !== extraFiltersKey
     || query.trim() !== (searchParams.get('q') ?? '')
     || sort !== parseSort(searchParams.get('sort'))
-    || tab !== parseTab(searchParams.get('tab'))
+    || tab !== routeTab
     || categoryId !== (searchParams.get('categoryId') || 'all')
     || subcategoryId !== (searchParams.get('subcategoryId') || 'all')
   const page = filtersChanged ? 1 : requestedPage
@@ -349,15 +347,20 @@ export default function OffersPage() {
     const next = new URLSearchParams(searchParams)
     for (const key of ['tab', 'sort', 'q', 'categoryId', 'subcategoryId', 'page']) next.delete(key)
     if (page > 1) next.set('page', String(page))
-    if (tab !== 'services' || searchParams.has('tab')) next.set('tab', tab)
     if (sort !== 'relevance') next.set('sort', sort)
     if (query.trim()) next.set('q', query.trim())
     if (categoryId !== 'all') next.set('categoryId', categoryId)
     if (subcategoryId !== 'all') next.set('subcategoryId', subcategoryId)
     if (query.trim() || categoryId !== 'all' || subcategoryId !== 'all') next.delete('approx')
     const upcoming = next.toString()
+    if (tab !== routeTab) {
+      // The tab is part of the localised path; switching keeps the filters and the scroll position.
+      const pathname = localizedPath(tab, localeOfPath(location.pathname) ?? undefined)
+      navigate({ pathname, search: upcoming ? `?${upcoming}` : '' }, { replace: true, state: KEEP_SCROLL_STATE })
+      return
+    }
     if (searchParams.toString() !== upcoming) setSearchParams(next, { replace: true })
-  }, [tab, sort, query, categoryId, subcategoryId, page, extraFiltersKey, searchParams, setSearchParams])
+  }, [tab, routeTab, sort, query, categoryId, subcategoryId, page, extraFiltersKey, searchParams, setSearchParams, location.pathname, navigate])
 
   const labeledProviders = useMemo(
     () => providers.map((provider) => withCategoryLabels(provider, categories)),
@@ -469,7 +472,7 @@ export default function OffersPage() {
   if (minRating && ratingLabel) activeChips.push({ key: 'rating', label: ratingLabel, clear: () => setMinRating('') })
   if (selectedLocation && cityName) activeChips.push({ key: 'city', label: cityName, clear: () => { void changeLocation(null) } })
   if (delivery !== 'all') {
-    activeChips.push({ key: 'delivery', label: delivery === 'online' ? 'Online' : t('offers.inPerson'), clear: () => setDelivery('all') })
+    activeChips.push({ key: 'delivery', label: delivery === 'online' ? t('site.online') : t('offers.inPerson'), clear: () => setDelivery('all') })
   }
   if (language !== 'all') activeChips.push({ key: 'language', label: languageLabel, clear: () => setLanguage('all') })
   if (verification === 'verified') {
@@ -568,7 +571,7 @@ export default function OffersPage() {
               onChange={() => setMinRating(item.id)}
             >
               {item.id ? <Star size={13} aria-hidden className="of-chip-star" /> : null}
-              {item.id === '4' ? t('offers.stars4') : item.id === '4.5' ? t('offers.stars45') : t('offers.all')}
+              {t(item.label)}
             </ToggleButton>
           ))}
         </div>
@@ -581,7 +584,7 @@ export default function OffersPage() {
             isSelected={delivery === 'online'}
             onChange={(selected) => setDelivery(selected ? 'online' : 'all')}
           >
-            Online
+            {t('site.online')}
           </ToggleButton>
           <ToggleButton
             className="of-chip"
@@ -688,7 +691,7 @@ export default function OffersPage() {
         aria-label={t('offers.sort')}
       >
         {SORT_OPTIONS.map((item) => (
-          <option key={item.id} value={item.id}>{t(`offers.${item.id}`)}</option>
+          <option key={item.id} value={item.id}>{t(item.label)}</option>
         ))}
       </select>
       <ChevronDown size={15} aria-hidden className="of-sort-caret" />
@@ -736,7 +739,7 @@ export default function OffersPage() {
                     </div>
                   ) : null}
                 </div>
-                <Link to="/krahaso" className="of-compare-card">
+                <Link to={routePath('compare')} className="of-compare-card">
                   <span className="of-compare-icon" aria-hidden>
                     <Scale size={18} />
                   </span>
@@ -823,7 +826,7 @@ export default function OffersPage() {
 
               <div className="of-results" onPointerMove={trackSpotlight}>
                 {searchParams.get('approx') === '1' ? (
-                  <p className="of-approx" role="status">{t('offers.approx')}</p>
+                  <p className="of-approx" role="status">{t('site.offers.approx')}</p>
                 ) : null}
                 <div className="of-results-head">
                   <p className="of-count" aria-live="polite">
@@ -845,7 +848,7 @@ export default function OffersPage() {
                         type="button"
                         className="of-active-chip"
                         onClick={chip.clear}
-                        aria-label={`Hiq filtrin ${chip.label}`}
+                        aria-label={t('site.offers.removeFilter', { label: chip.label })}
                       >
                         {chip.label}
                         <X size={13} aria-hidden />
@@ -870,38 +873,20 @@ export default function OffersPage() {
           </div>
         </Tabs>
 
-        <Drawer.Root open={filtersOpen} onOpenChange={setFiltersOpen} repositionInputs={false}>
-          <Drawer.Portal>
-            <Drawer.Overlay className="tt-offers-drawer-overlay" />
-            <Drawer.Content className="tt-offers-drawer-content of-drawer" aria-describedby={undefined}>
-              <div className="tt-offers-drawer-handle" aria-hidden />
-              <div className="tt-offers-drawer-head">
-                <Drawer.Title className="tt-offers-drawer-title">{t('offers.filters')}</Drawer.Title>
-                <button
-                  type="button"
-                  className="tt-offers-drawer-close"
-                  aria-label={t('offers.close')}
-                  onClick={() => setFiltersOpen(false)}
-                >
-                  <X size={18} />
-                </button>
-              </div>
-              <div className="tt-offers-drawer-body of-sheet-body">
-                {filterSections}
-              </div>
-              <div className="tt-offers-drawer-footer">
-                {hasActiveFilters ? (
-                  <Button variant="ghost" onPress={clearFilters}>
-                    {t('offers.clear')}
-                  </Button>
-                ) : <span />}
-                <Button className="tt-offers-drawer-apply" onPress={() => setFiltersOpen(false)}>
-                  Shiko {resultCount} {resultLabel}
-                </Button>
-              </div>
-            </Drawer.Content>
-          </Drawer.Portal>
-        </Drawer.Root>
+        <BottomSheet open={filtersOpen} onOpenChange={setFiltersOpen} repositionInputs={false} className="of-drawer">
+          <BottomSheetHeader title={t('offers.filters')} />
+          <BottomSheetBody className="of-sheet-body">{filterSections}</BottomSheetBody>
+          <BottomSheetFooter className="of-sheet-foot">
+            {hasActiveFilters ? (
+              <Button variant="ghost" onPress={clearFilters}>
+                {t('offers.clear')}
+              </Button>
+            ) : null}
+            <Button variant="primary" className="of-sheet-apply" onPress={() => setFiltersOpen(false)}>
+              {t('site.offers.showResults', { count: resultCount, label: resultLabel })}
+            </Button>
+          </BottomSheetFooter>
+        </BottomSheet>
       </main>
 
       <SiteFooter />

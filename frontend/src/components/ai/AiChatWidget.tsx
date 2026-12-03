@@ -20,6 +20,8 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import { toast } from '@heroui/react'
+import { useTranslation, Trans } from 'react-i18next'
+import { dateLocale } from '../../i18n'
 import {
   sendAiChatMessage,
   type AiChatMessage,
@@ -28,13 +30,21 @@ import {
 import { FormattedAiMessage } from './FormattedAiMessage'
 import { AiRecommendedCard } from './AiRecommendedCard'
 import { useCompareLawyers } from '../../hooks/useCompareLawyers'
+import { SHEET_QUERY, useMediaQuery } from '../../hooks/useMediaQuery'
+import { BottomSheet, BottomSheetTitle } from '../BottomSheet'
+import { routeKeyOf, routePath } from '../../routes/routeMap'
 import './AiChatWidget.css'
 
 interface ChatMessageItem {
   id: string
   role: 'user' | 'assistant'
   content: string
+  /** Legacy preformatted time (older sessions); new messages use createdAt. */
   timestamp?: string
+  createdAt?: number
+  /** Client-side error bubbles are rendered from these keys so they follow the language. */
+  errorKey?: string
+  suggestedActionKeys?: string[]
   suggestedActions?: string[]
   recommendedEntities?: RecommendedEntity[]
 }
@@ -43,72 +53,44 @@ interface StarterTopic {
   id: string
   category: 'business' | 'law' | 'taxes' | 'platform'
   icon: typeof Briefcase
-  badge: string
-  title: string
-  prompt: string
 }
 
+/** `label` is a translation key, except the platform tab which shows the brand name. */
 const STARTER_CATEGORIES = [
-  { id: 'all', label: 'Të gjitha' },
-  { id: 'business', label: '🏢 Biznes' },
-  { id: 'law', label: '⚖️ Ligj' },
-  { id: 'taxes', label: '💰 Taksa' },
-  { id: 'platform', label: '⭐ KeshillaKos' },
+  { id: 'all', emoji: '', label: 'ai.widget.cats.all' },
+  { id: 'business', emoji: '🏢', label: 'ai.widget.cats.business' },
+  { id: 'law', emoji: '⚖️', label: 'ai.widget.cats.law' },
+  { id: 'taxes', emoji: '💰', label: 'ai.widget.cats.taxes' },
+  { id: 'platform', emoji: '⭐', label: null },
 ] as const
 
 const STARTER_TOPICS: StarterTopic[] = [
-  {
-    id: 'arbk',
-    category: 'business',
-    icon: Briefcase,
-    badge: 'ARBK',
-    title: 'Hapja e Biznesit (Sh.p.k.)',
-    prompt: 'Si të regjistroj një biznes në Kosovë (Sh.p.k.) dhe cilat janë dokumentet në ARBK?',
-  },
-  {
-    id: 'contract',
-    category: 'law',
-    icon: Scale,
-    badge: 'Ligj',
-    title: 'Avokat për Kontratë Pune',
-    prompt: 'Më duhet një avokat në Prishtinë për kontratë pune sipas Ligjit të Punës në Kosovë.',
-  },
-  {
-    id: 'atk',
-    category: 'taxes',
-    icon: Calculator,
-    badge: 'ATK',
-    title: 'Pragu i TVSH-së & Taksat',
-    prompt: 'Cilat janë normat kryesore të taksave dhe kur regjistrohet TVSH (30,000€) në ATK?',
-  },
-  {
-    id: 'property',
-    category: 'law',
-    icon: Building2,
-    badge: 'Prona',
-    title: 'Blerja e Pronës & Noteri',
-    prompt: 'Cilat janë hapat dhe tarifat e noterit për verifikimin dhe blerjen e një prone në Kosovë?',
-  },
-  {
-    id: 'plans',
-    category: 'platform',
-    icon: CreditCard,
-    badge: 'Platforma',
-    title: 'Planet & 0% Komision',
-    prompt: 'Si funksionon platforma KeshillaKos dhe çfarë përfitimesh ka Plani Pro për ofruesit?',
-  },
+  { id: 'arbk', category: 'business', icon: Briefcase },
+  { id: 'contract', category: 'law', icon: Scale },
+  { id: 'atk', category: 'taxes', icon: Calculator },
+  { id: 'property', category: 'law', icon: Building2 },
+  { id: 'plans', category: 'platform', icon: CreditCard },
 ]
 
 const STORAGE_KEY = 'kk_ai_chat_session'
 
-function formatMessageTime(): string {
+const ERROR_ACTION_KEYS = ['notifications.retry', 'home.seeOffers', 'ai.chat.homePage']
+
+/** Unique id plus creation time; the time is formatted at render in the active language. */
+function stampMessage(prefix: string): { id: string; createdAt: number } {
+  const createdAt = Date.now()
+  return { id: `${prefix}-${createdAt}`, createdAt }
+}
+
+function formatMessageTime(msg: ChatMessageItem): string | undefined {
+  if (typeof msg.createdAt !== 'number') return msg.timestamp
   try {
-    return new Date().toLocaleTimeString('sq-AL', {
+    return new Date(msg.createdAt).toLocaleTimeString(dateLocale(), {
       hour: '2-digit',
       minute: '2-digit',
     })
   } catch {
-    return 'Tani'
+    return undefined
   }
 }
 
@@ -137,19 +119,20 @@ function useFooterInView(pathname: string) {
 }
 
 export default function AiChatWidget() {
+  const { t, i18n } = useTranslation()
   const location = useLocation()
-  const isDedicatedAiPage = location.pathname === '/ai-asistenti'
+  const isDedicatedAiPage = routeKeyOf(location.pathname) === 'aiAssistant'
   const { count: compareCount } = useCompareLawyers()
   const hasCompareDock =
     compareCount > 0 &&
-    location.pathname !== '/krahaso' &&
-    location.pathname !== '/krahaso-avokatet'
+    routeKeyOf(location.pathname) !== 'compare'
   const isDashboard = location.pathname.startsWith('/dashboard')
   // The floating assistant is shown only on the home page.
-  const isHomePage = location.pathname === '/'
+  const isHomePage = routeKeyOf(location.pathname) === 'home'
   const footerInView = useFooterInView(location.pathname)
 
   const [isOpen, setIsOpen] = useState(false)
+  const asSheet = useMediaQuery(SHEET_QUERY)
   const [hasPromptPill, setHasPromptPill] = useState(true)
   const [inputValue, setInputValue] = useState('')
   const [loading, setLoading] = useState(false)
@@ -199,26 +182,15 @@ export default function AiChatWidget() {
     return () => window.removeEventListener('keydown', handleKeyDownGlobal)
   }, [isOpen])
 
-  // Prevent background body scroll on mobile when sheet is open
-  useEffect(() => {
-    if (isOpen && typeof window !== 'undefined' && window.innerWidth <= 640) {
-      const originalOverflow = document.body.style.overflow
-      document.body.style.overflow = 'hidden'
-      return () => {
-        document.body.style.overflow = originalOverflow
-      }
-    }
-  }, [isOpen])
-
   useEffect(() => {
     if (isOpen) {
       scrollToBottom(false)
-      // Only autofocus on desktop to prevent iOS keyboard jumping on sheet open
-      if (typeof window !== 'undefined' && window.innerWidth > 640) {
+      // Only autofocus the floating window: on phones the keyboard would cover the sheet as it opens
+      if (!asSheet) {
         textareaRef.current?.focus()
       }
     }
-  }, [isOpen, scrollToBottom])
+  }, [isOpen, scrollToBottom, asSheet])
 
   useEffect(() => {
     if (messages.length > 0) {
@@ -252,10 +224,9 @@ export default function AiChatWidget() {
     }
 
     const userMessage: ChatMessageItem = {
-      id: `user-${Date.now()}`,
+      ...stampMessage('user'),
       role: 'user',
       content: text,
-      timestamp: formatMessageTime(),
     }
 
     const updatedMessages = [...messages, userMessage]
@@ -265,18 +236,18 @@ export default function AiChatWidget() {
     try {
       const payload: AiChatMessage[] = updatedMessages.map((m) => ({
         role: m.role,
-        content: m.content,
+        content: messageText(m),
       }))
 
       const response = await sendAiChatMessage(payload, {
         pathname: location.pathname,
+        language: i18n.resolvedLanguage || i18n.language,
       })
 
       const botMessage: ChatMessageItem = {
-        id: `assistant-${Date.now()}`,
+        ...stampMessage('assistant'),
         role: 'assistant',
         content: response.reply,
-        timestamp: formatMessageTime(),
         suggestedActions: response.suggestedActions,
         recommendedEntities: response.recommendedEntities,
       }
@@ -284,12 +255,11 @@ export default function AiChatWidget() {
       setMessages((prev) => [...prev, botMessage])
     } catch {
       const errorMessage: ChatMessageItem = {
-        id: `err-${Date.now()}`,
+        ...stampMessage('err'),
         role: 'assistant',
-        content:
-          'Më vjen keq, ndodhi një gabim gjatë përpunimit të kërkesës suaj. Mund të provoni përsëri ose të zgjidhni një nga pyetjet e sugjeruara.',
-        timestamp: formatMessageTime(),
-        suggestedActions: ['Provo përsëri', 'Shiko Ofertat', 'Faqja Kryesore'],
+        content: t('ai.widget.error'),
+        errorKey: 'ai.widget.error',
+        suggestedActionKeys: ERROR_ACTION_KEYS,
       }
       setMessages((prev) => [...prev, errorMessage])
     } finally {
@@ -304,29 +274,40 @@ export default function AiChatWidget() {
     }
   }
 
+  function messageText(msg: ChatMessageItem): string {
+    return msg.errorKey ? t(msg.errorKey) : msg.content
+  }
+
+  function messageActions(msg: ChatMessageItem): string[] | undefined {
+    return msg.suggestedActionKeys ? msg.suggestedActionKeys.map((key) => t(key)) : msg.suggestedActions
+  }
+
   async function handleCopyMessage(id: string, text: string) {
     try {
       await navigator.clipboard.writeText(text)
       setCopiedId(id)
-      toast.success('Përgjigja u kopjua!')
+      toast.success(t('ai.chat.toastReplyCopied'))
       setTimeout(() => setCopiedId(null), 2200)
     } catch {
-      toast.danger('Dështoi kopjimi.')
+      toast.danger(t('ai.chat.toastCopyFailed'))
     }
   }
 
   async function handleCopyFullChat() {
     if (messages.length === 0) return
     const transcript = messages
-      .map((m) => `${m.role === 'user' ? '👤 Ju' : '🤖 Këshilla AI'} (${m.timestamp || ''}):\n${m.content}\n`)
+      .map(
+        (m) =>
+          `${m.role === 'user' ? `👤 ${t('ai.chat.you')}` : '🤖 Këshilla AI'} (${formatMessageTime(m) || ''}):\n${messageText(m)}\n`,
+      )
       .join('\n---\n\n')
     try {
-      await navigator.clipboard.writeText(`Bisedë me Këshilla AI (KeshillaKos):\n\n${transcript}`)
+      await navigator.clipboard.writeText(`${t('ai.chat.transcriptTitle')}\n\n${transcript}`)
       setCopiedFullChat(true)
-      toast.success('E gjithë biseda u kopjua në kujtesë!')
+      toast.success(t('ai.chat.toastChatCopied'))
       setTimeout(() => setCopiedFullChat(false), 2200)
     } catch {
-      toast.danger('Dështoi kopjimi.')
+      toast.danger(t('ai.chat.toastCopyFailed'))
     }
   }
 
@@ -335,7 +316,7 @@ export default function AiChatWidget() {
     setShowResetConfirm(false)
     try {
       sessionStorage.removeItem(STORAGE_KEY)
-      toast.info('Biseda u pastrua.')
+      toast.info(t('ai.chat.toastCleared'))
     } catch {
       // ignore
     }
@@ -348,7 +329,310 @@ export default function AiChatWidget() {
 
   const filteredTopics = activeCategory === 'all'
     ? STARTER_TOPICS
-    : STARTER_TOPICS.filter((t) => t.category === activeCategory)
+    : STARTER_TOPICS.filter((topic) => topic.category === activeCategory)
+
+  // Header, messages and input: shown in the floating window on larger screens and in the bottom sheet on phones.
+  const chatPanel = (
+    <>
+      {/* Header */}
+      <div className="kk-ai-header">
+        <div className="kk-ai-header-info">
+          <div className="kk-ai-header-avatar">
+            <MessageSquareText size={20} />
+            <span className="kk-ai-avatar-online" />
+          </div>
+          <div className="kk-ai-header-titles">
+            <div className="kk-ai-header-title-row">
+              <h3 className="kk-ai-header-title">Këshilla AI</h3>
+              <span className="kk-ai-gemini-badge">Gemini</span>
+            </div>
+            <p className="kk-ai-header-subtitle">{t('ai.widget.subtitle')}</p>
+          </div>
+        </div>
+
+        <div className="kk-ai-header-actions">
+          <Link
+            to={routePath('aiAssistant')}
+            onClick={() => setIsOpen(false)}
+            className="kk-ai-header-btn"
+            title={t('ai.widget.fullPage')}
+            aria-label={t('ai.widget.fullPage')}
+          >
+            <Maximize2 size={16} />
+          </Link>
+          {messages.length > 0 && (
+            <>
+              <button
+                type="button"
+                onClick={handleCopyFullChat}
+                className="kk-ai-header-btn"
+                title={t('ai.chat.copyChat')}
+                aria-label={t('ai.chat.copyChat')}
+              >
+                {copiedFullChat ? <Check size={15} className="text-green-500" /> : <Copy size={15} />}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowResetConfirm((prev) => !prev)}
+                className={`kk-ai-header-btn${showResetConfirm ? ' is-active' : ''}`}
+                title={t('ai.chat.clearChat')}
+                aria-label={t('ai.chat.clearChat')}
+              >
+                <RotateCcw size={15} />
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setIsOpen(false)
+              setShowResetConfirm(false)
+            }}
+            className="kk-ai-header-btn kk-ai-close-btn"
+            title={t('ai.widget.minimize')}
+            aria-label={t('ai.widget.minimizeAria')}
+          >
+            <X size={18} />
+          </button>
+        </div>
+      </div>
+
+      {/* Reset Confirmation Banner */}
+      {showResetConfirm && (
+        <div className="kk-ai-reset-confirm-bar" role="alert">
+          <span className="kk-ai-reset-confirm-text">{t('ai.widget.confirmClear')}</span>
+          <div className="kk-ai-reset-confirm-actions">
+            <button
+              type="button"
+              className="kk-ai-confirm-yes"
+              onClick={handleConfirmReset}
+            >
+              <Trash2 size={12} />
+              <span>{t('ai.chat.confirmYes')}</span>
+            </button>
+            <button
+              type="button"
+              className="kk-ai-confirm-no"
+              onClick={() => setShowResetConfirm(false)}
+            >
+              {t('notifications.cancel')}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Body */}
+      <div className="kk-ai-body">
+        {messages.length === 0 ? (
+          <div className="kk-ai-welcome-box">
+            <div className="kk-ai-welcome-badge">
+              <ShieldCheck size={13} />
+              <span>{t('ai.widget.officialBadge')}</span>
+            </div>
+            <h4 className="kk-ai-welcome-title">{t('ai.widget.welcomeTitle')}</h4>
+            <p className="kk-ai-welcome-desc">{t('ai.widget.welcomeDesc')}</p>
+
+            {/* Category filter tabs */}
+            <div className="kk-ai-cat-pill-row" role="tablist" aria-label={t('ai.widget.catsAria')}>
+              {STARTER_CATEGORIES.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeCategory === cat.id}
+                  className={`kk-ai-cat-pill${activeCategory === cat.id ? ' is-active' : ''}`}
+                  onClick={() => setActiveCategory(cat.id)}
+                >
+                  {cat.emoji ? `${cat.emoji} ` : ''}
+                  {cat.label ? t(cat.label) : 'KeshillaKos'}
+                </button>
+              ))}
+            </div>
+
+            {/* Quick starter question chips */}
+            <div className="kk-ai-starters-grid">
+              {filteredTopics.map((topic) => {
+                const Icon = topic.icon
+                const prompt = t(`ai.widget.topics.${topic.id}.prompt`)
+                return (
+                  <button
+                    key={topic.id}
+                    type="button"
+                    className="kk-ai-starter-chip"
+                    onClick={() => handleSendMessage(prompt)}
+                  >
+                    <div className="kk-ai-starter-left">
+                      <span className="kk-ai-starter-icon-wrap">
+                        <Icon size={14} />
+                      </span>
+                      <div className="kk-ai-starter-texts">
+                        <span className="kk-ai-starter-title">{t(`ai.widget.topics.${topic.id}.title`)}</span>
+                        <span className="kk-ai-starter-prompt-preview">{prompt}</span>
+                      </div>
+                    </div>
+                    <ArrowRight size={14} className="kk-ai-starter-arrow flex-shrink-0" />
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        ) : (
+          messages.map((msg) => {
+            const actions = messageActions(msg)
+            return (
+              <div key={msg.id} className="kk-ai-msg-group">
+                <div
+                  className={`kk-ai-msg ${
+                    msg.role === 'user' ? 'kk-ai-msg-user' : 'kk-ai-msg-assistant'
+                  }`}
+                >
+                  <div className="kk-ai-msg-avatar" aria-hidden="true">
+                    {msg.role === 'user' ? <User size={15} /> : <MessageSquareText size={16} />}
+                  </div>
+                  <div className="kk-ai-msg-bubble">
+                    <FormattedAiMessage content={messageText(msg)} />
+                  </div>
+                </div>
+
+                {/* Message Action Bar (Timestamp & Copy) */}
+                <div
+                  className={`kk-ai-msg-actions ${
+                    msg.role === 'user' ? 'is-user' : 'is-assistant'
+                  }`}
+                >
+                  <span className="kk-ai-msg-time">{formatMessageTime(msg) || t('ai.chat.now')}</span>
+                  {msg.role === 'assistant' && (
+                    <button
+                      type="button"
+                      className={`kk-ai-msg-action-btn${copiedId === msg.id ? ' is-copied' : ''}`}
+                      onClick={() => handleCopyMessage(msg.id, messageText(msg))}
+                      title={t('ai.chat.copyReply')}
+                      aria-label={t('ai.chat.copyReply')}
+                    >
+                      {copiedId === msg.id ? (
+                        <>
+                          <Check size={12} className="text-green-500" />
+                          <span>{t('ai.chat.copied')}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy size={12} />
+                          <span>{t('ai.chat.copy')}</span>
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
+
+                {/* Render recommendation cards if available */}
+                {msg.recommendedEntities && msg.recommendedEntities.length > 0 && (
+                  <div className="kk-ai-cards-container">
+                    {msg.recommendedEntities.map((item) => (
+                      <AiRecommendedCard
+                        key={item.id}
+                        item={item}
+                        onNavigate={() => setIsOpen(false)}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {/* Render action suggestions if available */}
+                {actions && actions.length > 0 && (
+                  <div className="kk-ai-actions-row">
+                    {actions.map((action, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        className="kk-ai-action-btn"
+                        onClick={() => handleSendMessage(action)}
+                      >
+                        <ArrowUpRight size={11} className="kk-ai-action-sparkle" />
+                        <span>{action}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )
+          })
+        )}
+
+        {/* Friendly Typing Indicator */}
+        {loading && (
+          <div className="kk-ai-msg kk-ai-msg-assistant kk-ai-msg-loading">
+            <div className="kk-ai-msg-avatar" aria-hidden="true">
+              <MessageSquareText size={16} />
+            </div>
+            <div className="kk-ai-typing-card">
+              <div className="kk-ai-typing-dots">
+                <span className="kk-ai-typing-dot" />
+                <span className="kk-ai-typing-dot" />
+                <span className="kk-ai-typing-dot" />
+              </div>
+              <span className="kk-ai-typing-text">{t('ai.chat.thinking')}</span>
+            </div>
+          </div>
+        )}
+
+        <div ref={messagesEndRef} />
+      </div>
+
+      {/* Footer Input */}
+      <div className="kk-ai-footer">
+        <form
+          className="kk-ai-input-form"
+          onSubmit={(e: FormEvent) => {
+            e.preventDefault()
+            handleSendMessage()
+          }}
+        >
+          <textarea
+            ref={textareaRef}
+            value={inputValue}
+            onChange={handleInputChange}
+            onKeyDown={handleKeyDown}
+            placeholder={t('ai.widget.placeholder')}
+            rows={1}
+            className="kk-ai-textarea"
+            disabled={loading}
+          />
+          {inputValue && !loading && (
+            <button
+              type="button"
+              className="kk-ai-clear-input-btn"
+              onClick={() => {
+                setInputValue('')
+                if (textareaRef.current) {
+                  textareaRef.current.style.height = 'auto'
+                  textareaRef.current.focus()
+                }
+              }}
+              title={t('ai.chat.clearInput')}
+              aria-label={t('ai.chat.clearInputAria')}
+            >
+              <X size={14} />
+            </button>
+          )}
+          <button
+            type="submit"
+            className="kk-ai-send-btn"
+            disabled={!inputValue.trim() || loading}
+            title={t('ai.widget.sendTitle')}
+            aria-label={t('ai.widget.send')}
+          >
+            <Send size={15} />
+          </button>
+        </form>
+        <div className="kk-ai-footer-hints">
+          <span className="kk-ai-keyboard-hint">
+            <Trans i18nKey="ai.widget.keyHint" components={{ strong: <strong /> }} />
+          </span>
+          <p className="kk-ai-disclaimer">{t('ai.widget.disclaimer')}</p>
+        </div>
+      </div>
+    </>
+  )
 
   return (
     <>
@@ -366,7 +650,7 @@ export default function AiChatWidget() {
             }}
           >
             <MessageSquareText size={14} />
-            <span>Keni pyetje? Pyet AI</span>
+            <span>{t('ai.widget.pill')}</span>
           </button>
         )}
 
@@ -378,7 +662,7 @@ export default function AiChatWidget() {
             setHasPromptPill(false)
             setShowResetConfirm(false)
           }}
-          aria-label={isOpen ? 'Mbyll Këshilla AI' : 'Hap asistentin Këshilla AI'}
+          aria-label={isOpen ? t('ai.widget.closeAria') : t('ai.widget.openAria')}
           aria-expanded={isOpen}
         >
           {isOpen ? <X size={24} /> : <MessageSquareText size={24} />}
@@ -386,336 +670,34 @@ export default function AiChatWidget() {
         </button>
       </div>
 
-      {/* Backdrop overlay for closing on outside click */}
-      {isOpen && (
-        <div
-          className="kk-ai-backdrop"
-          onClick={() => {
-            setIsOpen(false)
-            setShowResetConfirm(false)
+      {asSheet ? (
+        <BottomSheet
+          open={isOpen}
+          onOpenChange={(next) => {
+            setIsOpen(next)
+            if (!next) setShowResetConfirm(false)
           }}
-          aria-hidden="true"
-        />
-      )}
-
-      {/* Floating chat window */}
-      {isOpen && (
-        <div
-          className="kk-ai-window"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Këshilla AI Chatbot"
+          className="kk-ai-sheet"
         >
-          {/* Mobile Sheet Drag Handle */}
-          <button
-            type="button"
-            className="kk-ai-drag-handle-bar"
-            onClick={() => setIsOpen(false)}
-            aria-label="Mbyll asistentin"
-          >
-            <span className="kk-ai-drag-handle" />
-          </button>
-
-          {/* Header */}
-          <div className="kk-ai-header">
-            <div className="kk-ai-header-info">
-              <div className="kk-ai-header-avatar">
-                <MessageSquareText size={20} />
-                <span className="kk-ai-avatar-online" />
-              </div>
-              <div className="kk-ai-header-titles">
-                <div className="kk-ai-header-title-row">
-                  <h3 className="kk-ai-header-title">Këshilla AI</h3>
-                  <span className="kk-ai-gemini-badge">Gemini</span>
-                </div>
-                <p className="kk-ai-header-subtitle">Asistenti virtual i KeshillaKos</p>
-              </div>
-            </div>
-
-            <div className="kk-ai-header-actions">
-              <Link
-                to="/ai-asistenti"
-                onClick={() => setIsOpen(false)}
-                className="kk-ai-header-btn"
-                title="Hap në faqe të plotë"
-                aria-label="Hap në faqe të plotë"
-              >
-                <Maximize2 size={16} />
-              </Link>
-              {messages.length > 0 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={handleCopyFullChat}
-                    className="kk-ai-header-btn"
-                    title="Kopjo të gjithë bisedën"
-                    aria-label="Kopjo të gjithë bisedën"
-                  >
-                    {copiedFullChat ? <Check size={15} className="text-green-500" /> : <Copy size={15} />}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowResetConfirm((prev) => !prev)}
-                    className={`kk-ai-header-btn${showResetConfirm ? ' is-active' : ''}`}
-                    title="Pastro bisedën"
-                    aria-label="Pastro bisedën"
-                  >
-                    <RotateCcw size={15} />
-                  </button>
-                </>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  setIsOpen(false)
-                  setShowResetConfirm(false)
-                }}
-                className="kk-ai-header-btn kk-ai-close-btn"
-                title="Minimizo"
-                aria-label="Minimizo dritaren"
-              >
-                <X size={18} />
-              </button>
-            </div>
+          <BottomSheetTitle className="sr-only">Këshilla AI</BottomSheetTitle>
+          {chatPanel}
+        </BottomSheet>
+      ) : isOpen ? (
+        <>
+          {/* Transparent layer: a click outside the floating window closes it */}
+          <div
+            className="kk-ai-backdrop"
+            onClick={() => {
+              setIsOpen(false)
+              setShowResetConfirm(false)
+            }}
+            aria-hidden="true"
+          />
+          <div className="kk-ai-window" role="dialog" aria-modal="true" aria-label="Këshilla AI Chatbot">
+            {chatPanel}
           </div>
-
-          {/* Reset Confirmation Banner */}
-          {showResetConfirm && (
-            <div className="kk-ai-reset-confirm-bar" role="alert">
-              <span className="kk-ai-reset-confirm-text">Dëshironi ta pastroni bisedën?</span>
-              <div className="kk-ai-reset-confirm-actions">
-                <button
-                  type="button"
-                  className="kk-ai-confirm-yes"
-                  onClick={handleConfirmReset}
-                >
-                  <Trash2 size={12} />
-                  <span>Po, pastro</span>
-                </button>
-                <button
-                  type="button"
-                  className="kk-ai-confirm-no"
-                  onClick={() => setShowResetConfirm(false)}
-                >
-                  Anulo
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Body */}
-          <div className="kk-ai-body">
-            {messages.length === 0 ? (
-              <div className="kk-ai-welcome-box">
-                <div className="kk-ai-welcome-badge">
-                  <ShieldCheck size={13} />
-                  <span>Asistenti Zyrtar i KeshillaKos</span>
-                </div>
-                <h4 className="kk-ai-welcome-title">Si mund t&apos;ju ndihmoj sot?</h4>
-                <p className="kk-ai-welcome-desc">
-                  Jam këtu për t&apos;ju ndihmuar me ligjin në Kosovë, regjistrimin e biznesit, taksat dhe gjetjen e ekspertëve të verifikuar.
-                </p>
-
-                {/* Category filter tabs */}
-                <div className="kk-ai-cat-pill-row" role="tablist" aria-label="Kategoritë e pyetjeve">
-                  {STARTER_CATEGORIES.map((cat) => (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={activeCategory === cat.id}
-                      className={`kk-ai-cat-pill${activeCategory === cat.id ? ' is-active' : ''}`}
-                      onClick={() => setActiveCategory(cat.id)}
-                    >
-                      {cat.label}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Quick starter question chips */}
-                <div className="kk-ai-starters-grid">
-                  {filteredTopics.map((topic) => {
-                    const Icon = topic.icon
-                    return (
-                      <button
-                        key={topic.id}
-                        type="button"
-                        className="kk-ai-starter-chip"
-                        onClick={() => handleSendMessage(topic.prompt)}
-                      >
-                        <div className="kk-ai-starter-left">
-                          <span className="kk-ai-starter-icon-wrap">
-                            <Icon size={14} />
-                          </span>
-                          <div className="kk-ai-starter-texts">
-                            <span className="kk-ai-starter-title">{topic.title}</span>
-                            <span className="kk-ai-starter-prompt-preview">{topic.prompt}</span>
-                          </div>
-                        </div>
-                        <ArrowRight size={14} className="kk-ai-starter-arrow flex-shrink-0" />
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-            ) : (
-              messages.map((msg) => (
-                <div key={msg.id} className="kk-ai-msg-group">
-                  <div
-                    className={`kk-ai-msg ${
-                      msg.role === 'user' ? 'kk-ai-msg-user' : 'kk-ai-msg-assistant'
-                    }`}
-                  >
-                    <div className="kk-ai-msg-avatar" aria-hidden="true">
-                      {msg.role === 'user' ? <User size={15} /> : <MessageSquareText size={16} />}
-                    </div>
-                    <div className="kk-ai-msg-bubble">
-                      <FormattedAiMessage content={msg.content} />
-                    </div>
-                  </div>
-
-                  {/* Message Action Bar (Timestamp & Copy) */}
-                  <div
-                    className={`kk-ai-msg-actions ${
-                      msg.role === 'user' ? 'is-user' : 'is-assistant'
-                    }`}
-                  >
-                    <span className="kk-ai-msg-time">{msg.timestamp || 'Tani'}</span>
-                    {msg.role === 'assistant' && (
-                      <button
-                        type="button"
-                        className={`kk-ai-msg-action-btn${copiedId === msg.id ? ' is-copied' : ''}`}
-                        onClick={() => handleCopyMessage(msg.id, msg.content)}
-                        title="Kopjo përgjigjen"
-                        aria-label="Kopjo përgjigjen"
-                      >
-                        {copiedId === msg.id ? (
-                          <>
-                            <Check size={12} className="text-green-500" />
-                            <span>U kopjua</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy size={12} />
-                            <span>Kopjo</span>
-                          </>
-                        )}
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Render recommendation cards if available */}
-                  {msg.recommendedEntities && msg.recommendedEntities.length > 0 && (
-                    <div className="kk-ai-cards-container">
-                      {msg.recommendedEntities.map((item) => (
-                        <AiRecommendedCard
-                          key={item.id}
-                          item={item}
-                          onNavigate={() => setIsOpen(false)}
-                        />
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Render action suggestions if available */}
-                  {msg.suggestedActions && msg.suggestedActions.length > 0 && (
-                    <div className="kk-ai-actions-row">
-                      {msg.suggestedActions.map((action, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          className="kk-ai-action-btn"
-                          onClick={() => handleSendMessage(action)}
-                        >
-                          <ArrowUpRight size={11} className="kk-ai-action-sparkle" />
-                          <span>{action}</span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))
-            )}
-
-            {/* Friendly Typing Indicator */}
-            {loading && (
-              <div className="kk-ai-msg kk-ai-msg-assistant kk-ai-msg-loading">
-                <div className="kk-ai-msg-avatar" aria-hidden="true">
-                  <MessageSquareText size={16} />
-                </div>
-                <div className="kk-ai-typing-card">
-                  <div className="kk-ai-typing-dots">
-                    <span className="kk-ai-typing-dot" />
-                    <span className="kk-ai-typing-dot" />
-                    <span className="kk-ai-typing-dot" />
-                  </div>
-                  <span className="kk-ai-typing-text">
-                    Këshilla AI po analizon kërkesën...
-                  </span>
-                </div>
-              </div>
-            )}
-
-            <div ref={messagesEndRef} />
-          </div>
-
-          {/* Footer Input */}
-          <div className="kk-ai-footer">
-            <form
-              className="kk-ai-input-form"
-              onSubmit={(e: FormEvent) => {
-                e.preventDefault()
-                handleSendMessage()
-              }}
-            >
-              <textarea
-                ref={textareaRef}
-                value={inputValue}
-                onChange={handleInputChange}
-                onKeyDown={handleKeyDown}
-                placeholder="Shkruaj pyetjen tuaj (ligj, taksa, kontrata)..."
-                rows={1}
-                className="kk-ai-textarea"
-                disabled={loading}
-              />
-              {inputValue && !loading && (
-                <button
-                  type="button"
-                  className="kk-ai-clear-input-btn"
-                  onClick={() => {
-                    setInputValue('')
-                    if (textareaRef.current) {
-                      textareaRef.current.style.height = 'auto'
-                      textareaRef.current.focus()
-                    }
-                  }}
-                  title="Fshi tekstin"
-                  aria-label="Fshi tekstin e shkruar"
-                >
-                  <X size={14} />
-                </button>
-              )}
-              <button
-                type="submit"
-                className="kk-ai-send-btn"
-                disabled={!inputValue.trim() || loading}
-                title="Dërgo mesazhin (Enter)"
-                aria-label="Dërgo mesazhin"
-              >
-                <Send size={15} />
-              </button>
-            </form>
-            <div className="kk-ai-footer-hints">
-              <span className="kk-ai-keyboard-hint">
-                Shtyp <strong>Enter</strong> për dërgim
-              </span>
-              <p className="kk-ai-disclaimer">
-                Verifikoni këshillat me një ekspert të licencuar në KeshillaKos.
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
+        </>
+      ) : null}
     </>
   )
 }

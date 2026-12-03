@@ -3,6 +3,7 @@ import KeshillaPagination from '../components/KeshillaPagination'
 import { usePagination } from '../hooks/usePagination'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { dateLocale } from '../i18n'
 import { Link } from 'react-router-dom'
 import { Alert, Button, buttonVariants, Card, Chip, Skeleton, Tabs } from '@heroui/react'
 import { CalendarDays, Inbox, Mail, MapPin, MessageCircle, Phone, Search } from 'lucide-react'
@@ -13,6 +14,7 @@ import StartChatButton from '../components/StartChatButton'
 import { getErrorMessage } from '../utils/errors'
 import { providerPath } from '../utils/publicPaths'
 import { formatAmount, formatWhen, REQUEST_STATUS } from './requestDisplay'
+import { routePath } from '../routes/routeMap'
 import './UserOverview.css'
 import './UserRequests.css'
 
@@ -34,9 +36,9 @@ function formatAppointment(startAt?: string, endAt?: string) {
   const start = new Date(startAt)
   const end = new Date(endAt)
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return null
-  const day = start.toLocaleDateString('sq-AL', { weekday: 'short', day: 'numeric', month: 'short' })
-  const from = start.toLocaleTimeString('sq-AL', { hour: '2-digit', minute: '2-digit' })
-  const to = end.toLocaleTimeString('sq-AL', { hour: '2-digit', minute: '2-digit' })
+  const day = start.toLocaleDateString(dateLocale(), { weekday: 'short', day: 'numeric', month: 'short' })
+  const from = start.toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' })
+  const to = end.toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' })
   return `${day} · ${from} – ${to}`
 }
 
@@ -203,7 +205,7 @@ function EmptyState() {
       <h2>{t('req.emptyMine')}</h2>
       <p>{t('req.emptyMineText')}</p>
       <div className="ur-empty-actions">
-        <Link to="/ofertat" className={buttonVariants({ variant: 'primary', size: 'sm' })}>
+        <Link to={routePath('services')} className={buttonVariants({ variant: 'primary', size: 'sm' })}>
           <Search size={16} aria-hidden />
           {t('req.browse')}
         </Link>
@@ -275,7 +277,7 @@ export function UserRequestsPage() {
         <div className="uo-head-copy">
           <h1>{t('dash.myRequests')}</h1>
         </div>
-        <Link to="/ofertat" className={`${buttonVariants({ variant: 'primary' })} uo-primary`}>
+        <Link to={routePath('services')} className={`${buttonVariants({ variant: 'primary' })} uo-primary`}>
           <Search size={16} aria-hidden />
           {t('req.browse')}
         </Link>

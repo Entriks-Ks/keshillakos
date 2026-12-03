@@ -78,6 +78,66 @@
 
   --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Buttons: hover and press only fade colours, never move (no translate, scale or lift). */
+  --kk-btn-transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease,
+    filter 160ms ease, opacity 160ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --kk-btn-transition: none;
+  }
+}
+
+/*
+  Buttons stay put when pressed. HeroUI shrinks its buttons on press (scale .96–.98); its pressed background colour
+  is the feedback instead. HeroUI's styles live in a cascade layer, so this unlayered rule wins without !important.
+*/
+.button:active,
+.button[data-pressed='true'],
+.close-button:active,
+.close-button[data-pressed='true'],
+.toggle-button:active,
+.toggle-button[data-pressed='true'],
+.pagination__link:active,
+.pagination__link[data-pressed='true'],
+.dropdown__trigger:active,
+.dropdown__trigger[data-pressed='true'] {
+  transform: none;
+}
+
+/*
+  Touch press feedback (phones, tablets). While a finger is down an interactive element dims at once; on release it
+  returns. No scale, no ripple. Desktop keeps its hover styles (hover rules only apply on devices that can hover,
+  see vite.config.ts), so nothing stays "hovered" after a tap.
+  - Controls (buttons, links, nav items, tabs, chips) dim to 75%, clickable cards to 90% so large surfaces don't flash.
+  - HeroUI controls use React Aria's data-pressed (set on touch at once); many have app backgrounds that hide
+    HeroUI's own pressed colour, so they get the same dim. Menus and list options keep HeroUI's own feedback.
+  - Pressing a control inside a card only marks the control, not the card around it.
+*/
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: none) {
+  /* Each selector is one compound: line breaks only inside parentheses (a space between them would mean "descendant"). */
+  :is(button, a[href], summary, select, [role='button'], [role='link'], [role='tab'], [role='switch'],
+    [role='checkbox'], [role='radio']):not(:disabled, [aria-disabled='true'], [data-disabled='true'], .button,
+    .close-button, .toggle-button, .pagination__link, .dropdown__trigger, .menu-item, .list-box-item, .is-clickable,
+    [class*='card']):not(:has(:is(button, a[href], [role='button'], [role='link']):active, [data-pressed='true'])):active,
+  :is(.button, .close-button, .toggle-button, .pagination__link,
+    .dropdown__trigger:not(:has(.button)))[data-pressed='true']:not(:disabled, [data-disabled='true']) {
+    opacity: 0.75;
+    transition-duration: 0s;
+  }
+
+  :is(.is-clickable, .moderation-row, a[href][class*='card'], button[class*='card'], [role='link'][class*='card'],
+    [role='button'][class*='card']):not(:disabled, [aria-disabled='true']):not(:has(:is(button, a[href],
+    [role='button'], [role='link']):active, [data-pressed='true'])):active {
+    opacity: 0.9;
+    transition-duration: 0s;
+  }
 }
 
 [data-theme="dark"] {
@@ -181,6 +241,16 @@
 
 * {
   box-sizing: border-box;
+}
+
+/* Touch devices: iOS zooms the whole page when a field under 16px gets focus.
+   16px text in form fields keeps forms usable without that jump; desktop sizes are unchanged. */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
 }
 
 html,
@@ -370,16 +440,12 @@ h1 {
   font-size: 0.92rem;
   font-weight: 650;
   backdrop-filter: blur(10px);
-  transition:
-    border-color 0.18s ease,
-    background 0.18s ease,
-    transform 0.18s ease;
+  transition: var(--kk-btn-transition);
 }
 
 .home-nav-cta:hover {
   border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
   background: var(--surface);
-  transform: translateY(-1px);
 }
 
 .home-hero {
@@ -581,16 +647,11 @@ h1 {
   font-weight: 600;
   cursor: pointer;
   text-align: left;
-  transition:
-    border-color 0.16s ease,
-    background 0.16s ease,
-    color 0.16s ease,
-    transform 0.16s ease;
+  transition: var(--kk-btn-transition);
 }
 
 .choice:hover {
   border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
-  transform: translateY(-1px);
 }
 
 .choice {
@@ -791,6 +852,8 @@ h1 {
 .booking-modal {
   width: min(860px, 100%);
   max-height: min(92vh, 880px);
+  /* dvh: the visible viewport, so mobile browser toolbars never hide the submit button */
+  max-height: min(92dvh, 880px);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden;
@@ -808,6 +871,11 @@ h1 {
   border-bottom: 1px solid var(--border);
 }
 
+/* Long names wrap instead of pushing the close button out of the corner. */
+.booking-modal-head > div {
+  min-width: 0;
+}
+
 .booking-modal-kicker {
   margin: 0 0 2px;
   font-size: 0.75rem;
@@ -823,6 +891,7 @@ h1 {
   font-size: 1.25rem;
   letter-spacing: -0.03em;
   color: var(--heading);
+  overflow-wrap: anywhere;
 }
 
 .booking-modal-head .muted {
@@ -830,13 +899,11 @@ h1 {
   font-size: 0.88rem;
 }
 
+/* HeroUI icon button: it sizes and centres itself, so only keep it from shrinking and line it up with the
+   kicker. (The old plain button also had the global .ghost class, whose padding pushed the X off-centre.) */
 .booking-modal-close {
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  display: grid;
-  place-items: center;
   flex-shrink: 0;
+  margin: -6px -8px 0 0;
 }
 
 .booking-modal-body {
@@ -895,6 +962,52 @@ h1 {
     border-left: 0;
     border-top: 1px solid var(--border);
   }
+}
+
+/* Phones: the booking form opens in the shared bottom sheet (components/BottomSheet). The sheet body scrolls;
+   the send row is pinned in the sheet footer. */
+.booking-sheet-body {
+  padding: 0;
+}
+
+.booking-sheet .booking-modal-body {
+  grid-template-columns: 1fr;
+  overflow: visible;
+}
+
+.booking-sheet .booking-modal-cal,
+.booking-sheet .booking-modal-form {
+  padding: 14px 16px 18px;
+}
+
+/* Only the sheet body scrolls; a scrolling calendar inside it would be squeezed to a single week. */
+.booking-sheet .booking-modal-cal {
+  overflow: visible;
+}
+
+.booking-sheet .booking-modal-form {
+  border-left: 0;
+  border-top: 1px solid var(--border);
+}
+
+.booking-sheet-foot {
+  display: grid;
+  gap: 8px;
+}
+
+.booking-sheet-foot .error {
+  margin: 0;
+}
+
+.booking-sheet-foot .send-request-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+}
+
+.booking-sheet-foot .send-request-actions button {
+  min-height: 46px;
 }
 
 .send-request-form {
@@ -1916,13 +2029,7 @@ h1 {
   cursor: pointer;
   padding: 2px;
   line-height: 1;
-  transition:
-    color 0.12s ease,
-    transform 0.12s ease;
-}
-
-.star-btn:hover {
-  transform: translateY(-1px);
+  transition: var(--kk-btn-transition);
 }
 
 .star-btn.is-active {
@@ -3666,14 +3773,27 @@ h1 {
   }
 }
 
-@media (max-width: 900px) {
+/* Dashboard frame. Desktop: labelled sidebar (256px, 232px below 1200px).
+   Tablets and half-screen windows (720-959px): compact icon rail, so the dashboard keeps
+   its desktop structure. Phones (<720px): top-bar menu + bottom tab bar. */
+@media (max-width: 1199px) {
+  .dash-layout {
+    grid-template-columns: 232px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 959px) {
+  .dash-layout {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 719px) {
   .dash-layout {
     grid-template-columns: 1fr;
   }
 
   .dash-main {
-    padding-left: 18px;
-    padding-right: 18px;
     padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
   }
 
@@ -3721,6 +3841,14 @@ h1 {
   .dash-bottom-link.is-active {
     color: var(--accent);
     background: color-mix(in srgb, var(--accent) 8%, transparent);
+  }
+
+}
+
+@media (max-width: 900px) {
+  .dash-main {
+    padding-left: 18px;
+    padding-right: 18px;
   }
 
   .dash-stat-grid,
@@ -4340,13 +4468,22 @@ h1 {
   color: var(--foreground);
 }
 
+/* Site nav container: same width and gutters as page content and the footer on every page */
 .tt-nav-inner {
-  max-width: 1120px;
+  width: var(--tt-wide-content-width, min(1680px, calc(100% - clamp(40px, 6vw, 96px))));
+  max-width: none;
   margin: 0 auto;
-  padding: 12px 20px;
+  padding: 12px 0;
   display: flex;
   align-items: center;
   gap: 18px;
+}
+
+@media (max-width: 900px) {
+  .tt-nav-inner {
+    width: auto;
+    margin-inline: 16px;
+  }
 }
 
 .tt-btn-link {
@@ -4872,10 +5009,7 @@ h1 {
   text-align: left;
   cursor: pointer;
   font: inherit;
-  transition:
-    border-color 0.16s ease,
-    box-shadow 0.16s ease,
-    transform 0.16s ease;
+  transition: var(--kk-btn-transition);
 }
 
 .tt-search-mode svg {
@@ -4908,8 +5042,6 @@ h1 {
 .tt-search-mode:hover,
 .tt-search-mode:focus-visible {
   border-color: var(--accent);
-  box-shadow: 0 10px 24px rgb(5 10 68 / 10%);
-  transform: translateY(-1px);
 }
 
 .tt-search-mode:focus-visible {
@@ -5071,9 +5203,6 @@ h1 {
   color: var(--accent);
 }
 
-.tt-category-choice:hover svg {
-  transform: translateY(-3px);
-}
 .tt-category-choice.is-selected svg {
   color: var(--accent);
 }
@@ -5347,27 +5476,8 @@ h1 {
   padding-inline: 16px;
 }
 
-.tt-cta-register.tt-cta-register {
-  border: 1px solid rgb(255 255 255 / 78%);
-  background: transparent;
-  color: #fff;
-  font-weight: 700;
-  transition:
-    background 0.18s ease,
-    color 0.18s ease,
-    border-color 0.18s ease;
-}
-
-.tt-cta-register.tt-cta-register:hover {
-  border-color: #fff;
-  background: #fff;
-  color: #050a44;
-}
-
-.tt-cta-register.tt-cta-register:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 3px;
-}
+/* The secondary CTA ("Search directly") is styled only in pages/HomeCategories.css. An older copy here turned its
+   text navy on hover over the dark band. */
 
 .tt-footer {
   padding: 72px 0 28px;
@@ -5541,8 +5651,9 @@ h1 {
 }
 
 @media (max-width: 380px) {
+  /* Two short link columns still fit at 320px; one column made the footer ~900px tall */
   .tt-footer-columns {
-    grid-template-columns: 1fr;
+    gap: 26px 14px;
   }
 }
 
@@ -6304,77 +6415,6 @@ h1 {
   }
 }
 
-.tt-offers-drawer-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  background: color-mix(in srgb, var(--brand-navy) 45%, transparent);
-}
-
-.tt-offers-drawer-content {
-  position: fixed;
-  inset-inline: 0;
-  bottom: 0;
-  z-index: 91;
-  display: flex;
-  flex-direction: column;
-  max-height: min(92vh, 720px);
-  border-radius: 18px 18px 0 0;
-  background: var(--surface, var(--surface));
-  outline: none;
-  box-shadow: 0 -12px 40px color-mix(in srgb, var(--brand-navy) 18%, transparent);
-}
-
-.tt-offers-drawer-handle {
-  width: 42px;
-  height: 4px;
-  margin: 10px auto 4px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ink-secondary) 35%, transparent);
-}
-
-.tt-offers-drawer-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 16px 12px;
-  border-bottom: 1px solid var(--border);
-}
-
-.tt-offers-drawer-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--heading);
-}
-
-.tt-offers-drawer-close {
-  display: inline-grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--ink-secondary);
-  cursor: pointer;
-}
-
-.tt-offers-drawer-close:hover {
-  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
-  color: var(--accent);
-}
-
-.tt-offers-drawer-body {
-  display: grid;
-  gap: 14px;
-  padding: 16px;
-  overflow: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
 .tt-offers-sheet-field {
   display: grid;
   gap: 6px;
@@ -6405,27 +6445,6 @@ h1 {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.tt-offers-drawer-footer {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 10px;
-  align-items: center;
-  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--border);
-  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
-}
-
-.tt-offers-drawer-apply {
-  width: 100%;
-  min-height: 46px;
-  border-radius: 12px !important;
-  background: var(--accent) !important;
-  border-color: var(--accent) !important;
-  color: var(--accent-foreground, #fff) !important;
-  font-weight: 700 !important;
-  cursor: pointer;
 }
 
 .tt-offers-filter-panel {

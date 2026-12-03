@@ -1,3 +1,4 @@
+import axios from 'axios'
 import KeshillaPagination from '../components/KeshillaPagination'
 import { usePagination } from '../hooks/usePagination'
 import { useEffect, useState, type ReactNode } from 'react'
@@ -33,6 +34,8 @@ import SiteNav from '../components/SiteNav'
 import StartChatButton from '../components/StartChatButton'
 import { getErrorMessage } from '../utils/errors'
 import { idFromPublicParam, providerPath as publicProviderPath, servicePath } from '../utils/publicPaths'
+import { localeOfPath, routePath } from '../routes/routeMap'
+import { usePageMeta } from '../routes/pageMeta'
 import { formatServicePrice, isVerified } from '../utils/serviceDiscovery'
 import { marketplaceLink } from '../utils/siteNavMenu'
 import { AiTrustBadge } from '../components/ai/AiTrustBadge'
@@ -75,14 +78,14 @@ function availabilityShort(mode: string) {
 
 const GALLERY_VISIBLE = 5
 
-function ofertatPath(filters: { categoryId?: string; subcategoryId?: string } = {}) {
+function servicesListPath(filters: { categoryId?: string; subcategoryId?: string } = {}) {
   const params = new URLSearchParams()
   const categoryId = filters.categoryId?.trim()
   const subcategoryId = filters.subcategoryId?.trim()
   if (categoryId) params.set('categoryId', categoryId)
   if (subcategoryId) params.set('subcategoryId', subcategoryId)
   const query = params.toString()
-  return query ? `/ofertat?${query}` : '/ofertat'
+  return routePath('services', { search: query })
 }
 
 function money(amount: number, currency?: string) {
@@ -250,9 +253,9 @@ function DetailSkeleton() {
 }
 
 export default function ServiceDetailPage() {
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
   void i18n.language
-  const { id: param } = useParams<{ id: string }>()
+  const { slug: param } = useParams<{ slug: string }>()
   const id = idFromPublicParam(param)
   const navigate = useNavigate()
   const location = useLocation()
@@ -263,10 +266,14 @@ export default function ServiceDetailPage() {
   const [viewerOpen, setViewerOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  // Only a 404 (or an unreadable link) means the service is unavailable; anything else is a failed load to retry.
+  const [notFound, setNotFound] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     if (!id) {
       setError(uiText('Shërbimi nuk u gjet', 'Service not found', 'Dienst nicht gefunden'))
+      setNotFound(true)
       setLoading(false)
       return
     }
@@ -274,6 +281,7 @@ export default function ServiceDetailPage() {
     let cancelled = false
     setLoading(true)
     setError('')
+    setNotFound(false)
     setActivePhoto(0)
     setViewerOpen(false)
     fetchService(id, { page: teamPaging.page, limit: 12 })
@@ -283,6 +291,7 @@ export default function ServiceDetailPage() {
       .catch((err) => {
         if (!cancelled) {
           setService(null)
+          setNotFound(axios.isAxiosError(err) && err.response?.status === 404)
           setError(getErrorMessage(err))
         }
       })
@@ -293,15 +302,17 @@ export default function ServiceDetailPage() {
     return () => {
       cancelled = true
     }
-  }, [id, teamPaging.page])
+  }, [id, teamPaging.page, reloadKey])
 
   useEffect(() => {
     if (!service || service.id !== id) return
-    const canonical = servicePath(service)
+    const canonical = servicePath(service, localeOfPath(location.pathname) ?? undefined)
     if (location.pathname !== canonical) {
       navigate({ pathname: canonical, search: location.search, hash: location.hash }, { replace: true })
     }
   }, [service, id, location.pathname, location.search, location.hash, navigate])
+
+  usePageMeta(service && service.id === id ? { title: service.title, description: service.description } : null)
 
   useEffect(() => {
     if (!service?.providerUid) {
@@ -334,10 +345,10 @@ export default function ServiceDetailPage() {
   const verified = isVerified(provider)
   const categoryLabel = (service?.categoryLabel || service?.category || '').trim()
   const subcategoryLabel = service?.subcategory?.trim() || ''
-  const categoryHref = service?.categoryId?.trim() ? ofertatPath({ categoryId: service.categoryId }) : undefined
+  const categoryHref = service?.categoryId?.trim() ? servicesListPath({ categoryId: service.categoryId }) : undefined
   const subcategoryHref =
     service?.categoryId?.trim() && service?.subcategoryId?.trim()
-      ? ofertatPath({ categoryId: service.categoryId, subcategoryId: service.subcategoryId })
+      ? servicesListPath({ categoryId: service.categoryId, subcategoryId: service.subcategoryId })
       : undefined
   const gallery = (details.photos || []).map((url) => mediaUrl(url)).filter(Boolean)
   const viewerPhoto = gallery[Math.min(activePhoto, gallery.length - 1)]
@@ -388,11 +399,21 @@ export default function ServiceDetailPage() {
           {!loading && error ? (
             <Card className="sd-card sd-missing">
               <Card.Content className="sd-card-body">
-                <h1>{uiText('Shërbimi nuk u gjet', 'Service not found', 'Dienst nicht gefunden')}</h1>
+                <h1>
+                  {notFound
+                    ? uiText('Shërbimi nuk u gjet', 'Service not found', 'Dienst nicht gefunden')
+                    : uiText('Shërbimi nuk u ngarkua', 'The service could not be loaded', 'Der Dienst konnte nicht geladen werden')}
+                </h1>
                 <p>{error}</p>
-                <Link className={buttonVariants({ variant: 'primary', size: 'md' })} to="/ofertat">
-                  {uiText('Shiko shërbimet', 'View services', 'Dienste ansehen')}
-                </Link>
+                {notFound ? (
+                  <Link className={buttonVariants({ variant: 'primary', size: 'md' })} to={routePath('services')}>
+                    {uiText('Shiko shërbimet', 'View services', 'Dienste ansehen')}
+                  </Link>
+                ) : (
+                  <Button variant="primary" onPress={() => setReloadKey((key) => key + 1)}>
+                    {t('page.retry')}
+                  </Button>
+                )}
               </Card.Content>
             </Card>
           ) : null}
@@ -437,7 +458,8 @@ export default function ServiceDetailPage() {
                           </span>
                         ) : null}
                       </p>
-                      <p className="sd-byline-meta">
+                      {/* A div, not a <p>: the trust badge renders a <div>/<button>, which a paragraph cannot hold. */}
+                      <div className="sd-byline-meta">
                         <span>{kindLabel}</span>
                         <ProviderRatingLine average={provider?.ratingAverage ?? 0} count={provider?.ratingCount ?? 0} />
                         {providerUid ? (
@@ -445,7 +467,7 @@ export default function ServiceDetailPage() {
                             <AiTrustBadge providerUid={providerUid} providerName={providerName} compact />
                           </span>
                         ) : null}
-                      </p>
+                      </div>
                     </div>
                   </div>
 
@@ -517,7 +539,7 @@ export default function ServiceDetailPage() {
                         serviceId={service.id}
                         serviceTitle={service.title}
                         hideGuestHint
-                        label="Live Chat"
+                        label={t('cards.liveChat')}
                         className="sd-chat"
                       />
                     </div>

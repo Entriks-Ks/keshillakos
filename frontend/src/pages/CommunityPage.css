@@ -49,10 +49,8 @@
 }
 
 /* Match the wide width of OffersPage, CompareLawyersPage & AiChatPage */
-.kk-community-page .tt-nav-inner,
 .kk-comm-hero-inner,
-.kk-comm-container,
-.kk-community-page .tt-footer .tt-section-inner {
+.kk-comm-container {
   width: var(--tt-wide-content-width);
   max-width: none;
   margin-inline: auto;
@@ -60,10 +58,8 @@
 }
 
 @media (max-width: 900px) {
-  .kk-community-page .tt-nav-inner,
   .kk-comm-hero-inner,
-  .kk-comm-container,
-  .kk-community-page .tt-footer .tt-section-inner {
+  .kk-comm-container {
     width: auto;
     margin-inline: 16px;
   }
@@ -218,12 +214,11 @@
   font-weight: 750;
   cursor: pointer;
   box-shadow: 0 10px 30px -8px rgb(59 91 255 / 65%), 0 0 0 1px rgb(255 255 255 / 60%) inset;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: var(--kk-btn-transition);
 }
 
 .kk-comm-hero-cta:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 16px 36px -10px rgb(59 91 255 / 80%), 0 0 0 1px rgb(255 255 255 / 60%) inset;
+  background: color-mix(in srgb, var(--accent) 7%, #fff);
 }
 
 .kk-comm-hero-cta--ghost {
@@ -240,10 +235,6 @@
 
 .kk-comm-hero-cta--ghost svg {
   transition: transform 0.2s ease;
-}
-
-.kk-comm-hero-cta--ghost:hover svg {
-  transform: translateX(3px);
 }
 
 .kk-comm-hero-badges {
@@ -495,7 +486,14 @@
   align-items: start;
 }
 
+/* Sidebar narrows on half-screen windows and stacks under the feed below 800px */
 @media (max-width: 1080px) {
+  .kk-comm-grid {
+    grid-template-columns: minmax(0, 1fr) clamp(260px, 32%, 300px);
+  }
+}
+
+@media (max-width: 799px) {
   .kk-comm-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -594,10 +592,6 @@
   transition: transform 0.2s ease;
 }
 
-.kk-comm-fake-input:hover .kk-comm-fake-input-btn {
-  transform: scale(1.04);
-}
-
 .kk-comm-composer-title {
   flex: 1;
   display: flex;
@@ -663,7 +657,7 @@
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: var(--kk-btn-transition);
 }
 
 .kk-comm-quick-chip svg {
@@ -674,7 +668,6 @@
   border-color: color-mix(in srgb, var(--cat) 45%, transparent);
   background: var(--cat-soft);
   color: var(--cat-ink);
-  transform: translateY(-1px);
 }
 
 /* Composer form */
@@ -767,7 +760,7 @@
   color: var(--comm-soft);
   text-align: center;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: var(--kk-btn-transition);
 }
 
 .kk-comm-cat-option input {
@@ -789,7 +782,6 @@
 
 .kk-comm-cat-option:hover {
   border-color: color-mix(in srgb, var(--cat) 40%, transparent);
-  transform: translateY(-1px);
 }
 
 .kk-comm-cat-option.is-checked {
@@ -920,7 +912,7 @@
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
-  transition: all 0.18s ease;
+  transition: var(--kk-btn-transition);
 }
 
 .kk-comm-btn-login {
@@ -940,7 +932,6 @@
 
 .kk-comm-btn-register:hover {
   background: var(--accent-hover);
-  transform: translateY(-1px);
 }
 
 [data-theme='dark'] .kk-comm-btn-register,
@@ -988,7 +979,7 @@
   font-weight: 650;
   white-space: nowrap;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: var(--kk-btn-transition);
 }
 
 .kk-comm-category-tab-icon {
@@ -1005,7 +996,6 @@
 .kk-comm-category-tab:hover {
   border-color: color-mix(in srgb, var(--cat) 45%, transparent);
   color: var(--cat-ink);
-  transform: translateY(-1px);
 }
 
 .kk-comm-category-tab.is-active {
@@ -2517,11 +2507,6 @@ a.kk-comm-side-card:hover {
   transition: transform 0.2s ease;
 }
 
-a.kk-comm-side-card:hover .kk-comm-sidebar-action-btn svg,
-a.kk-comm-side-card:hover .kk-comm-ai-btn svg {
-  transform: translateX(3px);
-}
-
 /* AI card with animated gradient border */
 
 .kk-comm-ai-widget {
@@ -2672,7 +2657,7 @@ a.kk-comm-side-card:hover .kk-comm-ai-btn svg {
    Responsive
    ========================================================================== */
 
-@media (max-width: 1080px) {
+@media (max-width: 799px) {
   .kk-comm-sidebar {
     position: static;
     display: grid;
@@ -2809,4 +2794,187 @@ a.kk-comm-side-card:hover .kk-comm-ai-btn svg {
     animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+
+/* ==========================================================================
+   Anonymous posts & comments
+   ========================================================================== */
+.kk-comm-anon-avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #475569, #1e293b);
+  color: #fff;
+}
+
+.kk-comm-anon-avatar.is-sm {
+  width: 32px;
+  height: 32px;
+}
+
+.kk-comm-anon-avatar.is-md {
+  width: 44px;
+  height: 44px;
+}
+
+[data-theme="dark"] .kk-comm-anon-avatar {
+  background: linear-gradient(135deg, #64748b, #334155);
+}
+
+.kk-comm-anon-pill,
+.kk-comm-op-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.kk-comm-anon-pill {
+  background: color-mix(in srgb, #475569 14%, transparent);
+  color: var(--comm-soft);
+}
+
+.kk-comm-op-pill {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+
+/* Composer switch */
+.kk-comm-anon-toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--comm-line);
+  border-radius: 14px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.kk-comm-anon-toggle:hover {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--comm-line));
+}
+
+.kk-comm-anon-toggle.is-on {
+  border-color: color-mix(in srgb, #475569 45%, var(--comm-line));
+  background: color-mix(in srgb, #475569 7%, transparent);
+}
+
+.kk-comm-anon-toggle input,
+.kk-comm-anon-chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kk-comm-anon-switch {
+  position: relative;
+  flex: none;
+  order: 3;
+  width: 40px;
+  height: 24px;
+  margin-left: auto;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground) 18%, transparent);
+  transition: background-color 0.2s ease;
+}
+
+.kk-comm-anon-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+  transition: transform 0.2s ease;
+}
+
+.kk-comm-anon-toggle.is-on .kk-comm-anon-switch {
+  background: var(--accent);
+}
+
+.kk-comm-anon-toggle.is-on .kk-comm-anon-switch::after {
+  transform: translateX(16px);
+}
+
+.kk-comm-anon-toggle input:focus-visible ~ .kk-comm-anon-switch,
+.kk-comm-anon-chip:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.kk-comm-anon-toggle-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: color-mix(in srgb, #475569 12%, transparent);
+  color: var(--comm-soft);
+}
+
+.kk-comm-anon-toggle.is-on .kk-comm-anon-toggle-icon {
+  background: linear-gradient(135deg, #475569, #1e293b);
+  color: #fff;
+}
+
+.kk-comm-anon-toggle-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.kk-comm-anon-toggle-copy strong {
+  font-size: 0.9rem;
+}
+
+.kk-comm-anon-toggle-copy span {
+  color: var(--comm-muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+/* Comment chip */
+.kk-comm-anon-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--comm-line);
+  border-radius: 999px;
+  color: var(--comm-soft);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.kk-comm-anon-chip:hover {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--comm-line));
+}
+
+.kk-comm-anon-chip.is-on {
+  border-color: #475569;
+  background: linear-gradient(135deg, #475569, #1e293b);
+  color: #fff;
 }

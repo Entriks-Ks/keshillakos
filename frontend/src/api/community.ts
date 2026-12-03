@@ -16,6 +16,10 @@ export type CommunityPost = {
   authorName: string
   authorRole: string
   authorPhoto?: string
+  /** Name/photo/uid are blanked by the server for everyone but admins. */
+  anonymous?: boolean
+  /** True when the signed-in user wrote this (works for anonymous items too). */
+  isMine?: boolean
   title: string
   content: string
   category: CommunityCategory
@@ -35,10 +39,16 @@ export type CommunityComment = {
   authorName: string
   authorRole: string
   authorPhoto?: string
+  /** Name/photo/uid are blanked by the server for everyone but admins. */
+  anonymous?: boolean
+  /** True when the signed-in user wrote this (works for anonymous items too). */
+  isMine?: boolean
   content: string
   suggestedPrice?: string
   suggestedProviderUid?: string
   suggestedProviderName?: string
+  /** Written by whoever asked the question (shown so an anonymous asker's replies can be followed). */
+  byPostAuthor?: boolean
   likes: string[]
   createdAt: string
   updatedAt: string
@@ -81,6 +91,7 @@ export async function createCommunityPost(payload: {
   category: CommunityCategory
   city?: string
   budget?: string
+  anonymous?: boolean
 }): Promise<CommunityPost> {
   const { data } = await api.post<CommunityPost>('/api/community/posts', payload)
   return data
@@ -120,6 +131,7 @@ export async function createPostComment(
     suggestedPrice?: string
     suggestedProviderUid?: string
     suggestedProviderName?: string
+    anonymous?: boolean
   },
 ): Promise<CommunityComment> {
   const { data } = await api.post<CommunityComment>(

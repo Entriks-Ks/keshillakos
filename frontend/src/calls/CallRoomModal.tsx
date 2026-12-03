@@ -7,6 +7,8 @@ import {
   type RemoteTrack,
   type TrackPublication,
   type RemoteParticipant,
+  type Participant,
+  type LocalTrackPublication,
 } from 'livekit-client'
 import {
   Mic,
@@ -22,7 +24,10 @@ import {
   Radio,
   Wifi,
   WifiOff,
+  ScreenShare,
+  ScreenShareOff,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import ProfileAvatar from '../components/ProfileAvatar'
 import { fetchLivekitToken } from '../api/calls'
 import { useCall } from './CallContext'
@@ -30,11 +35,13 @@ import './Call.css'
 
 export default function CallRoomModal() {
   const { activeCall, endCall, peerDisconnected } = useCall()
+  const { t } = useTranslation()
 
   const [connectionState, setConnectionState] = useState<ConnectionState>(
     ConnectionState.Connecting,
   )
-  const [error, setError] = useState<string | null>(null)
+  // Either a raw error message from the call server or a translation key for the fallback.
+  const [error, setError] = useState<{ message?: string; key?: string } | null>(null)
   const [permissionError, setPermissionError] = useState<string | null>(null)
   const [durationSeconds, setDurationSeconds] = useState(0)
 
@@ -46,12 +53,20 @@ export default function CallRoomModal() {
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [videoDevices, setVideoDevices] = useState<MediaDeviceInfo[]>([])
   const [currentDeviceIndex, setCurrentDeviceIndex] = useState(0)
+  const [isScreenSharing, setIsScreenSharing] = useState(false)
+  const [hasRemoteScreen, setHasRemoteScreen] = useState(false)
+  // Screen capture is only available on desktop browsers (not on iOS / most mobile browsers).
+  const canShareScreen =
+    typeof navigator !== 'undefined' &&
+    typeof navigator.mediaDevices?.getDisplayMedia === 'function'
 
   // Elements and room references
   const containerRef = useRef<HTMLDivElement | null>(null)
   const remoteVideoRef = useRef<HTMLVideoElement | null>(null)
   const localVideoRef = useRef<HTMLVideoElement | null>(null)
   const remoteAudioRef = useRef<HTMLAudioElement | null>(null)
+  const remoteScreenRef = useRef<HTMLVideoElement | null>(null)
+  const remoteScreenAudioRef = useRef<HTMLAudioElement | null>(null)
   const roomRef = useRef<Room | null>(null)
 
   // Format call duration MM:SS or HH:MM:SS
@@ -128,7 +143,16 @@ export default function CallRoomModal() {
 
         // Helper to attach tracks safely
         const attachTrack = (track: RemoteTrack) => {
-          if (track.kind === Track.Kind.Video) {
+          if (track.source === Track.Source.ScreenShare) {
+            if (remoteScreenRef.current) {
+              track.attach(remoteScreenRef.current)
+            }
+            setHasRemoteScreen(true)
+          } else if (track.source === Track.Source.ScreenShareAudio) {
+            if (remoteScreenAudioRef.current) {
+              track.attach(remoteScreenAudioRef.current)
+            }
+          } else if (track.kind === Track.Kind.Video) {
             if (remoteVideoRef.current) {
               track.attach(remoteVideoRef.current)
             }
@@ -150,23 +174,42 @@ export default function CallRoomModal() {
 
         room.on(RoomEvent.TrackUnsubscribed, (track: RemoteTrack) => {
           track.detach()
-          if (track.kind === Track.Kind.Video) {
+          if (track.source === Track.Source.ScreenShare) {
+            setHasRemoteScreen(false)
+          } else if (track.kind === Track.Kind.Video) {
             setHasRemoteVideo(false)
           }
         })
 
-        room.on(RoomEvent.TrackMuted, (pub: TrackPublication) => {
-          if (pub.kind === Track.Kind.Video) {
+        // TrackMuted/TrackUnmuted also fire for our own tracks, so ignore the local participant.
+        room.on(RoomEvent.TrackMuted, (pub: TrackPublication, participant: Participant) => {
+          if (participant.isLocal) return
+          if (pub.source === Track.Source.ScreenShare) {
+            setHasRemoteScreen(false)
+          } else if (pub.kind === Track.Kind.Video) {
             setHasRemoteVideo(false)
           }
         })
 
-        room.on(RoomEvent.TrackUnmuted, (pub: TrackPublication) => {
-          if (pub.kind === Track.Kind.Video) {
+        room.on(RoomEvent.TrackUnmuted, (pub: TrackPublication, participant: Participant) => {
+          if (participant.isLocal) return
+          if (pub.source === Track.Source.ScreenShare) {
+            if (pub.track && remoteScreenRef.current) {
+              pub.track.attach(remoteScreenRef.current)
+            }
+            setHasRemoteScreen(true)
+          } else if (pub.kind === Track.Kind.Video) {
             if (pub.track && remoteVideoRef.current) {
               pub.track.attach(remoteVideoRef.current)
             }
             setHasRemoteVideo(true)
+          }
+        })
+
+        // Fired when we stop sharing, including via the browser's own "Stop sharing" bar.
+        room.on(RoomEvent.LocalTrackUnpublished, (pub: LocalTrackPublication) => {
+          if (pub.source === Track.Source.ScreenShare && !isDisposed) {
+            setIsScreenSharing(false)
           }
         })
 
@@ -200,7 +243,7 @@ export default function CallRoomModal() {
           await room.localParticipant.setMicrophoneEnabled(true)
         } catch (micErr: unknown) {
           console.warn('Microphone permission warning:', micErr)
-          setPermissionError('Qasja në mikrofon u refuzua. Ju lutem lejoni mikrofonin në cilësime.')
+          setPermissionError('calls.room.errors.micDenied')
         }
 
         // Publish local camera if video call
@@ -221,19 +264,17 @@ export default function CallRoomModal() {
               camErr?.message?.includes('in use')
 
             if (isLocked) {
-              setPermissionError(
-                'Kamera po përdoret nga një dritare ose aplikacion tjetër. Thirrja po vazhdon me mikrofon (zë).',
-              )
+              setPermissionError('calls.room.errors.cameraInUse')
             } else if (
               camErr?.name === 'NotAllowedError' ||
               camErr?.name === 'PermissionDeniedError' ||
               camErr?.message?.includes('denied')
             ) {
-              setPermissionError('Qasja në kamerë u refuzua në cilësimet e shfletuesit.')
+              setPermissionError('calls.room.errors.cameraDenied')
             } else if (camErr?.name === 'NotFoundError') {
-              setPermissionError('Nuk u gjet asnjë kamerë e lidhur.')
+              setPermissionError('calls.room.errors.cameraNotFound')
             } else {
-              setPermissionError('Kamera nuk mund të aktivizohet. Thirrja po vazhdon me zë.')
+              setPermissionError('calls.room.errors.cameraFailed')
             }
           }
         } else {
@@ -243,9 +284,9 @@ export default function CallRoomModal() {
         if (!isDisposed) {
           console.error('LiveKit connection error:', err)
           setError(
-            err instanceof Error
-              ? err.message
-              : 'Dështoi lidhja me serverin e thirrjeve (LiveKit)',
+            err instanceof Error && err.message
+              ? { message: err.message }
+              : { key: 'calls.room.errors.connectFailed' },
           )
         }
       }
@@ -330,6 +371,26 @@ export default function CallRoomModal() {
     }
   }, [isVoiceOnly])
 
+  // Toggle Screen Share
+  const toggleScreenShare = useCallback(async () => {
+    const room = roomRef.current
+    if (!room) return
+    const next = !isScreenSharing
+    try {
+      await room.localParticipant.setScreenShareEnabled(next, {
+        audio: false,
+        selfBrowserSurface: 'exclude',
+        surfaceSwitching: 'include',
+      })
+      setIsScreenSharing(next)
+    } catch (err: any) {
+      // The user closed the browser's screen picker: not an error.
+      if (err?.name === 'NotAllowedError' || err?.name === 'AbortError') return
+      console.warn('Screen share failed:', err)
+      setPermissionError('calls.room.errors.screenShareFailed')
+    }
+  }, [isScreenSharing])
+
   // Toggle Fullscreen
   const toggleFullscreen = useCallback(() => {
     if (!containerRef.current) return
@@ -351,10 +412,11 @@ export default function CallRoomModal() {
       className={`call-room-modal${isFullscreen ? ' is-fullscreen' : ''}`}
       role="dialog"
       aria-modal="true"
-      aria-label="Thirrje aktive"
+      aria-label={t('calls.room.label')}
     >
       {/* Hidden remote audio element */}
       <audio ref={remoteAudioRef} autoPlay playsInline />
+      <audio ref={remoteScreenAudioRef} autoPlay playsInline />
 
       {/* Header bar: Peer info, connection status & timer */}
       <header className="call-room-head">
@@ -374,11 +436,11 @@ export default function CallRoomModal() {
                 </span>
               ) : isReconnecting ? (
                 <span className="call-indicator is-reconnecting">
-                  <Radio size={13} className="animate-spin" /> Duke u rilidhur...
+                  <Radio size={13} className="animate-spin" /> {t('calls.reconnecting')}
                 </span>
               ) : (
                 <span className="call-indicator is-connecting">
-                  <Radio size={13} className="animate-spin" /> Duke u lidhur...
+                  <Radio size={13} className="animate-spin" /> {t('calls.connecting')}
                 </span>
               )}
             </div>
@@ -390,8 +452,8 @@ export default function CallRoomModal() {
             type="button"
             className="call-icon-btn"
             onClick={toggleFullscreen}
-            aria-label={isFullscreen ? 'Dil nga ekrani i plotë' : 'Ekran i plotë'}
-            title={isFullscreen ? 'Dil nga ekrani i plotë' : 'Ekran i plotë'}
+            aria-label={isFullscreen ? t('calls.room.exitFullscreen') : t('calls.room.fullscreen')}
+            title={isFullscreen ? t('calls.room.exitFullscreen') : t('calls.room.fullscreen')}
           >
             {isFullscreen ? <Minimize2 size={20} /> : <Maximize2 size={20} />}
           </button>
@@ -402,21 +464,20 @@ export default function CallRoomModal() {
       {permissionError && (
         <div className="call-banner is-warning" role="alert">
           <AlertTriangle size={18} />
-          <span>{permissionError}</span>
+          <span>{t(permissionError)}</span>
         </div>
       )}
 
       {error && (
         <div className="call-banner is-danger" role="alert">
           <WifiOff size={18} />
-          <span>{error}</span>
+          <span>{error.key ? t(error.key) : error.message}</span>
           <button
             type="button"
             className="call-banner-btn"
             onClick={endCall}
-            aria-label="Mbyll"
           >
-            Mbyll
+            {t('feedback.close')}
           </button>
         </div>
       )}
@@ -424,7 +485,7 @@ export default function CallRoomModal() {
       {peerDisconnected && (
         <div className="call-banner is-warning" role="alert">
           <Radio size={18} className="animate-spin" />
-          <span>Pjesëmarrësi tjetër u shkëput përkohësisht. Duke pritur...</span>
+          <span>{t('calls.room.peerDisconnected')}</span>
         </div>
       )}
 
@@ -432,13 +493,41 @@ export default function CallRoomModal() {
       <main className="call-stage-area">
         {/* Remote video element is kept always mounted in DOM so track.attach never misses a null ref */}
         <video
+          ref={remoteScreenRef}
+          className={`call-remote-video call-remote-screen${hasRemoteScreen ? '' : ' is-hidden'}`}
+          aria-label={t('calls.room.peerSharing', { name: activeCall.peer.name })}
+          autoPlay
+          playsInline
+          muted
+        />
+
+        {/* While the peer shares their screen, their camera moves to a small tile */}
+        <video
           ref={remoteVideoRef}
-          className={`call-remote-video${hasRemoteVideo && !isVoiceOnly ? '' : ' is-hidden'}`}
+          className={`call-remote-video${hasRemoteScreen ? ' is-pip' : ''}${hasRemoteVideo && !isVoiceOnly ? '' : ' is-hidden'}`}
+          aria-label={hasRemoteScreen ? t('calls.room.peerCamera', { name: activeCall.peer.name }) : undefined}
           autoPlay
           playsInline
         />
 
-        {(!hasRemoteVideo || isVoiceOnly) && (
+        {hasRemoteScreen && (
+          <div className="call-share-pill is-peer">
+            <ScreenShare size={14} />
+            <span>{t('calls.room.peerSharing', { name: activeCall.peer.name })}</span>
+          </div>
+        )}
+
+        {isScreenSharing && (
+          <div className="call-share-pill" role="status">
+            <ScreenShare size={14} />
+            <span>{t('calls.room.youAreSharing')}</span>
+            <button type="button" className="call-share-pill-btn" onClick={toggleScreenShare}>
+              {t('calls.room.stopShare')}
+            </button>
+          </div>
+        )}
+
+        {!hasRemoteScreen && (!hasRemoteVideo || isVoiceOnly) && (
           <div className="call-voice-only-stage">
             <div className="call-voice-pulse-wrap">
               <div className="call-voice-wave wave-1" />
@@ -451,14 +540,14 @@ export default function CallRoomModal() {
               />
             </div>
             <p className="call-voice-label">
-              {isVoiceOnly ? 'Modaliteti vetëm zë' : `${activeCall.peer.name} (Kamera është e fikur)`}
+              {isVoiceOnly ? t('calls.room.voiceOnlyMode') : t('calls.room.peerCameraOff', { name: activeCall.peer.name })}
             </p>
           </div>
         )}
 
         {/* Local Participant Preview (Picture-in-Picture) */}
         {!isVoiceOnly && (
-          <div className="call-local-pip" aria-label="Pamja jote">
+          <div className="call-local-pip" aria-label={t('calls.room.selfView')}>
             <video
               ref={localVideoRef}
               className={`call-local-video${isCameraOff ? ' is-hidden' : ''}`}
@@ -469,7 +558,7 @@ export default function CallRoomModal() {
             {isCameraOff && (
               <div className="call-local-placeholder">
                 <VideoOff size={24} />
-                <span>Kamera jote është e fikur</span>
+                <span>{t('calls.room.selfCameraOff')}</span>
               </div>
             )}
             {videoDevices.length > 1 && !isCameraOff && (
@@ -477,8 +566,8 @@ export default function CallRoomModal() {
                 type="button"
                 className="call-flip-camera-btn"
                 onClick={switchCamera}
-                title="Ndërro kamerën (Përpara / Prapa)"
-                aria-label="Ndërro kamerën"
+                title={t('calls.room.switchCameraHint')}
+                aria-label={t('calls.room.switchCamera')}
               >
                 <SwitchCamera size={16} />
               </button>
@@ -488,17 +577,17 @@ export default function CallRoomModal() {
       </main>
 
       {/* Bottom Control Dock */}
-      <footer className="call-controls-dock" role="toolbar" aria-label="Kontrollet e thirrjes">
+      <footer className="call-controls-dock" role="toolbar" aria-label={t('calls.room.controls')}>
         {/* Mic Toggle */}
         <button
           type="button"
           className={`call-ctrl-btn${isMuted ? ' is-off' : ''}`}
           onClick={toggleMic}
-          aria-label={isMuted ? 'Aktivizo mikrofonin' : 'Çaktivizo mikrofonin'}
-          title={isMuted ? 'Aktivizo mikrofonin' : 'Çaktivizo mikrofonin'}
+          aria-label={isMuted ? t('calls.room.micOn') : t('calls.room.micOffAction')}
+          title={isMuted ? t('calls.room.micOn') : t('calls.room.micOffAction')}
         >
           {isMuted ? <MicOff size={22} /> : <Mic size={22} />}
-          <span>{isMuted ? 'Mikrofoni jo' : 'Mikrofoni'}</span>
+          <span>{isMuted ? t('calls.room.micOff') : t('calls.room.mic')}</span>
         </button>
 
         {/* Camera Toggle */}
@@ -506,11 +595,11 @@ export default function CallRoomModal() {
           type="button"
           className={`call-ctrl-btn${isCameraOff ? ' is-off' : ''}`}
           onClick={toggleCamera}
-          aria-label={isCameraOff ? 'Aktivizo kamerën' : 'Fik kamerën'}
-          title={isCameraOff ? 'Aktivizo kamerën' : 'Fik kamerën'}
+          aria-label={isCameraOff ? t('calls.room.cameraOn') : t('calls.room.cameraOffAction')}
+          title={isCameraOff ? t('calls.room.cameraOn') : t('calls.room.cameraOffAction')}
         >
           {isCameraOff ? <VideoOff size={22} /> : <VideoIcon size={22} />}
-          <span>{isCameraOff ? 'Kamera jo' : 'Kamera'}</span>
+          <span>{isCameraOff ? t('calls.room.cameraOff') : t('calls.room.camera')}</span>
         </button>
 
         {/* Voice-Only Toggle */}
@@ -518,12 +607,28 @@ export default function CallRoomModal() {
           type="button"
           className={`call-ctrl-btn${isVoiceOnly ? ' is-active-mode' : ''}`}
           onClick={toggleVoiceOnly}
-          aria-label={isVoiceOnly ? 'Aktivizo videon' : 'Kalo vetëm në zë'}
-          title={isVoiceOnly ? 'Aktivizo videon' : 'Kalo vetëm në zë'}
+          aria-label={isVoiceOnly ? t('calls.room.videoOn') : t('calls.room.voiceOnlyAction')}
+          title={isVoiceOnly ? t('calls.room.videoOn') : t('calls.room.voiceOnlyAction')}
         >
           <Volume2 size={22} />
-          <span>{isVoiceOnly ? 'Vetëm zë' : 'Video/Zë'}</span>
+          <span>{isVoiceOnly ? t('calls.room.voiceOnly') : t('calls.room.videoVoice')}</span>
         </button>
+
+        {/* Screen Share Toggle (desktop browsers only) */}
+        {canShareScreen && (
+          <button
+            type="button"
+            className={`call-ctrl-btn${isScreenSharing ? ' is-active-mode' : ''}`}
+            onClick={toggleScreenShare}
+            disabled={connectionState !== ConnectionState.Connected}
+            aria-pressed={isScreenSharing}
+            aria-label={isScreenSharing ? t('calls.room.stopShareAction') : t('calls.room.shareScreenAction')}
+            title={isScreenSharing ? t('calls.room.stopShareAction') : t('calls.room.shareScreenAction')}
+          >
+            {isScreenSharing ? <ScreenShareOff size={22} /> : <ScreenShare size={22} />}
+            <span>{isScreenSharing ? t('calls.room.stopShare') : t('calls.room.shareScreen')}</span>
+          </button>
+        )}
 
         {/* Mobile camera flip (if 2+ cameras available) */}
         {videoDevices.length > 1 && !isCameraOff && !isVoiceOnly && (
@@ -531,11 +636,11 @@ export default function CallRoomModal() {
             type="button"
             className="call-ctrl-btn"
             onClick={switchCamera}
-            aria-label="Ndërro kamerën"
-            title="Ndërro kamerën"
+            aria-label={t('calls.room.switchCamera')}
+            title={t('calls.room.switchCamera')}
           >
             <SwitchCamera size={22} />
-            <span>Kamera</span>
+            <span>{t('calls.room.camera')}</span>
           </button>
         )}
 
@@ -544,11 +649,11 @@ export default function CallRoomModal() {
           type="button"
           className="call-ctrl-btn call-ctrl-btn-end"
           onClick={endCall}
-          aria-label="Mbyll thirrjen"
-          title="Mbyll thirrjen"
+          aria-label={t('calls.endCall')}
+          title={t('calls.endCall')}
         >
           <PhoneOff size={24} />
-          <span>Mbyll</span>
+          <span>{t('calls.end')}</span>
         </button>
       </footer>
     </div>

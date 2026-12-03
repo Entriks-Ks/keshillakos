@@ -6,6 +6,8 @@ export interface CommunityCommentDoc extends Document {
   authorName: string
   authorRole: string
   authorPhoto?: string
+  /** Hide the author's name and photo from everyone except admins. authorUid is still stored for ownership/moderation. */
+  anonymous: boolean
   content: string
   suggestedPrice?: string
   suggestedProviderUid?: string
@@ -22,6 +24,7 @@ const communityCommentSchema = new Schema<CommunityCommentDoc>(
     authorName: { type: String, required: true, trim: true },
     authorRole: { type: String, default: 'user' },
     authorPhoto: { type: String, default: '' },
+    anonymous: { type: Boolean, default: false },
     content: { type: String, required: true, trim: true, minlength: 2, maxlength: 2000 },
     suggestedPrice: { type: String, trim: true, default: '' },
     suggestedProviderUid: { type: String, trim: true, default: '' },

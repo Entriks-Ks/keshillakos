@@ -15,7 +15,7 @@
   font-size: 0.825rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: var(--kk-btn-transition);
   user-select: none;
 }
 
@@ -26,8 +26,6 @@
 }
 
 .kk-ai-trust-compact:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.22);
   background: color-mix(in srgb, #16a34a 20%, var(--surface));
 }
 
@@ -696,25 +694,30 @@
   font-weight: 700;
   border: none;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: var(--kk-btn-transition);
   flex-shrink: 0;
 }
 
 .kk-ai-modal-confirm-btn:hover {
   background: var(--accent-hover);
-  transform: translateY(-1px);
 }
 
-/* Mobile Responsiveness for Modal */
-@media (max-width: 600px) {
-  .kk-ai-trust-dialog {
-    width: 100vw !important;
-    max-width: 100vw !important;
-    max-height: 92vh !important;
-    border-radius: 1.5rem 1.5rem 0 0 !important;
-    border-bottom: none !important;
-  }
+/* Phones: the score details open in the shared bottom sheet (components/BottomSheet), where the body
+   fills the sheet instead of the modal's capped height and there is no corner close button to clear. */
+.kk-ai-trust-sheet .kk-ai-modal-header {
+  padding: 0.5rem 1rem 1rem !important;
+}
 
+.kk-ai-trust-sheet .kk-ai-modal-body {
+  max-height: none !important;
+  padding: 1rem !important;
+}
+
+.kk-ai-trust-sheet .kk-ai-modal-footer {
+  padding: 0.85rem 1rem !important;
+}
+
+@media (max-width: 640px) {
   .kk-ai-hero-score-box {
     flex-direction: column;
     text-align: center;

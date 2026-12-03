@@ -4,6 +4,7 @@ import { usePagination } from '../hooks/usePagination'
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Button, buttonVariants, Card, Chip, ProgressBar, toast } from '@heroui/react'
 import { Link, useLocation } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import {
   ArrowLeft,
   ArrowRight,
@@ -25,6 +26,7 @@ import {
   fetchSubcategories,
   type CatalogCategory,
   type CatalogSubcategory,
+  type ExtensionField,
 } from '../api/catalog'
 import { locationLabel, matchLocationByText, type LocationSelection } from '../api/locations'
 import { IMAGE_ACCEPT, IMAGE_ACCEPT_HINT, MAX_SERVICE_PHOTOS, mediaUrl } from '../api/media'
@@ -54,6 +56,9 @@ import './UserRequests.css'
 import './DashboardSections.css'
 
 type UiLang = 'sq' | 'en' | 'de'
+
+/** Shared empty list: a fresh `[]` each render re-ran the field-defaults effect forever ("Maximum update depth"). */
+const NO_EXTENSION_FIELDS: ExtensionField[] = []
 
 function L(language: UiLang, sq: string, en: string, de: string) {
   if (language === 'de') return de
@@ -243,6 +248,7 @@ function ReviewItem({ label, children, wide }: { label: string; children: ReactN
 }
 
 export default function ProviderServicesPanel() {
+  const { t } = useTranslation()
   const formRef = useRef<HTMLFormElement>(null)
   const editingCatalogRef = useRef<{ categoryId?: string; subcategoryId?: string; subcategory?: string } | null>(null)
   const routeLocation = useLocation()
@@ -324,7 +330,7 @@ export default function ProviderServicesPanel() {
     () => subcategories.find((item) => item._id === subcategoryId) ?? null,
     [subcategories, subcategoryId],
   )
-  const extensionFields = selectedCategory?.extensionFields ?? []
+  const extensionFields = selectedCategory?.extensionFields ?? NO_EXTENSION_FIELDS
   const showCategoryFields = Boolean(subcategoryId && categorySpecificFields(extensionFields).length)
   const needsPhysicalLocation = deliveryModes.includes('physical') || deliveryModes.includes('group')
   const onlineOnly = deliveryModes.length > 0 && deliveryModes.every((mode) => mode === 'online')
@@ -826,7 +832,7 @@ export default function ProviderServicesPanel() {
   }
   if (showCategoryFields) {
     for (const field of categorySpecificFields(extensionFields)) {
-      const label = fieldLabel(field, catalogLanguage)
+      const label = fieldLabel(field)
       const value = extensionValues[field.key]
       const required = Boolean(field.required || field.mustBeTrue)
       if (field.type === 'boolean') {
@@ -1033,10 +1039,13 @@ export default function ProviderServicesPanel() {
                     </ul>
 
                     <div className="ur-actions is-wrap ds-service-actions">
-                      <Link className={buttonVariants({ variant: 'ghost', size: 'sm' })} to={servicePath(service)}>
-                        <Eye size={14} aria-hidden />
-                        {L(uiLang, 'Shiko', 'View', 'Ansehen')}
-                      </Link>
+                      {/* Only public services have a page to open; an inactive one would answer "not found". */}
+                      {service.active ? (
+                        <Link className={buttonVariants({ variant: 'ghost', size: 'sm' })} to={servicePath(service)}>
+                          <Eye size={14} aria-hidden />
+                          {L(uiLang, 'Shiko', 'View', 'Ansehen')}
+                        </Link>
+                      ) : null}
                       <Button size="sm" variant="outline" onPress={() => startEdit(service)} isDisabled={editing}>
                         <Pencil size={14} aria-hidden />
                         {L(uiLang, 'Ndrysho', 'Edit', 'Bearbeiten')}
@@ -1705,7 +1714,7 @@ export default function ProviderServicesPanel() {
               <ReviewItem label={L(uiLang, 'Rezervimi', 'Booking', 'Buchung')}>{reviewAvailability}</ReviewItem>
               {showCategoryFields
                 ? categorySpecificFields(extensionFields).map((field) => (
-                  <ReviewItem key={field.key} label={fieldLabel(field, catalogLanguage)}>
+                  <ReviewItem key={field.key} label={fieldLabel(field)}>
                     {extensionReviewValue(extensionValues[field.key])}
                   </ReviewItem>
                 ))
@@ -1728,7 +1737,7 @@ export default function ProviderServicesPanel() {
                   <span className="ds-review-empty">{L(uiLang, 'Pa foto (opsionale)', 'No photos (optional)', 'Keine Fotos (optional)')}</span>
                 )}
               </ReviewItem>
-              <ReviewItem label="Portfolio URL" wide>
+              <ReviewItem label={t('services.portfolioUrl')} wide>
                 {portfolioUrl.trim() ? <span className="ds-review-url">{portfolioUrl.trim()}</span> : notFilled}
               </ReviewItem>
               <ReviewItem label={L(uiLang, 'Shembuj pune', 'Work samples', 'Arbeitsproben')} wide>

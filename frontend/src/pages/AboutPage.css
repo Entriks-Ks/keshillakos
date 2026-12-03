@@ -10,9 +10,7 @@
 }
 
 /* Match the wide width of OffersPage, CompareLawyersPage & AiChatPage (--tt-wide-content-width) */
-.tt-home.ab-shell .tt-nav-inner,
-.ab .tt-section-inner,
-.ab-shell .tt-footer .tt-section-inner {
+.ab .tt-section-inner {
   width: var(--tt-wide-content-width);
   max-width: none;
   margin-inline: auto;
@@ -20,9 +18,7 @@
 }
 
 @media (max-width: 900px) {
-  .tt-home.ab-shell .tt-nav-inner,
-  .ab .tt-section-inner,
-  .ab-shell .tt-footer .tt-section-inner {
+  .ab .tt-section-inner {
     width: auto;
     margin-inline: 16px;
   }
@@ -132,8 +128,6 @@
 
 .ab-btn-primary:hover {
   background: color-mix(in srgb, var(--accent) 85%, #000);
-  transform: translateY(-2px);
-  box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
 .ab-btn-ai {
@@ -145,7 +139,6 @@
 .ab-btn-ai:hover {
   background: color-mix(in srgb, var(--accent) 18%, var(--surface));
   border-color: var(--accent);
-  transform: translateY(-2px);
 }
 
 .ab-btn-ghost {
@@ -157,7 +150,6 @@
 .ab-btn-ghost:hover {
   background: var(--surface-muted);
   border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
-  transform: translateY(-2px);
 }
 
 .ab-btn:focus-visible {
@@ -1502,7 +1494,6 @@
 
 .ab-cta-action-btn.is-primary:hover {
   background: #e2e8f0;
-  transform: translateY(-2px);
 }
 
 .ab-cta-action-btn.is-accent {
@@ -1513,7 +1504,6 @@
 
 .ab-cta-action-btn.is-accent:hover {
   background: color-mix(in srgb, var(--accent) 85%, #fff);
-  transform: translateY(-2px);
 }
 
 .ab-cta-ghost-link {

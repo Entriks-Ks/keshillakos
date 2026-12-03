@@ -10,64 +10,53 @@ import {
   ShieldCheck,
   MessageSquareText,
 } from 'lucide-react'
+import { routePath } from '../routes/routeMap'
 
 export default function HomeArticlesSection() {
   const { t } = useTranslation()
 
   const featured = {
     id: 'terms',
-    title: t('home.articleTermsTitle', 'Kushtet e Përdorimit dhe Marrëveshjet e Shërbimit'),
-    desc: t(
-      'home.articleTermsDesc',
-      'Gjithçka që duhet të dini mbi angazhimin e profesionistëve, fushëveprimin e marrëveshjeve dhe mbrojtjen reciproke të të drejtave në Kosovë.',
-    ),
-    category: t('home.articleCatLegal', 'Ligjore & Rregullore'),
-    readTime: '4 min',
-    to: '/kushtet',
+    title: t('home.articleTermsTitle'),
+    desc: t('home.articleTermsDesc'),
+    category: t('home.articleCatLegal'),
+    readTime: t('home.articleReadTime', { minutes: 4 }),
+    to: routePath('terms'),
     highlights: [
-      'Marrëveshje direkte me ofruesin e licencuar',
-      'Transparencë e plotë mbi tarifat dhe oraret',
-      'Mbrojtje e standardeve profesionale në Kosovë',
+      t('landing.articles.highlight1'),
+      t('landing.articles.highlight2'),
+      t('landing.articles.highlight3'),
     ],
   }
 
   const secondaryArticles = [
     {
       id: 'privacy',
-      title: t('home.articlePrivacyTitle', 'Privatësia & Mbrojtja e të Dhënave'),
-      desc: t(
-        'home.articlePrivacyDesc',
-        'Si ruhen dhe mbrohen të dhënat tuaja sipas Ligjit për Mbrojtjen e të Dhënave Personale dhe standardeve evropiane.',
-      ),
-      category: t('home.articleCatPrivacy', 'Siguria & Privatësia'),
-      readTime: '3 min',
-      to: '/privatesia',
+      title: t('home.articlePrivacyTitle'),
+      desc: t('home.articlePrivacyDesc'),
+      category: t('home.articleCatPrivacy'),
+      readTime: t('home.articleReadTime', { minutes: 3 }),
+      to: routePath('privacy'),
       icon: ShieldCheck,
       iconClass: 'is-privacy',
     },
     {
       id: 'ai',
-      title: t('home.articleAiTitle', 'AI Asistenti & Përputhja e Inteligjencës'),
-      desc: t(
-        'home.articleAiDesc',
-        'Mësoni si algoritmi ynë analizon nevojën tuaj specifike për të gjetur ekspertin më të kualifikuar në kohë reale.',
-      ),
-      category: t('home.articleCatAi', 'Inovacion & AI'),
-      readTime: '2 min',
-      to: '/ai-asistenti',
+      title: t('home.articleAiTitle'),
+      desc: t('home.articleAiDesc'),
+      category: t('home.articleCatAi'),
+      readTime: t('home.articleReadTime', { minutes: 2 }),
+      to: routePath('aiAssistant'),
       icon: MessageSquareText,
       iconClass: 'is-ai',
     },
     {
       id: 'cookies',
-      title: t('home.articleCookiesTitle', 'Transparenca & Rregullorja e Cookies'),
-      desc: t(
-        'home.articleCookiesDesc',
-        'Informacione të qarta mbi mënyrën se si përdorim cookie-t për të ruajtur preferencat dhe sesionin tuaj të sigurt.',
-      ),
-      category: t('home.articleCatCookies', 'Transparencë'),
-      readTime: '2 min',
-      to: '/cookies',
+      title: t('home.articleCookiesTitle'),
+      desc: t('home.articleCookiesDesc'),
+      category: t('home.articleCatCookies'),
+      readTime: t('home.articleReadTime', { minutes: 2 }),
+      to: routePath('cookies'),
       icon: Cookie,
       iconClass: 'is-cookies',
     },
@@ -99,7 +88,7 @@ export default function HomeArticlesSection() {
                 </span>
                 <span className="hm-article-time">
                   <Clock size={13} aria-hidden />
-                  {featured.readTime} lexim
+                  {featured.readTime}
                 </span>
               </div>
 
@@ -121,7 +110,7 @@ export default function HomeArticlesSection() {
 
               <p className="hm-featured-desc">{featured.desc}</p>
 
-              <ul className="hm-featured-highlights" aria-label="Pikat kryesore">
+              <ul className="hm-featured-highlights" aria-label={t('landing.articles.highlightsLabel')}>
                 {featured.highlights.map((item) => (
                   <li key={item}>
                     <CheckCircle2 size={16} className="hm-highlight-check" aria-hidden />
@@ -190,7 +179,7 @@ export default function HomeArticlesSection() {
               <p>{t('home.articlesAiBannerDesc')}</p>
             </div>
           </div>
-          <Link to="/ai-asistenti" className="hm-ai-bar-cta">
+          <Link to={routePath('aiAssistant')} className="hm-ai-bar-cta">
             <span>{t('home.articlesAiBannerBtn')}</span>
             <ArrowRight size={15} aria-hidden />
           </Link>
