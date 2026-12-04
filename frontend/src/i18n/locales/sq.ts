@@ -1,4 +1,11 @@
 const sq = {
+  lawyerDirectory: {
+    lawyer: 'Avokat',
+    listed: 'Listim nga regjistri i OAK',
+    source: 'Oda e Avokatëve të Kosovës',
+    license: 'Licenca {{value}}',
+    status: 'Statusi në OAK · {{value}}',
+  },
   notifications: {
     delete: {
       loading: "Duke fshirë njoftimin…",

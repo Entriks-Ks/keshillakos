@@ -17,3 +17,11 @@ KESHILLAKOS_SERVICE_API_URL=http://localhost:4000 node --test test/serviceVisibi
 ```
 
 The tracked compiled backend modules are updated. Deploy/restart the backend serving the hosted API to apply this fix to existing web/mobile installations. Local validation does not alter Render. No database migration, service duplication, subscription change or record update is needed.
+
+## OAK listings in Experts
+
+The Experts page requests `GET /api/providers?tab=experts&includeDirectory=true`. The API reads eligible OAK listings from the existing `lawyer_directory` collection and combines them with registered expert profiles before sorting and pagination. The API uses `Cache-Control: no-store` for this request even when publication is disabled.
+
+The backend starts from `dist/index.js`. On Render, build from `backend` with `npm ci --include=dev && npm run build` before starting with `npm start`. Deploy a revision containing the directory API and set `MONGODB_URI` to the existing `keshillakos` database. Set `LAWYER_DIRECTORY_PUBLIC=true` on the backend only when republication is approved. `LAWYER_DIRECTORY_PUBLIC_CONTACTS` separately controls office addresses, phone numbers and email addresses. The local `.env` does not configure Render.
+
+After deployment, use the Experts request above to check the cache header and the combined count. An enabled response includes an `expertOrder` array with `directory` entries. A response that uses the registered-provider cache policy instead is a signal to check the running backend build. No collection migration or dataset reimport is required.

@@ -1,4 +1,11 @@
 const de = {
+  lawyerDirectory: {
+    lawyer: 'Rechtsanwalt',
+    listed: 'Eintrag im OAK-Verzeichnis',
+    source: 'Rechtsanwaltskammer des Kosovo',
+    license: 'Zulassung {{value}}',
+    status: 'OAK-Status · {{value}}',
+  },
   notifications: {
     delete: {
       loading: "Benachrichtigung wird gelöscht…",

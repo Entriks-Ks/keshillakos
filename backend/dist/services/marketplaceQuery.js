@@ -1,5 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.marketplaceOrder = marketplaceOrder;
 exports.providerDirectoryPipeline = providerDirectoryPipeline;
 exports.publicServicesPipeline = publicServicesPipeline;
 const mongoose_1 = require("mongoose");
@@ -47,7 +48,18 @@ function businessStages(localField) {
         { $match: { $or: [{ [localField]: { $exists: false } }, { [localField]: null }, { '_business.status': 'active' }] } },
     ];
 }
-function filterAndSort(query, provider) {
+function marketplaceOrder(query, provider, mixedExperts = false) {
+    const sort = (0, marketplaceFilters_1.marketplaceSort)(query.sort);
+    const order = sort === 'rating' ? { ratingAverage: -1, ratingCount: -1 }
+        : sort === 'reviews' ? { ratingCount: -1, ratingAverage: -1 }
+            : sort === 'newest' ? { [provider ? 'updatedAt' : 'createdAt']: -1 }
+                : (0, marketplaceFilters_1.marketplaceFilters)(query).query.trim() ? { relevance: -1, [provider ? 'ratingAverage' : 'createdAt']: -1 }
+                    : provider ? { ratingCount: -1 } : { createdAt: -1 };
+    if (mixedExperts)
+        order.directorySortName = 1;
+    return { $sort: { ...order, _id: -1 } };
+}
+function filterAndSort(query, provider, sortResults = true) {
     const filters = (0, marketplaceFilters_1.marketplaceFilters)(query);
     const match = {};
     if (filters.categoryId !== 'all')
@@ -68,22 +80,16 @@ function filterAndSort(query, provider) {
         match.searchText = { $regex: escaped(filters.query.trim()), $options: 'i' };
     if (typeof query.serviceId === 'string' && mongoose_1.Types.ObjectId.isValid(query.serviceId))
         match._id = new mongoose_1.Types.ObjectId(query.serviceId);
-    const sort = (0, marketplaceFilters_1.marketplaceSort)(query.sort);
     const q = filters.query.trim().toLowerCase();
     const relevance = q ? [{ $set: { relevance: { $switch: { branches: [
                             { case: { $eq: [{ $toLower: provider ? '$name' : '$title' }, q] }, then: 3 },
                             { case: { $regexMatch: { input: provider ? '$name' : '$title', regex: escaped(q), options: 'i' } }, then: 2 },
                             { case: { $regexMatch: { input: provider ? '$title' : '$providerName', regex: escaped(q), options: 'i' } }, then: 1 },
                         ], default: 0 } } } }] : [];
-    const order = sort === 'rating' ? { ratingAverage: -1, ratingCount: -1 }
-        : sort === 'reviews' ? { ratingCount: -1, ratingAverage: -1 }
-            : sort === 'newest' ? { [provider ? 'updatedAt' : 'createdAt']: -1 }
-                : q ? { relevance: -1, [provider ? 'ratingAverage' : 'createdAt']: -1 }
-                    : provider ? { ratingCount: -1 } : { createdAt: -1 };
-    return [{ $match: match }, ...relevance, { $sort: { ...order, _id: -1 } }];
+    return [{ $match: match }, ...relevance, ...(sortResults ? [marketplaceOrder(query, provider)] : [])];
 }
 /** Join only searchable card fields. Skip/limit happens before card enrichment. */
-function providerDirectoryPipeline(query) {
+function providerDirectoryPipeline(query, sortResults = true) {
     const cityId = typeof query.cityId === 'string' && mongoose_1.Types.ObjectId.isValid(query.cityId) ? new mongoose_1.Types.ObjectId(query.cityId) : undefined;
     return [
         { $match: { ...publishedProfile, ...(cityId ? { serviceAreaCityIds: cityId } : {}) } },
@@ -108,7 +114,7 @@ function providerDirectoryPipeline(query) {
                 deliveryModes: { $map: { input: '$modes', as: 'mode', in: { $cond: [{ $eq: ['$$mode', 'on_site'] }, 'physical', '$$mode'] } } },
             } },
         { $set: { searchText: text(['$name', '$title', '$publicProfile.shortDescription', '$publicProfile.description', '$experience', words('$specializations'), words('$languages'), words('$_categories.label'), words('$_cities.name.sq'), words('$serviceAreas.cityName'), words('$locations.cityName')]) } },
-        ...filterAndSort(query, true),
+        ...filterAndSort(query, true, sortResults),
     ];
 }
 /**

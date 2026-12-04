@@ -47,7 +47,18 @@ function businessStages(localField: string): PipelineStage[] {
   ]
 }
 
-function filterAndSort(query: Record<string, unknown>, provider: boolean): PipelineStage[] {
+export function marketplaceOrder(query: Record<string, unknown>, provider: boolean, mixedExperts = false): PipelineStage.Sort {
+  const sort = marketplaceSort(query.sort)
+  const order: Record<string, 1 | -1> = sort === 'rating' ? { ratingAverage: -1, ratingCount: -1 }
+    : sort === 'reviews' ? { ratingCount: -1, ratingAverage: -1 }
+      : sort === 'newest' ? { [provider ? 'updatedAt' : 'createdAt']: -1 }
+        : marketplaceFilters(query).query.trim() ? { relevance: -1, [provider ? 'ratingAverage' : 'createdAt']: -1 }
+          : provider ? { ratingCount: -1 } : { createdAt: -1 }
+  if (mixedExperts) order.directorySortName = 1
+  return { $sort: { ...order, _id: -1 } }
+}
+
+function filterAndSort(query: Record<string, unknown>, provider: boolean, sortResults = true): PipelineStage[] {
   const filters = marketplaceFilters(query)
   const match: Record<string, unknown> = {}
   if (filters.categoryId !== 'all') match.categories = filters.categoryId
@@ -60,23 +71,17 @@ function filterAndSort(query: Record<string, unknown>, provider: boolean): Pipel
   ]
   if (filters.query.trim()) match.searchText = { $regex: escaped(filters.query.trim()), $options: 'i' }
   if (typeof query.serviceId === 'string' && Types.ObjectId.isValid(query.serviceId)) match._id = new Types.ObjectId(query.serviceId)
-  const sort = marketplaceSort(query.sort)
   const q = filters.query.trim().toLowerCase()
   const relevance: PipelineStage[] = q ? [{ $set: { relevance: { $switch: { branches: [
     { case: { $eq: [{ $toLower: provider ? '$name' : '$title' }, q] }, then: 3 },
     { case: { $regexMatch: { input: provider ? '$name' : '$title', regex: escaped(q), options: 'i' } }, then: 2 },
     { case: { $regexMatch: { input: provider ? '$title' : '$providerName', regex: escaped(q), options: 'i' } }, then: 1 },
   ], default: 0 } } } }] : []
-  const order: Record<string, 1 | -1> = sort === 'rating' ? { ratingAverage: -1, ratingCount: -1 }
-    : sort === 'reviews' ? { ratingCount: -1, ratingAverage: -1 }
-      : sort === 'newest' ? { [provider ? 'updatedAt' : 'createdAt']: -1 }
-        : q ? { relevance: -1, [provider ? 'ratingAverage' : 'createdAt']: -1 }
-          : provider ? { ratingCount: -1 } : { createdAt: -1 }
-  return [{ $match: match }, ...relevance, { $sort: { ...order, _id: -1 } }]
+  return [{ $match: match }, ...relevance, ...(sortResults ? [marketplaceOrder(query, provider)] : [])]
 }
 
 /** Join only searchable card fields. Skip/limit happens before card enrichment. */
-export function providerDirectoryPipeline(query: Record<string, unknown>): PipelineStage[] {
+export function providerDirectoryPipeline(query: Record<string, unknown>, sortResults = true): PipelineStage[] {
   const cityId = typeof query.cityId === 'string' && Types.ObjectId.isValid(query.cityId) ? new Types.ObjectId(query.cityId) : undefined
   return [
     { $match: { ...publishedProfile, ...(cityId ? { serviceAreaCityIds: cityId } : {}) } },
@@ -101,7 +106,7 @@ export function providerDirectoryPipeline(query: Record<string, unknown>): Pipel
       deliveryModes: { $map: { input: '$modes', as: 'mode', in: { $cond: [{ $eq: ['$$mode', 'on_site'] }, 'physical', '$$mode'] } } },
     } },
     { $set: { searchText: text(['$name', '$title', '$publicProfile.shortDescription', '$publicProfile.description', '$experience', words('$specializations'), words('$languages'), words('$_categories.label'), words('$_cities.name.sq'), words('$serviceAreas.cityName'), words('$locations.cityName')]) } },
-    ...filterAndSort(query, true),
+    ...filterAndSort(query, true, sortResults),
   ]
 }
 
