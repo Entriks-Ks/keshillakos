@@ -1,0 +1,79 @@
+{
+  "status": "complete",
+  "collectionDate": "2026-12-04T07:43:16.999Z",
+  "finishedAt": "2026-12-04T07:43:39.220Z",
+  "source": {
+    "name": "Kosovo Bar Association",
+    "url": "https://www.oak-ks.org/avokatet",
+    "robots": "absent",
+    "pageCount": 9,
+    "resumedPageCount": 0
+  },
+  "selectedRegions": [
+    "Prishtinë",
+    "Prizren",
+    "Pejë",
+    "Gjakovë",
+    "Gjilan",
+    "Ferizaj",
+    "Mitrovicë"
+  ],
+  "coveredRegions": [
+    "Prishtinë",
+    "Prizren",
+    "Pejë",
+    "Gjakovë",
+    "Gjilan",
+    "Ferizaj",
+    "Mitrovicë"
+  ],
+  "totalRecordsCollected": 1455,
+  "uniqueLawyers": 1455,
+  "duplicateRecords": 0,
+  "invalidRecords": 0,
+  "conflictingIdentifierRecords": 0,
+  "possibleDuplicateNameRegionGroups": 1,
+  "missingFields": {
+    "fullName": 0,
+    "firstName": 83,
+    "lastName": 83,
+    "profession": 0,
+    "region": 0,
+    "municipality": 0,
+    "sourceCity": 0,
+    "officeAddress": 0,
+    "professionalPhones": 5,
+    "professionalEmails": 0,
+    "licenseNumber": 1455,
+    "registrationStatus": 1455,
+    "sourceIdentifier": 1455,
+    "sourceUrl": 0,
+    "collectedAt": 0
+  },
+  "regionCounts": {
+    "Prishtinë": 771,
+    "Prizren": 132,
+    "Pejë": 160,
+    "Gjakovë": 74,
+    "Gjilan": 121,
+    "Ferizaj": 96,
+    "Mitrovicë": 101
+  },
+  "unknownRegion": 0,
+  "validationIssues": {
+    "invalidPhone": 10
+  },
+  "nationalDirectoryAudit": {
+    "mode": "first-and-last",
+    "status": "matched",
+    "pages": 2,
+    "uniqueLawyersObserved": 27,
+    "missingFromRegionalResults": 0,
+    "onlyInRegionalResults": null,
+    "addedFromNationalDirectory": 0,
+    "lastPageOffset": 1449,
+    "lastPageCards": 6,
+    "impliedTotalCards": 1455
+  },
+  "collectionErrors": []
+}
