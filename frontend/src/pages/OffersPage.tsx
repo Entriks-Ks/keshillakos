@@ -28,10 +28,10 @@ import {
   type CatalogCategory,
   type CatalogSubcategory,
 } from '../api/catalog'
-import { fetchMarketplaceProviders, type MarketplaceProvider } from '../api/providerProfiles'
+import { fetchMarketplaceProviders, type ExpertResult, type MarketplaceProvider } from '../api/providerProfiles'
 import { fetchActiveServices, type ServiceItem } from '../api/services'
 import CompanyCard from '../components/CompanyCard'
-import ExpertCard from '../components/ExpertCard'
+import ExpertCard, { DirectoryExpertCard } from '../components/ExpertCard'
 import LocationSelector from '../components/LocationSelector'
 import { CardSkeleton } from '../components/ProviderCardParts'
 import ServiceOfferCard from '../components/ServiceOfferCard'
@@ -149,6 +149,7 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
   const navigate = useNavigate()
   const { languages } = useCatalogOptions()
   const [providers, setProviders] = useState<MarketplaceProvider[]>([])
+  const [expertOrder, setExpertOrder] = useState<ExpertResult[]>()
   const [services, setServices] = useState<ServiceItem[]>([])
   const [categories, setCategories] = useState<CatalogCategory[]>([])
   const [subcategories, setSubcategories] = useState<CatalogSubcategory[]>([])
@@ -281,10 +282,11 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
       delivery, language, minRating, verification, sort }
     if (tab === 'services') { setServicesLoading(true); setServicesError('') }
     else { setProvidersLoading(true); setProvidersError('') }
-    if (tab !== 'services') fetchMarketplaceProviders(request, controller.signal)
+    if (tab !== 'services') fetchMarketplaceProviders({ ...request, includeDirectory: true }, controller.signal)
       .then((providerItems) => {
         if (!controller.signal.aborted) {
           setProviders(providerItems)
+          setExpertOrder(providerItems.expertOrder)
           setCounts((current) => ({ ...current, ...providerItems.counts }))
           setPagination(providerItems.pagination)
           if (providerItems.pagination.page !== page) changePage(providerItems.pagination.page)
@@ -293,6 +295,7 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
       .catch((err: unknown) => {
         if (controller.signal.aborted) return
         setProviders([])
+        setExpertOrder(undefined)
         setProvidersError(getErrorMessage(err))
       })
       .finally(() => {
@@ -328,7 +331,7 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
       delivery, language, minRating, verification, countsOnly: true }
     if (tab === 'services') {
       setProvidersLoading(true)
-      void fetchMarketplaceProviders(request, controller.signal)
+      void fetchMarketplaceProviders({ ...request, includeDirectory: true }, controller.signal)
         .then((items) => { if (!controller.signal.aborted) setCounts((current) => ({ ...current, ...items.counts })) })
         .catch(() => undefined)
         .finally(() => { if (!controller.signal.aborted) setProvidersLoading(false) })
@@ -677,6 +680,14 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
       ))
     }
     if (panel === 'experts') {
+      if (expertOrder) {
+        const byId = new Map(filteredExperts.map(provider => [provider.id, provider]))
+        return expertOrder.map(item => {
+          if (item.kind === 'directory') return <DirectoryExpertCard key={item.id} expert={item} />
+          const provider = byId.get(item.id)
+          return provider ? <ExpertCard key={item.id} provider={provider} /> : null
+        })
+      }
       return filteredExperts.map((provider) => <ExpertCard key={provider.id} provider={provider} />)
     }
     return filteredCompanies.map((provider) => <CompanyCard key={provider.id} provider={provider} />)

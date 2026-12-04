@@ -7,8 +7,8 @@ import { useProviderCardLink } from './providerCardUtils'
 import './ProviderCard.css'
 
 type CardShellProps = {
-  href: string
-  label: string
+  href?: string
+  label?: string
   media?: ReactNode
   mediaKind?: 'person' | 'company' | 'photo'
   children: ReactNode
@@ -17,15 +17,11 @@ type CardShellProps = {
 
 /** Shared frame for service, company and expert cards on /ofertat. */
 export function CardShell({ href, label, media, mediaKind = 'person', children, footer }: CardShellProps) {
-  const cardLink = useProviderCardLink(href)
+  const cardLink = useProviderCardLink(href ?? '')
   return (
     <Card
-      className="pc-card is-clickable"
-      onClick={cardLink.onClick}
-      onKeyDown={cardLink.onKeyDown}
-      role="link"
-      tabIndex={0}
-      aria-label={label}
+      className={href ? 'pc-card is-clickable' : 'pc-card'}
+      {...(href ? { ...cardLink, role: 'link', tabIndex: 0, 'aria-label': label } : {})}
     >
       <div className="pc-row">
         <div className={`pc-main${media ? '' : ' no-media'}`}>
@@ -44,7 +40,7 @@ export function CardTitle({
   verified,
   action,
 }: {
-  to: string
+  to?: string
   children: ReactNode
   verified?: string
   action?: ReactNode
@@ -52,7 +48,7 @@ export function CardTitle({
   return (
     <div className="pc-title-row">
       <h3 className="pc-name">
-        <Link to={to} onClick={(e) => e.stopPropagation()}>{children}</Link>
+        {to ? <Link to={to} onClick={(e) => e.stopPropagation()}>{children}</Link> : children}
       </h3>
       {verified ? (
         <Chip size="sm" variant="soft" color="accent" className="pc-verified">

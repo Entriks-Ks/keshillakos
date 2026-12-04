@@ -1,4 +1,11 @@
 const en = {
+  lawyerDirectory: {
+    lawyer: 'Lawyer',
+    listed: 'OAK directory listing',
+    source: 'Kosovo Bar Association',
+    license: 'License {{value}}',
+    status: 'OAK status · {{value}}',
+  },
   notifications: {
     delete: {
       loading: "Deleting notification…",

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Award, Building2, Check, MapPin, Scale, Video } from 'lucide-react'
-import type { MarketplaceProvider } from '../api/providerProfiles'
+import type { DirectoryExpert, MarketplaceProvider } from '../api/providerProfiles'
 import { useCompareLawyers } from '../hooks/useCompareLawyers'
 import { humanLabels } from '../utils/displayLabels'
 import { providerPath } from '../utils/publicPaths'
@@ -12,6 +12,28 @@ import { isProviderVerified } from './providerCardUtils'
 
 type Props = {
   provider: MarketplaceProvider
+}
+
+export function DirectoryExpertCard({ expert }: { expert: DirectoryExpert }) {
+  const { t } = useTranslation()
+  const location = expert.municipality === expert.region ? expert.municipality : `${expert.municipality} · ${expert.region}`
+  return (
+    <CardShell
+      media={<ProfileAvatar seed={expert.id} size="fill" />}
+      footer={<a className="pc-read-more" href={expert.sourceUrl}>{t('lawyerDirectory.source')}</a>}
+    >
+      <CardTitle>{expert.fullName}</CardTitle>
+      <p className="pc-subtitle">{t('lawyerDirectory.lawyer')} · {t('lawyerDirectory.listed')}</p>
+      <CardMeta>
+        <li><MapPin size={14} aria-hidden />{location}</li>
+        {expert.licenseNumber ? <li>{t('lawyerDirectory.license', { value: expert.licenseNumber })}</li> : null}
+        {expert.registrationStatus ? <li>{t('lawyerDirectory.status', { value: expert.registrationStatus })}</li> : null}
+      </CardMeta>
+      {expert.officeAddress ? <p className="pc-desc">{expert.officeAddress}</p> : null}
+      {expert.professionalPhones?.length ? <p className="pc-desc">{expert.professionalPhones.join(' · ')}</p> : null}
+      {expert.professionalEmails?.length ? <p className="pc-desc break-all">{expert.professionalEmails.join(' · ')}</p> : null}
+    </CardShell>
+  )
 }
 
 export default function ExpertCard({ provider }: Props) {

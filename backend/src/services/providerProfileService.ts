@@ -1,6 +1,7 @@
 import { validatedLanguageSkills, validatedExperience, reconcileLanguageSkills, type LanguageSkill } from '../models/profileDetails'
 import { notifyUsers } from './notificationService'
-import { providerDirectoryPipeline } from './marketplaceQuery'
+import { marketplaceOrder, providerDirectoryPipeline } from './marketplaceQuery'
+import { lawyerDirectoryUnion, type DirectoryExpertCard } from './lawyerDirectoryService'
 import { paginationMeta, queryPage, type PaginationInput } from './pagination'
 import { Types } from 'mongoose'
 import { Business } from '../models/Business'
@@ -246,18 +247,31 @@ export async function listMarketplaceProviders(cityId?: string) {
 
 export async function listMarketplaceProviderPage(query: Record<string, unknown>, input: PaginationInput) {
   await backfillUnmoderatedPendingReviews()
-  const pipeline = providerDirectoryPipeline(query)
-  const counts = await ProviderProfile.aggregate<{ _id: string; total: number }>([...pipeline, { $group: { _id: '$providerType', total: { $sum: 1 } } }])
+  const registered = providerDirectoryPipeline(query, false)
+  const directory = await lawyerDirectoryUnion(query)
+  const combined = directory ? [...registered, directory] : registered
+  const counts = await ProviderProfile.aggregate<{ _id: string; total: number }>([...combined, { $group: { _id: '$providerType', total: { $sum: 1 } } }])
   const experts = counts.find((item) => item._id === 'individual')?.total ?? 0
   const companies = counts.find((item) => item._id === 'business')?.total ?? 0
   if (query.countsOnly === 'true') return { providers: [], pagination: paginationMeta(input, experts + companies), counts: { experts, companies } }
   const type = query.tab === 'companies' ? 'business' : query.tab === 'experts' ? 'individual' : undefined
+  const mixed = Boolean(directory && type !== 'business')
+  const pipeline = mixed ? combined : registered
   const selected = type ? [...pipeline, { $match: { providerType: type } }] : pipeline
-  const result = await queryPage(input, () => Promise.resolve(type === 'individual' ? experts : type === 'business' ? companies : experts + companies), (skip, limit) => ProviderProfile.aggregate<{ _id: Types.ObjectId; ratingAverage: number; ratingCount: number }>([...selected, { $skip: skip }, { $limit: limit }, { $project: { _id: 1, ratingAverage: 1, ratingCount: 1 } }]))
-  const profiles = await ProviderProfile.find({ _id: { $in: result.items.map((row) => row._id) } }).select('-qualificationClaims -moderation.reason')
+  const result = await queryPage(input, () => Promise.resolve(type === 'individual' ? experts : type === 'business' ? companies : experts + companies), (skip, limit) => ProviderProfile.aggregate<{
+    _id: Types.ObjectId | string; ratingAverage: number; ratingCount: number; directory?: DirectoryExpertCard
+  }>([...selected, marketplaceOrder(query, true, mixed), { $skip: skip }, { $limit: limit },
+    { $project: { _id: 1, ratingAverage: 1, ratingCount: 1, directory: 1 } }]))
+  const registeredRows = result.items.filter(row => !row.directory)
+  const profiles = registeredRows.length ? await ProviderProfile.find({ _id: { $in: registeredRows.map((row) => row._id) } }).select('-qualificationClaims -moderation.reason') : []
   const byId = new Map(profiles.map((profile) => [String(profile._id), profile]))
-  const ordered = result.items.flatMap((row) => { const profile = byId.get(String(row._id)); return profile ? [profile] : [] })
-  return { providers: await serializeMarketplaceProviders(ordered, new Map(result.items.map((row) => [String(row._id), { average: row.ratingAverage, count: row.ratingCount }]))), pagination: result.pagination, counts: { experts, companies } }
+  const ordered = registeredRows.flatMap((row) => { const profile = byId.get(String(row._id)); return profile ? [profile] : [] })
+  const providers = await serializeMarketplaceProviders(ordered, new Map(registeredRows.map((row) => [String(row._id), { average: row.ratingAverage, count: row.ratingCount }])))
+  const providerIds = new Set(providers.map(provider => provider.id))
+  const expertOrder = mixed ? result.items.flatMap<DirectoryExpertCard | { kind: 'registered'; id: string }>(row =>
+    row.directory ? [row.directory] : providerIds.has(String(row._id)) ? [{ kind: 'registered', id: String(row._id) }] : [],
+  ) : undefined
+  return { providers, expertOrder, pagination: result.pagination, counts: { experts, companies } }
 }
 
 /**

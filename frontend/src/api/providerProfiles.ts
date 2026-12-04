@@ -174,9 +174,32 @@ export type MarketplaceProvider = {
   createdAt?: string
 }
 
-export async function fetchMarketplaceProviders(params: { cityId?: string; page?: number; limit?: number; tab?: string; q?: string; categoryId?: string; subcategoryId?: string; delivery?: string; language?: string; minRating?: string; verification?: string; sort?: string; countsOnly?: boolean } = {}, signal?: AbortSignal) {
-  const { data } = await api.get<{ providers?: unknown; pagination: PaginationMeta; counts: { experts: number; companies: number } }>('/api/providers', { params, signal })
-  return Object.assign(pagedItems(normalizeMarketplaceProviders(data?.providers), data.pagination), { counts: data.counts })
+export type DirectoryExpert = {
+  kind: 'directory'
+  id: string
+  fullName: string
+  municipality: string
+  region: string
+  officeAddress?: string | null
+  professionalPhones?: string[]
+  professionalEmails?: string[]
+  licenseNumber?: string | null
+  registrationStatus?: string | null
+  sourceUrl: string
+}
+
+export type ExpertResult = DirectoryExpert | { kind: 'registered'; id: string }
+
+export async function fetchMarketplaceProviders(params: { cityId?: string; page?: number; limit?: number; tab?: string; q?: string; categoryId?: string; subcategoryId?: string; delivery?: string; language?: string; minRating?: string; verification?: string; sort?: string; countsOnly?: boolean; includeDirectory?: boolean } = {}, signal?: AbortSignal) {
+  const { data } = await api.get<{
+    providers?: unknown
+    expertOrder?: ExpertResult[]
+    pagination: PaginationMeta
+    counts: { experts: number; companies: number }
+  }>('/api/providers', { params, signal })
+  return Object.assign(pagedItems(normalizeMarketplaceProviders(data?.providers), data.pagination), {
+    counts: data.counts, expertOrder: data.expertOrder,
+  })
 }
 
 export async function fetchMyProviderProfiles(signal?: AbortSignal) {
