@@ -15,7 +15,12 @@ import { isPro } from './planService'
 import { PLAN_LIMITS } from '../plans/catalog'
 
 export type SavedLocation = { countryId: string; cityId: string }
-export type PublicUser = Omit<UserDoc, 'location'> & { location: string; savedLocation?: SavedLocation }
+export type PublicUser = Omit<UserDoc, 'location' | 'emailVerificationStatus'> & {
+  location: string
+  savedLocation?: SavedLocation
+  /** False only while a sign-up email verification is pending; legacy accounts are treated as verified. */
+  emailVerified: boolean
+}
 
 export function effectiveRoles(user: Pick<UserDoc, 'role' | 'roles'>): UserRole[] {
   const granted = user.roles?.filter(isUserRole)
@@ -52,6 +57,8 @@ export function toPublicUser(user: {
   verification?: UserDoc['verification']
   privacy?: UserDoc['privacy']
   accountStatus?: UserDoc['accountStatus']
+  emailVerificationStatus?: UserDoc['emailVerificationStatus']
+  emailVerified?: boolean
   headline?: string
   bio?: string
   location?: UserDoc['location'] | string
@@ -89,6 +96,7 @@ export function toPublicUser(user: {
     verification: user.verification,
     privacy: user.privacy,
     accountStatus: user.accountStatus ?? 'active',
+    emailVerified: user.emailVerificationStatus ? user.emailVerificationStatus !== 'pending' : user.emailVerified !== false,
     headline: user.headline || '',
     bio: user.bio || '',
     location: typeof user.location === 'string' ? user.location : user.legacyLocation || '',
@@ -118,6 +126,8 @@ export async function upsertUser(input: {
   grantedRoles?: UserRole[]
   /** When true, overwrite name (register / explicit rename) */
   updateName?: boolean
+  /** Newly created accounts must confirm their email before using protected endpoints (insert-only). */
+  pendingEmailVerification?: boolean
 }): Promise<PublicUser> {
   const email = input.email.trim().toLowerCase()
   const name = input.name.trim() || input.email.split('@')[0] || 'User'
@@ -136,6 +146,7 @@ export async function upsertUser(input: {
     roles: input.grantedRoles ?? ['user'],
     requestedRole: input.requestedRole,
   }
+  if (input.pendingEmailVerification) $setOnInsert.emailVerificationStatus = 'pending'
   if (!input.updateName) Object.assign($setOnInsert, { name, ...splitName(name) })
 
   const user = await User.findOneAndUpdate(

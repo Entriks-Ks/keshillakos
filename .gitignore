@@ -1,0 +1,6 @@
+# Local MongoDB database files
+/backend/.local-mongo/
+
+# Environment variables
+.env
+.env.local

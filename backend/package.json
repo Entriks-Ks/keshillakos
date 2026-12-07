@@ -10,6 +10,7 @@
     "test": "tsx --test test/*.test.ts",
     "seed:categories": "tsx src/scripts/seedCategories.ts",
     "seed:locations": "tsx src/scripts/seedLocations.ts",
+    "import:lawyers": "tsx src/scripts/importLawyerDirectory.ts",
     "seed:catalog-options": "tsx src/scripts/seedCatalogOptions.ts",
     "migrate:uploads-to-s3": "tsx src/scripts/migrateUploadsToS3.ts",
     "repair:edited-profiles": "tsx src/scripts/republishEditedProfiles.ts"
@@ -32,6 +33,7 @@
     "multer": "^2.4.0",
     "pino": "^10.3.1",
     "pino-http": "^11.0.0",
+    "resend": "^6.38.1",
     "socket.io": "^4.8.3",
     "zod": "^4.6.5"
   },

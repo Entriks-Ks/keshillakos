@@ -67,13 +67,15 @@ type CategoryItem = {
 }
 
 const CATEGORY_ITEMS: CategoryItem[] = [
-  { id: 'all', icon: LayoutGrid, color: '#2563eb' },
-  { id: 'avokat', icon: Scale, color: '#2563eb' },
-  { id: 'kontabilitet', icon: Calculator, color: '#2563eb' },
-  { id: 'noter', icon: FileCheck, color: '#2563eb' },
-  { id: 'biznes', icon: Building2, color: '#2563eb' },
-  { id: 'patundshmeri', icon: Home, color: '#2563eb' },
-  { id: 'tjeter', icon: HelpCircle, color: '#64748b' },
+  // Keep category UI on the same palette as the homepage; meaning comes from
+  // the icon and label, rather than introducing a second colour system.
+  { id: 'all', icon: LayoutGrid, color: 'var(--kh-accent)' },
+  { id: 'avokat', icon: Scale, color: 'var(--kh-accent)' },
+  { id: 'kontabilitet', icon: Calculator, color: 'var(--kh-accent)' },
+  { id: 'noter', icon: FileCheck, color: 'var(--kh-accent)' },
+  { id: 'biznes', icon: Building2, color: 'var(--kh-accent)' },
+  { id: 'patundshmeri', icon: Home, color: 'var(--kh-accent)' },
+  { id: 'tjeter', icon: HelpCircle, color: 'var(--kh-muted)' },
 ]
 
 /** Full category label in the active language (e.g. "Lawyers & Justice"). */
@@ -208,63 +210,6 @@ function RoleBadge({ role }: { role?: string }) {
     <span className="kk-role-badge kk-role-badge-user">
       <UserRound size={12} aria-hidden /> {t('community.badge.citizen')}
     </span>
-  )
-}
-
-/** Decorative hero illustration: question → expert answer with price → resolved. */
-function HeroConversation() {
-  const { t } = useTranslation()
-  return (
-    <div className="kk-comm-hero-visual" aria-hidden>
-      <div className="kk-comm-hero-orbit" />
-      <span className="kk-comm-hero-caption">{t('community.demo.caption')}</span>
-
-      <div className="kk-comm-bubble kk-comm-bubble--question">
-        <div className="kk-comm-bubble-head">
-          <span className="kk-comm-bubble-avatar">A</span>
-          <div>
-            <strong>{t('community.demo.newQuestion')}</strong>
-            <span>Prishtinë · {t('community.time.justNow')}</span>
-          </div>
-          <span className="kk-comm-bubble-chip">
-            <Home size={11} /> {categoryShort(t, 'patundshmeri')}
-          </span>
-        </div>
-        <p>{t('community.demo.question')}</p>
-        <div className="kk-comm-bubble-foot">
-          <span className="kk-comm-bubble-budget">
-            <Coins size={11} /> {t('community.demo.budget')}
-          </span>
-        </div>
-      </div>
-
-      <div className="kk-comm-bubble kk-comm-bubble--answer">
-        <div className="kk-comm-bubble-head">
-          <span className="kk-comm-bubble-avatar is-expert">
-            <BadgeCheck size={14} />
-          </span>
-          <div>
-            <strong>{t('community.badge.verifiedExpert')}</strong>
-            <span>{t('community.demo.answeredAfter')}</span>
-          </div>
-        </div>
-        <p>{t('community.demo.answerIntro')}</p>
-        <div className="kk-comm-bubble-price">
-          <span>{t('community.indicativeFee')}</span>
-          <strong>80 – 120 €</strong>
-        </div>
-      </div>
-
-      <div className="kk-comm-bubble kk-comm-bubble--resolved">
-        <CheckCircle2 size={16} />
-        <span>{t('community.demo.resolved')}</span>
-      </div>
-
-      <div className="kk-comm-bubble kk-comm-bubble--likes">
-        <Heart size={13} fill="currentColor" />
-        <span>+24</span>
-      </div>
-    </div>
   )
 }
 
@@ -635,8 +580,6 @@ export default function CommunityPage() {
               </li>
             </ul>
           </div>
-
-          <HeroConversation />
         </div>
       </header>
 

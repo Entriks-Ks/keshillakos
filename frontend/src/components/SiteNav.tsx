@@ -1,29 +1,25 @@
 import MessageNavButton from '../chat/MessageNavButton'
 import MessageUnreadBadge from '../chat/MessageUnreadBadge'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
-import { Button, Drawer, Dropdown, Label, Separator, buttonVariants } from '@heroui/react'
+import { Dropdown, Label } from '@heroui/react'
 import {
-  ArrowRight,
   Briefcase,
   ChevronDown,
   LayoutDashboard,
   LogOut,
-  Menu,
   MessageCircle,
   Settings,
   UserRound,
   Users,
   type LucideIcon,
-  MessageSquareText,
 } from 'lucide-react'
 import type { AuthUser } from '../api/auth'
-import ThemeToggle from './ThemeToggle'
 import LanguageSwitcher from './LanguageSwitcher'
+import ThemeToggle from './ThemeToggle'
+import Logo from './Logo'
 import { useAuth } from '../auth/AuthContext'
 import { useCompareLawyers } from '../hooks/useCompareLawyers'
-import { LogoMark, LogoWordmark } from './Logo'
 import { ROLE_LABELS } from '../dashboard/nav'
 import i18n from '../i18n'
 import { resolveActiveContext } from '../utils/dashboardPath'
@@ -45,67 +41,6 @@ const ACCOUNT_ICONS: Record<AccountMenuId, LucideIcon> = {
   team: Users,
   messages: MessageCircle,
   settings: Settings,
-}
-
-const SCROLL_THRESHOLD = 12
-
-type IndicatorState = { x: number; width: number; visible: boolean; instant: boolean }
-
-function useScrolled() {
-  const [scrolled, setScrolled] = useState(false)
-
-  useEffect(() => {
-    const update = () => setScrolled(window.scrollY > SCROLL_THRESHOLD)
-    update()
-    window.addEventListener('scroll', update, { passive: true })
-    return () => window.removeEventListener('scroll', update)
-  }, [])
-
-  return scrolled
-}
-
-/** Pill that glides under the hovered/focused link and rests on the active one. */
-function useLinkIndicator(resetKey: string) {
-  const listRef = useRef<HTMLUListElement>(null)
-  const [indicator, setIndicator] = useState<IndicatorState>({ x: 0, width: 0, visible: false, instant: true })
-
-  const moveTo = useCallback((link: HTMLElement | null) => {
-    // Links collapse to zero width while the mobile layout hides them; treat that as "no target".
-    const target = link && link.dataset.indicator !== 'off' && link.offsetWidth > 0 ? link : null
-    const x = target?.offsetLeft ?? 0
-    const width = target?.offsetWidth ?? 0
-    setIndicator((prev) => {
-      if (!target) return prev.visible ? { ...prev, visible: false } : prev
-      return { x, width, visible: true, instant: !prev.visible }
-    })
-  }, [])
-
-  const reset = useCallback(() => {
-    moveTo(listRef.current?.querySelector<HTMLElement>('.kk-nav-link[aria-current="page"]') ?? null)
-  }, [moveTo])
-
-  useLayoutEffect(() => {
-    reset()
-    const list = listRef.current
-    const observer = list && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(reset) : null
-    if (list) observer?.observe(list)
-    window.addEventListener('resize', reset)
-    return () => {
-      observer?.disconnect()
-      window.removeEventListener('resize', reset)
-    }
-  }, [reset, resetKey])
-
-  const track = (event: PointerEvent<HTMLElement> | FocusEvent<HTMLElement>) => {
-    const link = (event.target as HTMLElement).closest<HTMLElement>('.kk-nav-link')
-    if (link) moveTo(link)
-  }
-
-  return {
-    listRef,
-    indicator,
-    listProps: { onPointerOver: track, onFocus: track, onPointerLeave: reset, onBlur: reset },
-  }
 }
 
 function roleLabel(user: AuthUser) {
@@ -164,306 +99,93 @@ function AccountMenu({ user, onLogout }: { user: AuthUser; onLogout: () => void 
   )
 }
 
+/** Compact language control in the header actions. */
+function HeaderLanguages() {
+  return <LanguageSwitcher variant="dropdown" className="kh-header-lang" />
+}
+
 export default function SiteNav() {
   const { t } = useTranslation()
   const { user, loading, logout } = useAuth()
   const { count: compareCount } = useCompareLawyers()
   const location = useLocation()
-  const [menuOpen, setMenuOpen] = useState(false)
-  const scrolled = useScrolled()
-  const { listRef, indicator, listProps } = useLinkIndicator(
-    `${location.pathname}${location.search}|${compareCount}|${i18n.language}`,
-  )
+  const routeKey = routeKeyOf(location.pathname)
   const active = activeMarketplaceLink(location.pathname)
-  const accountItems = user ? getAccountMenu(user) : []
-  const closeMenu = () => setMenuOpen(false)
 
-  function handleLogout() {
-    setMenuOpen(false)
-    logout()
+  const links: Array<{ key: string; to: string; label: string; current: boolean; badge?: number }> = [
+    { key: 'find', to: routePath('services'), label: t('kh.nav.findAdvice'), current: Boolean(active) || routeKey === 'professions' },
+    { key: 'how', to: routePath('howItWorks'), label: t('kh.nav.how'), current: routeKey === 'howItWorks' },
+    { key: 'providers', to: routePath('plans'), label: t('kh.nav.forProviders'), current: routeKey === 'plans' },
+  ]
+  const communityActive = routeKey === 'community' || routeKey === 'guides' || routeKey === 'guideDetail'
+  if (compareCount > 0 || routeKey === 'compare') {
+    links.push({
+      key: 'compare',
+      to: routePath('compare'),
+      label: t('kh.nav.compare'),
+      current: routeKey === 'compare',
+      badge: compareCount,
+    })
   }
 
   return (
-    <div className="kk-nav-wrapper">
-      <header className={scrolled ? 'kk-nav is-scrolled' : 'kk-nav'}>
-        <span className="kk-nav-progress" aria-hidden="true" />
-        <div className="tt-nav-inner kk-nav-inner">
-        <Link to={routePath('home')} className="kk-nav-brand" aria-label={t('nav.home')}>
-          <span className="kk-nav-brand-mark">
-            <LogoMark size={34} />
-          </span>
-          <LogoWordmark height={22} className="kk-nav-brand-text" />
+    <header className="kh-header">
+      <div className="kh-container kh-header-row">
+        <Link to={routePath('home')} className="kh-logo" aria-label={t('nav.home')}>
+          <Logo markSize={34} wordmarkHeight={21} />
         </Link>
 
-        <nav className="kk-nav-center" aria-label={t('nav.main')}>
-          <ul ref={listRef} className="kk-nav-links" {...listProps}>
-            <li
-              className="kk-nav-indicator"
-              aria-hidden="true"
-              data-visible={indicator.visible || undefined}
-              data-instant={indicator.instant || undefined}
-              style={{ width: indicator.width, transform: `translateX(${indicator.x}px)` }}
-            />
-            <li>
-              <Link
-                to={routePath('services')}
-                className="kk-nav-link"
-                aria-current={active ? 'page' : undefined}
-              >
-                {t('nav.offers')}
-              </Link>
-            </li>
-            <li>
-              <Link
-                to={routePath('compare')}
-                className="kk-nav-link"
-                aria-current={routeKeyOf(location.pathname) === 'compare' ? 'page' : undefined}
-              >
-                <span>{t('nav.compare')}</span>
-                {compareCount > 0 ? <span className="kk-compare-nav-count">{compareCount}</span> : null}
-              </Link>
-            </li>
-            <li>
-              <Link
-                to={routePath('community')}
-                className="kk-nav-link"
-                aria-current={routeKeyOf(location.pathname) === 'community' ? 'page' : undefined}
-              >
-                {t('nav.community')}
-              </Link>
-            </li>
-            <li>
-              <Link
-                to={routePath('plans')}
-                className="kk-nav-link"
-                aria-current={routeKeyOf(location.pathname) === 'plans' ? 'page' : undefined}
-              >
-                {t('nav.plans')}
-              </Link>
-            </li>
-            <li>
-              <Link
-                to={routePath('about')}
-                className="kk-nav-link"
-                aria-current={routeKeyOf(location.pathname) === 'about' ? 'page' : undefined}
-              >
-                {t('nav.about')}
-              </Link>
-            </li>
-            <li className="kk-nav-ai-item">
-              <Link
-                to={routePath('aiAssistant')}
-                className="kk-nav-link kk-nav-link-ai"
-                data-indicator="off"
-                aria-current={routeKeyOf(location.pathname) === 'aiAssistant' ? 'page' : undefined}
-              >
-                <MessageSquareText size={14} className="kk-nav-ai-icon" aria-hidden />
-                <span className="kk-nav-ai-label">Këshilla AI</span>
-              </Link>
-            </li>
-          </ul>
+        <nav className="kh-main-nav" aria-label={t('kh.nav.main')}>
+          {links.map((link) => (
+            <Link key={link.key} to={link.to} aria-current={link.current ? 'page' : undefined}>
+              {link.label}
+              {link.badge ? <span className="kh-nav-badge">{link.badge}</span> : null}
+            </Link>
+          ))}
+          <Dropdown>
+            <Dropdown.Trigger className="kh-nav-menu-trigger" aria-current={communityActive ? 'page' : undefined}>
+              {t('nav.community')} <ChevronDown size={14} aria-hidden />
+            </Dropdown.Trigger>
+            <Dropdown.Popover placement="bottom">
+              <Dropdown.Menu aria-label={t('nav.community')} className="kh-nav-menu">
+                <Dropdown.Item id="community" href={routePath('community')} textValue={t('nav.community')}>
+                  <Users size={16} aria-hidden />
+                  <Label>{t('nav.community')}</Label>
+                </Dropdown.Item>
+                <Dropdown.Item id="guides" href={routePath('guides')} textValue={t('kh.nav.guides')}>
+                  <MessageCircle size={16} aria-hidden />
+                  <Label>{t('kh.nav.guides')}</Label>
+                </Dropdown.Item>
+              </Dropdown.Menu>
+            </Dropdown.Popover>
+          </Dropdown>
         </nav>
 
-        <div className="kk-nav-actions">
-          <div className="kk-nav-actions-desktop">
-            <LanguageSwitcher />
+        <div className="kh-header-tools kk-nav-actions">
+          <div className="kh-header-controls">
+            <HeaderLanguages />
             <ThemeToggle />
           </div>
-
-          <span className="kk-nav-divider" aria-hidden />
-
           {loading ? (
-            <span className="kk-nav-pending" aria-hidden />
+            <span className="kh-header-pending" aria-hidden />
           ) : user ? (
             <>
               <MessageNavButton />
               <NotificationBell />
-              <AccountMenu user={user} onLogout={handleLogout} />
+              <AccountMenu user={user} onLogout={logout} />
             </>
           ) : (
-            <div className="kk-nav-guest">
-              <Link to={routePath('login')} className="kk-nav-login">
+            <>
+              <Link to={routePath('login')} className="kh-login">
                 {t('nav.login')}
               </Link>
-              <Link to={routePath('register')} className="kk-nav-cta">
-                <span>{t('nav.register')}</span>
-                <ArrowRight size={15} aria-hidden className="kk-nav-cta-arrow" />
+              <Link to={routePath('register')} className="kh-btn kh-btn-dark kh-btn-sm">
+                {t('nav.register')}
               </Link>
-            </div>
+            </>
           )}
-
-          <Drawer isOpen={menuOpen} onOpenChange={setMenuOpen}>
-            <Button
-              isIconOnly
-              variant="ghost"
-              size="sm"
-              className="kk-nav-toggle"
-              aria-label={menuOpen ? t('nav.close') : t('nav.open')}
-              aria-expanded={menuOpen}
-            >
-              <Menu size={20} aria-hidden />
-            </Button>
-            <Drawer.Backdrop className="kk-nav-drawer-backdrop">
-              <Drawer.Content placement="right" className="kk-nav-drawer">
-                <Drawer.Dialog aria-label={t('nav.main')} className="kk-nav-drawer-dialog">
-                  <Drawer.Header className="kk-nav-drawer-head">
-                    <Link to={routePath('home')} className="kk-nav-brand" onClick={closeMenu}>
-                      <span className="kk-nav-brand-mark">
-                        <LogoMark size={34} />
-                      </span>
-                      <LogoWordmark height={22} className="kk-nav-brand-text" />
-                    </Link>
-                    <Drawer.CloseTrigger aria-label={t('nav.close')} />
-                  </Drawer.Header>
-
-                  <Drawer.Body className="kk-nav-drawer-body">
-                    {user ? (
-                      <div className="kk-nav-drawer-user">
-                        <ProfileAvatar src={user.profilePhoto} seed={user.uid} size="md" className="kk-nav-avatar" />
-                        <div className="kk-nav-account-meta">
-                          <strong>{userDisplayName(user) || user.email}</strong>
-                          {userDisplayName(user) ? <span>{user.email}</span> : null}
-                        </div>
-                      </div>
-                    ) : null}
-
-                    <nav aria-label={t('nav.mobile')}>
-                      <ul className="kk-nav-drawer-list">
-                        <li>
-                          <Link
-                            to={routePath('services')}
-                            className="kk-nav-drawer-link"
-                            aria-current={active ? 'page' : undefined}
-                            onClick={closeMenu}
-                          >
-                            {t('nav.offers')}
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            to={routePath('compare')}
-                            className="kk-nav-drawer-link"
-                            aria-current={routeKeyOf(location.pathname) === 'compare' ? 'page' : undefined}
-                            onClick={closeMenu}
-                          >
-                            <span>{t('nav.compare')}</span>
-                            {compareCount > 0 ? <span className="kk-compare-nav-count">{compareCount}</span> : null}
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            to={routePath('community')}
-                            className="kk-nav-drawer-link"
-                            aria-current={routeKeyOf(location.pathname) === 'community' ? 'page' : undefined}
-                            onClick={closeMenu}
-                          >
-                            {t('nav.community')}
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            to={routePath('plans')}
-                            className="kk-nav-drawer-link"
-                            aria-current={routeKeyOf(location.pathname) === 'plans' ? 'page' : undefined}
-                            onClick={closeMenu}
-                          >
-                            {t('nav.plans')}
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            to={routePath('about')}
-                            className="kk-nav-drawer-link"
-                            aria-current={routeKeyOf(location.pathname) === 'about' ? 'page' : undefined}
-                            onClick={closeMenu}
-                          >
-                            {t('nav.about')}
-                          </Link>
-                        </li>
-                        <li>
-                          <Link
-                            to={routePath('aiAssistant')}
-                            className="kk-nav-drawer-link kk-nav-drawer-link-ai"
-                            aria-current={routeKeyOf(location.pathname) === 'aiAssistant' ? 'page' : undefined}
-                            onClick={closeMenu}
-                          >
-                            <MessageSquareText size={18} aria-hidden />
-                            <span>Këshilla AI</span>
-                          </Link>
-                        </li>
-                      </ul>
-
-                      {user ? (
-                        <>
-                          <Separator className="kk-nav-drawer-sep" />
-                          <ul className="kk-nav-drawer-list">
-                            {accountItems.map((item) => {
-                              const Icon = ACCOUNT_ICONS[item.id]
-                              return (
-                                <li key={item.id}>
-                                  <Link
-                                    to={item.to}
-                                    className="kk-nav-drawer-link has-icon"
-                                    aria-current={location.pathname === item.to ? 'page' : undefined}
-                                    onClick={closeMenu}
-                                  >
-                                    <Icon size={18} aria-hidden />
-                                    <span>{t(item.label)}{item.id === 'messages' && <MessageUnreadBadge />}</span>
-                                  </Link>
-                                </li>
-                              )
-                            })}
-                          </ul>
-                        </>
-                      ) : null}
-                    </nav>
-
-                    <Separator className="kk-nav-drawer-sep" />
-
-                    <div className="kk-nav-drawer-prefs">
-                      <div className="kk-nav-drawer-pref">
-                        <span className="kk-nav-drawer-pref-label">{t('lang.label')}</span>
-                        <LanguageSwitcher />
-                      </div>
-                      <div className="kk-nav-drawer-pref">
-                        <span className="kk-nav-drawer-pref-label">{t('theme.label')}</span>
-                        <ThemeToggle />
-                      </div>
-                    </div>
-                  </Drawer.Body>
-
-                  <Drawer.Footer className="kk-nav-drawer-foot">
-                    {user ? (
-                      <Button variant="danger-soft" fullWidth onPress={handleLogout}>
-                        <LogOut size={16} aria-hidden />
-                        {t('nav.logout')}
-                      </Button>
-                    ) : (
-                      <>
-                        <Link
-                          to={routePath('login')}
-                          className={buttonVariants({ variant: 'outline', fullWidth: true })}
-                          onClick={closeMenu}
-                        >
-                          {t('nav.login')}
-                        </Link>
-                        <Link
-                          to={routePath('register')}
-                          className={buttonVariants({ variant: 'primary', fullWidth: true })}
-                          onClick={closeMenu}
-                        >
-                          {t('nav.register')}
-                        </Link>
-                      </>
-                    )}
-                  </Drawer.Footer>
-                </Drawer.Dialog>
-              </Drawer.Content>
-            </Drawer.Backdrop>
-          </Drawer>
         </div>
       </div>
     </header>
-  </div>
   )
 }

@@ -19,6 +19,7 @@ exports.providerProfilesToLegacyExperts = providerProfilesToLegacyExperts;
 const profileDetails_1 = require("../models/profileDetails");
 const notificationService_1 = require("./notificationService");
 const marketplaceQuery_1 = require("./marketplaceQuery");
+const lawyerDirectoryService_1 = require("./lawyerDirectoryService");
 const pagination_1 = require("./pagination");
 const mongoose_1 = require("mongoose");
 const Business_1 = require("../models/Business");
@@ -242,19 +243,28 @@ async function listMarketplaceProviders(cityId) {
 }
 async function listMarketplaceProviderPage(query, input) {
     await (0, ratingService_1.backfillUnmoderatedPendingReviews)();
-    const pipeline = (0, marketplaceQuery_1.providerDirectoryPipeline)(query);
-    const counts = await ProviderProfile_1.ProviderProfile.aggregate([...pipeline, { $group: { _id: '$providerType', total: { $sum: 1 } } }]);
+    const registered = (0, marketplaceQuery_1.providerDirectoryPipeline)(query, false);
+    const directory = await (0, lawyerDirectoryService_1.lawyerDirectoryUnion)(query);
+    const combined = directory ? [...registered, directory] : registered;
+    const counts = await ProviderProfile_1.ProviderProfile.aggregate([...combined, { $group: { _id: '$providerType', total: { $sum: 1 } } }]);
     const experts = counts.find((item) => item._id === 'individual')?.total ?? 0;
     const companies = counts.find((item) => item._id === 'business')?.total ?? 0;
     if (query.countsOnly === 'true')
         return { providers: [], pagination: (0, pagination_1.paginationMeta)(input, experts + companies), counts: { experts, companies } };
     const type = query.tab === 'companies' ? 'business' : query.tab === 'experts' ? 'individual' : undefined;
+    const mixed = Boolean(directory && type !== 'business');
+    const pipeline = mixed ? combined : registered;
     const selected = type ? [...pipeline, { $match: { providerType: type } }] : pipeline;
-    const result = await (0, pagination_1.queryPage)(input, () => Promise.resolve(type === 'individual' ? experts : type === 'business' ? companies : experts + companies), (skip, limit) => ProviderProfile_1.ProviderProfile.aggregate([...selected, { $skip: skip }, { $limit: limit }, { $project: { _id: 1, ratingAverage: 1, ratingCount: 1 } }]));
-    const profiles = await ProviderProfile_1.ProviderProfile.find({ _id: { $in: result.items.map((row) => row._id) } }).select('-qualificationClaims -moderation.reason');
+    const result = await (0, pagination_1.queryPage)(input, () => Promise.resolve(type === 'individual' ? experts : type === 'business' ? companies : experts + companies), (skip, limit) => ProviderProfile_1.ProviderProfile.aggregate([...selected, (0, marketplaceQuery_1.marketplaceOrder)(query, true, mixed), { $skip: skip }, { $limit: limit },
+        { $project: { _id: 1, ratingAverage: 1, ratingCount: 1, directory: 1 } }]));
+    const registeredRows = result.items.filter(row => !row.directory);
+    const profiles = registeredRows.length ? await ProviderProfile_1.ProviderProfile.find({ _id: { $in: registeredRows.map((row) => row._id) } }).select('-qualificationClaims -moderation.reason') : [];
     const byId = new Map(profiles.map((profile) => [String(profile._id), profile]));
-    const ordered = result.items.flatMap((row) => { const profile = byId.get(String(row._id)); return profile ? [profile] : []; });
-    return { providers: await serializeMarketplaceProviders(ordered, new Map(result.items.map((row) => [String(row._id), { average: row.ratingAverage, count: row.ratingCount }]))), pagination: result.pagination, counts: { experts, companies } };
+    const ordered = registeredRows.flatMap((row) => { const profile = byId.get(String(row._id)); return profile ? [profile] : []; });
+    const providers = await serializeMarketplaceProviders(ordered, new Map(registeredRows.map((row) => [String(row._id), { average: row.ratingAverage, count: row.ratingCount }])));
+    const providerIds = new Set(providers.map(provider => provider.id));
+    const expertOrder = mixed ? result.items.flatMap(row => row.directory ? [row.directory] : providerIds.has(String(row._id)) ? [{ kind: 'registered', id: String(row._id) }] : []) : undefined;
+    return { providers, expertOrder, pagination: result.pagination, counts: { experts, companies } };
 }
 /**
  * Public profile page: the owner's published profile, serialized exactly like the

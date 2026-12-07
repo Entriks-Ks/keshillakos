@@ -69,10 +69,6 @@ export default function PlansPage() {
       <SiteNav />
       <main className="pl">
         <section className="pl-hero">
-          <div className="pl-hero-bg" aria-hidden>
-            <span className="pl-hero-orb pl-hero-orb--a" />
-            <span className="pl-hero-orb pl-hero-orb--b" />
-          </div>
           <div className="tt-section-inner">
             <p className="pl-kicker">
               <BadgeCheck size={14} aria-hidden />

@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krasniqi &amp; Partner – Steuerberatung in Prishtina | Keshillohu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Schibsted+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAFAF7; --surface:#FFFFFF; --sand:#EFEDE7;
+  --ink:#17202B; --ink-2:#3E4752; --muted:#5B6470;
+  --line:#E4E2DC; --line-2:#D6D3CC; --line-soft:#EEECE6;
+  --accent:#1F4FD1; --accent-hover:#163A9E;
+  --radius:10px; --radius-sm:6px;
+  --font-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-head:"Schibsted Grotesk",Inter,system-ui,sans-serif;
+  --container:1200px; --gutter:32px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--font-body)}
+h1,h2,h3{font-family:var(--font-head);margin:0;color:var(--ink)}
+p{margin:0}
+a{color:var(--accent);text-decoration:none}
+a:hover{color:var(--accent-hover);text-decoration:underline}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.container{max-width:var(--container);margin:0 auto;padding-left:var(--gutter);padding-right:var(--gutter)}
+.section{padding-top:80px;padding-bottom:80px}
+.band{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.h2{font-size:34px;line-height:1.15;letter-spacing:-.02em;font-weight:700}
+.lead-muted{color:var(--muted);font-size:17px;margin-top:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:var(--radius-sm);font-weight:600;font-size:16px;border:1px solid transparent;cursor:pointer;text-decoration:none!important}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent-hover);color:#fff}
+.btn-dark{background:var(--ink);color:#fff}.btn-dark:hover{background:#000;color:#fff}
+.btn-outline{border-color:var(--ink);color:var(--ink)}.btn-outline:hover{background:var(--ink);color:#fff}
+.btn-light{background:#fff;color:var(--ink)}.btn-light:hover{background:var(--sand);color:var(--ink)}
+
+/* Header */
+.site-header{background:var(--surface);border-bottom:1px solid var(--line)}
+.site-header .container{display:flex;align-items:center;gap:32px;min-height:72px;flex-wrap:wrap}
+.logo{font-family:var(--font-head);font-weight:700;font-size:22px;letter-spacing:-.02em;color:var(--ink)}
+.logo:hover{color:var(--ink);text-decoration:none}
+.main-nav{display:flex;gap:28px;flex:1 1 auto;font-size:15px}
+.main-nav a{color:var(--ink)}
+.header-tools{display:flex;align-items:center;gap:20px;font-size:14px}
+.lang{color:var(--muted)}.lang a{color:var(--muted)}.lang [aria-current]{color:var(--ink);font-weight:600}
+.header-tools .login{color:var(--ink)}
+.header-tools .btn{min-height:40px;padding:0 18px;font-size:14px;font-weight:500}
+
+/* Hero */
+.hero{display:flex;flex-wrap:wrap;gap:64px;align-items:flex-start;padding-top:88px;padding-bottom:72px}
+.hero-main{flex:1 1 560px;min-width:0}
+.hero h1{font-size:56px;line-height:1.05;letter-spacing:-.03em;font-weight:700;margin-bottom:20px}
+.hero .intro{font-size:19px;color:var(--ink-2);max-width:540px;margin-bottom:36px}
+.search{background:var(--surface);border:1px solid var(--line-2);border-radius:var(--radius);padding:8px;display:flex;flex-wrap:wrap;gap:8px}
+.search label{display:flex;flex-direction:column;padding:8px 12px;font-size:12px;font-weight:600;color:var(--muted)}
+.search .f-what{flex:2 1 240px}
+.search .f-where{flex:1 1 140px;border-left:1px solid var(--line)}
+.search input,.search select{border:0;outline:0;background:transparent;font:400 16px var(--font-body);color:var(--ink);padding:4px 0 0}
+.search .btn{min-height:56px;padding:0 28px}
+.hint{margin-top:16px;font-size:15px;color:var(--ink-2)}.hint a{font-weight:600}
+.topics{flex:1 1 340px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+.topics h2{font-size:18px;font-weight:600;margin-bottom:4px}
+.topics .sub{font-size:14px;color:var(--muted);margin-bottom:16px}
+.topics ul{list-style:none;margin:0;padding:0}
+.topics li{border-top:1px solid var(--line-soft)}.topics li:last-child{border-bottom:1px solid var(--line-soft)}
+.topics li a{display:flex;justify-content:space-between;padding:13px 0;color:var(--ink)}
+.topics li a span{color:var(--accent)}
+
+/* Categories */
+.cat-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:36px}
+.cat-head .all{font-weight:600;font-size:15px}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.cat{display:block;border:1px solid var(--line);border-radius:var(--radius);padding:24px;color:var(--ink);background:var(--surface);transition:border-color .15s}
+.cat:hover{border-color:var(--ink);text-decoration:none;color:var(--ink)}
+.cat svg{width:26px;height:26px;stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.cat h3{font-size:19px;font-weight:600;margin:14px 0 4px}
+.cat p{font-size:14px;color:var(--muted)}
+.cat-more{display:flex;flex-direction:column;justify-content:center;border-style:dashed;border-color:#B9B5AC;background:var(--bg)}
+.cat-more h3{margin-top:0}.cat-more .go{margin-top:12px;color:var(--accent);font-weight:600;font-size:15px}
+
+/* Steps */
+.steps{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:40px}
+.steps li{border-top:2px solid var(--ink);padding-top:20px}
+.steps .n{font-family:var(--font-head);font-weight:700;font-size:15px;color:var(--accent)}
+.steps h3{font-size:21px;font-weight:600;margin:6px 0 8px}
+.steps p{color:var(--ink-2)}
+
+/* Trust */
+.trust{background:var(--sand)}
+.trust .container{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:40px;padding-top:64px;padding-bottom:64px}
+.trust h3{font-size:19px;font-weight:600;margin-bottom:6px}.trust p{color:var(--ink-2)}
+
+/* CTA pair */
+.cta-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:32px}
+.cta{border-radius:var(--radius);padding:36px}
+.cta h2{font-size:26px;font-weight:700;letter-spacing:-.01em;margin-bottom:8px}
+.cta p{margin-bottom:24px}
+.cta-light{background:var(--surface);border:1px solid var(--line)}.cta-light p{color:var(--ink-2)}
+.cta-dark{background:var(--ink);color:#fff}.cta-dark h2{color:#fff}.cta-dark p{color:#C9CED6}
+
+/* Footer */
+.site-footer{background:var(--surface);border-top:1px solid var(--line)}
+.site-footer .container{display:flex;flex-wrap:wrap;gap:24px 40px;align-items:center;padding-top:40px;padding-bottom:40px;font-size:14px;color:var(--muted)}
+.site-footer nav{display:flex;flex-wrap:wrap;gap:24px;flex:1 1 auto}
+.site-footer nav a{color:var(--muted)}
+
+/* Mobile */
+@media (max-width:720px){
+  :root{--gutter:20px}
+  .section{padding-top:56px;padding-bottom:56px}
+  .main-nav{order:3;flex-basis:100%;gap:20px;padding-bottom:12px;overflow-x:auto;white-space:nowrap;font-size:14px}
+  .site-header .container{gap:12px 16px;padding-top:12px}
+  .cat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .cat{padding:16px;min-width:0}.cat h3{font-size:16px;margin-top:10px;hyphens:auto;overflow-wrap:break-word}.cat p{font-size:13px}
+  .steps{gap:28px}
+  .header-tools{margin-left:auto;gap:14px}
+  .header-tools .lang{display:none}
+  .hero{padding-top:40px;padding-bottom:48px;gap:40px}
+  .hero h1{font-size:38px}
+  .hero .intro{font-size:17px;margin-bottom:24px}
+  .search .f-where{border-left:0;border-top:1px solid var(--line)}
+  .search .btn{flex:1 1 100%}
+  .h2{font-size:28px}
+  .cta-pair{grid-template-columns:1fr}
+  .cta{padding:28px}
+}
+
+/* Shared sub-page components (add to base.css in production) */
+.crumbs{font-size:14px;color:var(--muted);padding-top:24px}
+.crumbs ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.crumbs li:not(:last-child)::after{content:"/";margin-left:6px;color:#B9B5AC}
+.crumbs a{color:var(--muted)}
+.ico{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.verified{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:#1E6B45}
+.verified .ico{stroke:#1E6B45}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px;color:var(--ink-2)}
+.meta-row span{display:inline-flex;align-items:center;gap:6px}
+.stars{display:inline-flex;gap:1px;vertical-align:-2px}
+.stars svg{width:15px;height:15px;fill:#C98A1A;stroke:none}
+.monogram{display:flex;align-items:center;justify-content:center;flex:none;background:var(--ink);color:#fff;font-family:var(--font-head);font-weight:700;letter-spacing:-.02em;border-radius:var(--radius)}
+.avatar{display:flex;align-items:center;justify-content:center;flex:none;border-radius:50%;background:var(--sand);color:var(--ink);font-family:var(--font-head);font-weight:700}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.tag{display:inline-block;border:1px solid var(--line-2);border-radius:var(--radius-sm);padding:6px 10px;font-size:14px;color:var(--ink);background:var(--surface)}
+.subnav{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.subnav .container{display:flex;gap:28px;overflow-x:auto;white-space:nowrap}
+.subnav a{display:block;padding:16px 0;color:var(--ink-2);font-size:15px;border-bottom:2px solid transparent}
+.subnav a[aria-current]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.subnav a:hover{text-decoration:none;color:var(--ink)}
+.h3{font-size:24px;font-weight:700;letter-spacing:-.01em;margin-bottom:16px}
+.price-table{width:100%;border-collapse:collapse;font-size:15px}
+.price-table th{text-align:left;font-size:13px;font-weight:600;color:var(--muted);padding:0 16px 10px 0;border-bottom:1px solid var(--line)}
+.price-table td{padding:16px 16px 16px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.price-table td:last-child,.price-table th:last-child{text-align:right;padding-right:0;white-space:nowrap}
+.price-table .svc{font-weight:600;color:var(--ink)}
+.price-table .desc{color:var(--muted);font-size:14px;margin-top:2px}
+.slot{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;padding:6px 10px;border:1px solid var(--line-2);border-radius:var(--radius-sm);font-size:13px;color:var(--ink);background:var(--surface)}
+.slot b{font-size:14px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.facts div{background:var(--surface);padding:16px 18px}
+.facts dt{font-size:13px;color:var(--muted);margin-bottom:2px}
+.facts dd{margin:0;font-weight:600;font-size:16px}
+.checklist{list-style:none;margin:0;padding:0}
+.checklist li{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line-soft)}
+.checklist li:first-child{border-top:0}
+.checklist .ico{stroke:#1E6B45;margin-top:3px}
+.bar{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.bar i{flex:1;height:6px;background:var(--sand);border-radius:3px;overflow:hidden;display:block}
+.bar i b{display:block;height:100%;background:var(--ink)}
+.review{padding:22px 0;border-top:1px solid var(--line)}
+.review .who{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:14px;color:var(--muted);margin-bottom:8px}
+.review .who strong{color:var(--ink);font-size:15px}
+.review .reply{margin-top:12px;border-left:2px solid var(--line-2);padding-left:14px;font-size:14px;color:var(--ink-2)}
+.layout{display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start}
+.layout .main{flex:999 1 560px;min-width:0}
+.layout .side{flex:1 1 320px;min-width:0}
+@media (max-width:720px){
+  .h3{font-size:21px}
+  .price-table td:nth-child(2),.price-table th:nth-child(2){display:none}
+  .layout{gap:32px}
+}
+
+
+.p-head{background:var(--surface);border-bottom:1px solid var(--line)}
+.p-head .container{padding-bottom:40px}
+.p-id{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;margin-top:28px}
+.p-id .monogram{width:96px;height:96px;font-size:34px}
+.p-id h1{font-size:44px;line-height:1.08;letter-spacing:-.025em;font-weight:700;margin:2px 0 6px}
+.p-id .what{font-size:19px;color:var(--ink-2);margin-bottom:16px}
+.p-id .txt{flex:1 1 420px;min-width:0}
+.p-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.book{padding:28px}
+.side{position:sticky;top:72px;display:flex;flex-direction:column;gap:16px}
+.posts{padding:24px}.posts a{display:block;padding:12px 0;border-top:1px solid var(--line-soft);color:var(--ink);font-size:15px}.posts a span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.book .price{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:18px}
+.book .price strong{font-family:var(--font-head);font-size:28px;letter-spacing:-.02em}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 20px}
+.book .btn{width:100%}
+.book .btn+.btn{margin-top:10px}
+.assure{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--ink-2);display:flex;flex-direction:column;gap:10px}
+.assure span{display:flex;gap:10px}
+.block{padding:48px 0;border-bottom:1px solid var(--line)}
+.block:last-child{border-bottom:0}
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.team .card{padding:22px}
+.team .avatar{width:56px;height:56px;font-size:19px;margin-bottom:14px}
+.team h3{font-size:17px;font-weight:600}
+.rating-sum{display:flex;flex-wrap:wrap;gap:32px;align-items:center;margin-bottom:12px}
+.rating-sum .big{font-family:var(--font-head);font-size:52px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.rating-sum .bars{flex:1 1 260px;display:flex;flex-direction:column;gap:6px;max-width:380px}
+.map{height:180px;border-radius:var(--radius);background:linear-gradient(0deg,transparent 49%,#E4E2DC 49%,#E4E2DC 51%,transparent 51%) 0 0/60px 60px,linear-gradient(90deg,transparent 49%,#E4E2DC 49%,#E4E2DC 51%,transparent 51%) 0 0/60px 60px,#F3F2EE;position:relative;border:1px solid var(--line)}
+.map .pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);width:28px;height:28px;stroke:var(--ink);fill:#fff;stroke-width:1.8}
+.side{order:2}
+@media (max-width:720px){
+  .p-id .monogram{width:64px;height:64px;font-size:22px}
+  .p-id h1{font-size:32px}
+  .p-id .what{font-size:17px}
+  .side{order:0}
+  .side{position:static}
+  .block{padding:36px 0}
+}
+
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="container">
+    <a class="logo" href="/de/">keshillohu</a>
+    <nav class="main-nav" aria-label="Hauptnavigation">
+      <a href="/de/suche">Beratung finden</a>
+      <a href="#so-funktionierts">So funktioniert's</a>
+      <a href="/de/ratgeber/">Ratgeber</a>
+      <a href="/de/fuer-anbieter/">Für Anbieter</a>
+    </nav>
+    <div class="header-tools">
+      <span class="lang"><a href="/sq/" hreflang="sq" lang="sq">SQ</a> · <a href="/en/" hreflang="en" lang="en">EN</a> · <a href="/de/" aria-current="true">DE</a></span>
+      <a class="login" href="/de/anmelden">Anmelden</a>
+      <a class="btn btn-dark" href="/de/registrieren">Registrieren</a>
+    </div>
+  </div>
+</header>
+<main>
+
+
+<div class="p-head">
+  <div class="container">
+    <nav class="crumbs" aria-label="Brotkrümel"><ol><li><a href="/de/">Startseite</a></li><li><a href="/de/steuerberatung/">Steuern &amp; Buchhaltung</a></li><li><a href="/de/steuerberatung/prishtina/">Prishtina</a></li><li aria-current="page">Krasniqi &amp; Partner</li></ol></nav>
+    <div class="p-id">
+      <div class="monogram" aria-hidden="true">KP</div>
+      <div class="txt">
+        <span class="verified"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Zulassung und Firma von Keshillohu geprüft</span>
+        <h1>Krasniqi &amp; Partner</h1>
+        <p class="what">Steuerberatung und Buchhaltung für Unternehmen, Selbstständige und Kosovaren im Ausland.</p>
+        <div class="meta-row">
+          <span><span class="stars" aria-label="4,8 von 5 Sternen"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z"/></svg></span><strong style="color:var(--ink)">4,8</strong> <a href="#bewertungen">23 Bewertungen</a></span>
+          <span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Prishtina · auch online</span>
+          <span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Albanisch, Deutsch, Englisch</span>
+          <span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Antwortet meist innerhalb von 4 Std.</span>
+        </div>
+        <div class="p-tags">
+          <span class="tag">Steuererklärung</span><span class="tag">Laufende Buchhaltung</span><span class="tag">Lohnabrechnung</span><span class="tag">Firmengründung</span><span class="tag">Einkünfte aus dem Ausland</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<nav class="subnav" aria-label="Abschnitte">
+  <div class="container">
+    <a href="#ueberblick" aria-current="true">Überblick</a><a href="#leistungen">Leistungen &amp; Preise</a><a href="#team">Team</a><a href="#geprueft">Geprüft</a><a href="#bewertungen">Bewertungen</a><a href="#standort">Standort</a>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="layout" style="padding-top:40px;padding-bottom:64px">
+
+    <aside class="side">
+      <div class="card book">
+        <div class="price"><span class="muted">Erstberatung · 45 Min.</span><strong>40 €</strong></div>
+        <p style="font-weight:600;font-size:15px">Nächste freie Termine</p>
+        <div class="slots">
+          <span class="slot">Mo<b>09:00</b></span><span class="slot">Mo<b>14:30</b></span><span class="slot">Di<b>10:00</b></span><span class="slot">Mi<b>16:00</b></span>
+        </div>
+        <a class="btn btn-primary" href="#">Termin anfragen</a>
+        <a class="btn btn-outline" href="#">Nachricht schreiben</a>
+        <div class="assure">
+          <span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Vor Ort in Prishtina oder per Video</span>
+          <span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Kostenlos stornierbar bis 24 Std. vorher</span>
+          <span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Keine Anrufe ohne deine Zustimmung</span>
+        </div>
+      </div>
+      <div class="card posts">
+        <p style="font-weight:600;margin-bottom:8px">Fachbeiträge des Teams</p>
+        <a href="#">Mieteinnahmen im Kosovo versteuern – wenn du im Ausland lebst<span>Liridona Gashi · Ratgeber · 6 Min.</span></a>
+        <a href="#">SH.P.K. oder Einzelunternehmen: Was passt zu dir?<span>Arta Krasniqi · Ratgeber · 5 Min.</span></a>
+        <a href="#" style="border-bottom:1px solid var(--line-soft)">41 beantwortete Fragen in der Community<span>Alle Antworten ansehen</span></a>
+      </div>
+    </aside>
+
+    <div class="main">
+      <section class="block" id="ueberblick" style="padding-top:0">
+        <h2 class="h3">Über uns</h2>
+        <p style="font-size:17px;color:var(--ink-2);margin-bottom:14px">Wir sind eine Steuerkanzlei mit drei Beraterinnen und Beratern in Prishtina. Seit 2011 betreuen wir kleine und mittlere Unternehmen, Selbstständige und viele Kosovarinnen und Kosovaren, die in Deutschland, Österreich oder der Schweiz leben und hier Einkünfte, eine Immobilie oder eine Firma haben.</p>
+        <p style="font-size:17px;color:var(--ink-2);margin-bottom:28px">Unser Anspruch: Du verstehst jederzeit, was wir tun und was es kostet. Jede Anfrage bekommt eine feste Ansprechperson – auf Albanisch, Deutsch oder Englisch.</p>
+        <dl class="facts" style="margin:0">
+          <div><dt>Gegründet</dt><dd>2011</dd></div>
+          <div><dt>Team</dt><dd>3 Berater · 2 Assistenz</dd></div>
+          <div><dt>Mandanten</dt><dd>ca. 180 aktiv</dd></div>
+          <div><dt>Beratung</dt><dd>Vor Ort &amp; online</dd></div>
+        </dl>
+      </section>
+
+      <section class="block" id="leistungen">
+        <h2 class="h3">Leistungen &amp; Preise</h2>
+        <table class="price-table">
+          <thead><tr><th>Leistung</th><th>Dauer</th><th>Preis</th></tr></thead>
+          <tbody>
+            <tr><td><div class="svc">Erstberatung</div><div class="desc">Wir klären deine Situation und sagen dir, was zu tun ist.</div></td><td>45 Min.</td><td>40 €</td></tr>
+            <tr><td><div class="svc">Jahressteuererklärung Privatperson</div><div class="desc">Inkl. Einkünfte aus Vermietung oder dem Ausland.</div></td><td>–</td><td>ab 120 €</td></tr>
+            <tr><td><div class="svc">Laufende Buchhaltung</div><div class="desc">Belege, Monatsmeldungen, MwSt. – für kleine Firmen.</div></td><td>monatlich</td><td>ab 90 €</td></tr>
+            <tr><td><div class="svc">Lohnabrechnung</div><div class="desc">Pro Mitarbeiter, inkl. Meldungen an die Behörden.</div></td><td>monatlich</td><td>ab 8 €</td></tr>
+            <tr><td><div class="svc">Firmengründung (SH.P.K.)</div><div class="desc">Unterlagen, Registrierung, Steuer-Setup.</div></td><td>–</td><td>ab 250 €</td></tr>
+          </tbody>
+        </table>
+        <p class="small muted" style="margin-top:12px">Alle Preise netto. Den genauen Preis bestätigen wir dir nach der Erstberatung schriftlich.</p>
+      </section>
+
+      <section class="block" id="team">
+        <h2 class="h3">Dein Team</h2>
+        <div class="team">
+          <div class="card"><div class="avatar" aria-hidden="true">AK</div><h3>Arta Krasniqi</h3><p class="small muted" style="margin-bottom:10px">Steuerberaterin · Partnerin</p><p class="small">Unternehmen und Firmengründung. 14 Jahre Erfahrung.</p><p class="small muted" style="margin-top:8px">SQ · DE · EN</p></div>
+          <div class="card"><div class="avatar" aria-hidden="true">LG</div><h3>Liridona Gashi</h3><p class="small muted" style="margin-bottom:10px">Steuerberaterin</p><p class="small">Diaspora, Auslandseinkünfte, Immobilien im Kosovo.</p><p class="small muted" style="margin-top:8px">SQ · DE</p></div>
+          <div class="card"><div class="avatar" aria-hidden="true">DB</div><h3>Driton Berisha</h3><p class="small muted" style="margin-bottom:10px">Buchhalter</p><p class="small">Laufende Buchhaltung und Lohnabrechnung.</p><p class="small muted" style="margin-top:8px">SQ · EN</p></div>
+        </div>
+      </section>
+
+      <section class="block" id="geprueft">
+        <h2 class="h3">Von Keshillohu geprüft</h2>
+        <div class="card" style="padding:8px 24px">
+          <ul class="checklist">
+            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><div><strong>Berufszulassung</strong><div class="small muted">Zulassung als Steuerberaterin für Arta Krasniqi und Liridona Gashi bestätigt · März 2026</div></div></li>
+            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><div><strong>Unternehmensregistrierung</strong><div class="small muted">Eintrag im Unternehmensregister (ARBK) abgeglichen · März 2026</div></div></li>
+            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><div><strong>Identität der Berater</strong><div class="small muted">Ausweis aller drei Teammitglieder geprüft · März 2026</div></div></li>
+            <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><div><strong>Geschäftsadresse</strong><div class="small muted">Büro in Prishtina bestätigt · März 2026</div></div></li>
+          </ul>
+        </div>
+        <p class="small muted" style="margin-top:12px"><a href="/de/ueber-uns/pruefung">So prüfen wir Anbieter →</a></p>
+      </section>
+
+      <section class="block" id="bewertungen">
+        <h2 class="h3">Bewertungen</h2>
+        <div class="rating-sum">
+          <div><div class="big">4,8</div><div class="small muted" style="margin-top:6px">23 Bewertungen nach<br>bestätigten Terminen</div></div>
+          <div class="bars">
+            <div class="bar">5<i><b style="width:83%"></b></i>19</div>
+            <div class="bar">4<i><b style="width:13%"></b></i>3</div>
+            <div class="bar">3<i><b style="width:4%"></b></i>1</div>
+            <div class="bar">2<i><b style="width:0"></b></i>0</div>
+            <div class="bar">1<i><b style="width:0"></b></i>0</div>
+          </div>
+        </div>
+        <article class="review">
+          <div class="who"><strong>Besnik H.</strong><span>München</span><span>Steuererklärung</span><span>Oktober 2026</span></div>
+          <p>Ich lebe seit Jahren in Deutschland und hatte keine Ahnung, wie ich meine Mieteinnahmen in Prishtina angeben muss. Frau Gashi hat mir alles per Video erklärt, die Unterlagen kamen per Mail, fertig. Preis war genau wie angekündigt.</p>
+        </article>
+        <article class="review">
+          <div class="who"><strong>Vjosa M.</strong><span>Prishtina</span><span>Firmengründung</span><span>September 2026</span></div>
+          <p>Sehr strukturiert. Ich hatte nach dem ersten Termin eine klare Liste, was ich brauche, und zwei Wochen später war die Firma registriert.</p>
+          <div class="reply"><strong style="color:var(--ink)">Antwort von Krasniqi &amp; Partner:</strong> Danke, Vjosa – viel Erfolg mit dem Studio!</div>
+        </article>
+        <article class="review">
+          <div class="who"><strong>Thomas R.</strong><span>Wien</span><span>Laufende Buchhaltung</span><span>August 2026</span></div>
+          <p>Zuverlässig und gut erreichbar. Einen Stern Abzug, weil eine Monatsmeldung einmal knapp kam – wurde aber offen kommuniziert.</p>
+        </article>
+        <a class="btn btn-outline" href="#" style="margin-top:8px">Alle 23 Bewertungen</a>
+      </section>
+
+      <section class="block" id="standort">
+        <h2 class="h3">Standort &amp; Erreichbarkeit</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px">
+          <div class="map" role="img" aria-label="Karte: Büro in Prishtina"><svg class="pin" viewBox="0 0 24 24"><path d="M12 22s-7-6.2-7-11.5A7 7 0 0 1 19 10.5C19 15.8 12 22 12 22z"/><circle cx="12" cy="10.5" r="2.5"/></svg></div>
+          <div>
+            <p style="font-weight:600">Krasniqi &amp; Partner</p>
+            <p class="muted" style="margin-bottom:16px">Rr. [Straße und Nr.]<br>10000 Prishtina</p>
+            <p style="font-weight:600">Bürozeiten</p>
+            <p class="muted">Mo–Fr 08:30–17:00<br>Online-Termine auch Sa 10:00–13:00</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <span class="logo">keshillohu</span>
+    <nav aria-label="Footer">
+      <a href="/de/ueber-uns">Über uns</a><a href="/de/ratgeber/">Ratgeber</a><a href="/de/fuer-anbieter/preise">Preise für Anbieter</a><a href="/de/agb">Nutzungsbedingungen</a><a href="/de/datenschutz">Datenschutz</a><a href="/de/cookies">Cookies</a><a href="/de/impressum">Impressum</a>
+    </nav>
+    <span>© 2026 Keshillohu</span>
+  </div>
+</footer>
+</body>
+</html>

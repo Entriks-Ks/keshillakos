@@ -165,7 +165,7 @@ export default function AboutHeroVisual() {
           {/* Central Beacon Sparkle Badge */}
           <div className="ab-beacon-badge">
             <ShieldCheck size={20}  />
-            <span>KeshillaKos</span>
+            <span>Keshillohu</span>
           </div>
         </div>
 

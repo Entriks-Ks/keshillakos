@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next'
 import {
   ArrowRight,
   BadgeCheck,
+  Check,
   CheckCircle2,
   Eye,
-  Globe,
   Layers,
   MessageSquareLock,
   Search,
@@ -16,7 +16,6 @@ import {
 } from 'lucide-react'
 import SiteFooter from '../components/SiteFooter'
 import SiteNav from '../components/SiteNav'
-import AboutHeroVisual from './AboutHeroVisual'
 import AboutPlatformPreview from './AboutPlatformPreview'
 import { routePath } from '../routes/routeMap'
 import './AboutPage.css'
@@ -58,27 +57,32 @@ export default function AboutPage() {
                   <span>{t('about.ctaBecome')}</span>
                 </Link>
               </div>
-
-              {/* Trust highlights under Hero CTAs */}
-              <div className="ab-hero-pills" aria-label={t('landing.about.highlightsLabel')}>
-                <div className="ab-hero-pill">
-                  <BadgeCheck size={16} className="ab-pill-icon" aria-hidden />
-                  <span>{t('about.pillVerified')}</span>
-                </div>
-                <div className="ab-hero-pill">
-                  <Globe size={16} className="ab-pill-icon" aria-hidden />
-                  <span>{t('about.pillDiaspora')}</span>
-                </div>
-                <div className="ab-hero-pill">
-                  <ShieldCheck size={16} className="ab-pill-icon" aria-hidden />
-                  <span>{t('about.pillCalm')}</span>
-                </div>
-              </div>
             </div>
 
-            {/* Original 3D-Style Animated Visual */}
-            <div className="ab-hero-visual-col">
-              <AboutHeroVisual />
+            <div className="kh-card" style={{ padding: 28 }}>
+              <ul className="kh-checklist" style={{ border: 0, padding: 0, margin: 0 }}>
+                <li>
+                  <Check size={18} aria-hidden />
+                  <div>
+                    <strong>{t('about.pillVerified')}</strong>
+                    <span>{t('kh.home.t1Text')}</span>
+                  </div>
+                </li>
+                <li>
+                  <Check size={18} aria-hidden />
+                  <div>
+                    <strong>{t('kh.home.t2')}</strong>
+                    <span>{t('kh.home.t2Text')}</span>
+                  </div>
+                </li>
+                <li>
+                  <Check size={18} aria-hidden />
+                  <div>
+                    <strong>{t('about.pillDiaspora')}</strong>
+                    <span>{t('kh.home.t3Text')}</span>
+                  </div>
+                </li>
+              </ul>
             </div>
           </div>
         </section>

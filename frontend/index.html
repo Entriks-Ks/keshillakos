@@ -6,24 +6,46 @@
     <link rel="alternate icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/brand/keshillohu-app-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap"
-      rel="stylesheet"
-    />
-    <title>KeshillaKos</title>
-    <meta name="description" content="Gjej ekspertë dhe kompani profesionale në Kosovë për ligj, kontabilitet, konsulencë dhe më shumë. Krahaso ofertat dhe merr këshillë në një vend." />
-    <meta property="og:site_name" content="KeshillaKos" />
+    <title>Gjej këshillë: avokatë, noterë, kontabilistë | Keshillohu</title>
+    <meta name="description" content="Avokatë, noterë, këshilltarë tatimorë, financiarë e biznesi të verifikuar në Kosovë – në zyrë ose online. Tarifat i sheh para rezervimit." />
+    <meta property="og:site_name" content="Keshillohu" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="KeshillaKos" />
-    <meta property="og:description" content="Gjej ekspertë dhe kompani profesionale në Kosovë për ligj, kontabilitet, konsulencë dhe më shumë. Krahaso ofertat dhe merr këshillë në një vend." />
+    <meta property="og:title" content="Gjej këshillë: avokatë, noterë, kontabilistë | Keshillohu" />
+    <meta property="og:description" content="Avokatë, noterë, këshilltarë tatimorë, financiarë e biznesi të verifikuar në Kosovë – në zyrë ose online. Tarifat i sheh para rezervimit." />
     <meta property="og:locale" content="sq_AL" />
+    <!-- One brand entity for search engines and AI assistants (brief ch. 07.7 / 08.3). In the raw HTML, readable without JavaScript. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://keshillohu.com/#org",
+            "name": "Keshillohu",
+            "url": "https://keshillohu.com/",
+            "logo": "https://keshillohu.com/brand/keshillohu-app-icon.png"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://keshillohu.com/#site",
+            "name": "Keshillohu",
+            "url": "https://keshillohu.com/",
+            "inLanguage": ["sq", "en", "de"],
+            "publisher": { "@id": "https://keshillohu.com/#org" },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": "https://keshillohu.com/sherbime?q={q}",
+              "query-input": "required name=q"
+            }
+          }
+        ]
+      }
+    </script>
     <script>
       try {
         var theme = localStorage.getItem("kk-theme");
         if (theme !== "light" && theme !== "dark") {
-          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          theme = "light";
         }
         document.documentElement.dataset.theme = theme;
         // The URL decides the language on public pages (/en/..., /de/..., otherwise Albanian); dashboards keep the saved one.

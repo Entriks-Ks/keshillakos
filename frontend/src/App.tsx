@@ -3,13 +3,14 @@ import { CallProvider } from './calls/CallContext'
 import CallManagerUI from './calls/CallManagerUI'
 import { lazy, Suspense, type ReactNode } from 'react'
 import { RouterProvider, Toast } from '@heroui/react'
-import { BrowserRouter, Navigate, Route, Routes, useHref, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useHref, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { AuthProvider, useAuth } from './auth/AuthContext'
-import { ProtectedRoute, PublicOnlyRoute, RoleRoute } from './auth/ProtectedRoute'
+import { PendingVerificationRoute, ProtectedRoute, PublicOnlyRoute, RoleRoute } from './auth/ProtectedRoute'
 import ScrollToTop from './components/ScrollToTop'
 import { LegacyRedirect, LocaleSync } from './routes/LocaleRouting'
 import { localizedRoutes } from './routes/localizedRoutes'
+import { routeKeyOf } from './routes/routeMap'
 import { SeoProvider } from './routes/Seo'
 import HomePage from './pages/HomePage'
 import CompareDock from './components/CompareDock'
@@ -48,11 +49,15 @@ const OffersPage = lazy(() => import('./pages/OffersPage'))
 const CompanyOnboardingPage = lazy(() => import('./dashboard/OnboardingPages').then((module) => ({ default: module.CompanyOnboardingPage })))
 const ExpertOnboardingPage = lazy(() => import('./dashboard/OnboardingPages').then((module) => ({ default: module.ExpertOnboardingPage })))
 const RegisterPage = lazy(() => import('./pages/RegisterPage'))
+const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage'))
 const ServiceDetailPage = lazy(() => import('./pages/ServiceDetailPage'))
 const ProviderProfilePage = lazy(() => import('./pages/ProviderProfilePage'))
 const AiChatPage = lazy(() => import('./pages/AiChatPage'))
 const CompareLawyersPage = lazy(() => import('./pages/CompareLawyersPage'))
 const CommunityPage = lazy(() => import('./pages/CommunityPage'))
+const GuidesIndexPage = lazy(() => import('./pages/GuidesIndexPage'))
+const GuideDetailPage = lazy(() => import('./pages/GuideDetailPage'))
+const ProfessionsPage = lazy(() => import('./pages/ProfessionsPage'))
 const AiChatWidget = lazy(() => import('./components/ai/AiChatWidget'))
 
 function CompanyOnboardingRedirect() {
@@ -71,6 +76,13 @@ function ExpertOnboardingRedirect() {
     return <Navigate to="/dashboard/provider/create" replace />
   }
   return <Navigate to="/dashboard/user/become-expert" replace />
+}
+
+/** The floating assistant stays off the homepage (brief ch. 05); the homepage links to /assistent instead. */
+function AssistantBubble() {
+  const { pathname } = useLocation()
+  if (routeKeyOf(pathname) === 'home') return null
+  return <AiChatWidget />
 }
 
 function HeroRouterProvider({ children }: { children: ReactNode }) {
@@ -115,6 +127,9 @@ export default function App() {
             {localizedRoutes('services', <OffersPage tab="services" />)}
             {localizedRoutes('experts', <OffersPage tab="experts" />)}
             {localizedRoutes('companies', <OffersPage tab="companies" />)}
+            {localizedRoutes('professions', <ProfessionsPage />)}
+            {localizedRoutes('guides', <GuidesIndexPage />)}
+            {localizedRoutes('guideDetail', <GuideDetailPage />)}
             {localizedRoutes('compare', <CompareLawyersPage />)}
             {localizedRoutes('community', <CommunityPage />)}
             {localizedRoutes('aiAssistant', <AiChatPage />)}
@@ -124,6 +139,10 @@ export default function App() {
             <Route element={<PublicOnlyRoute />}>
               {localizedRoutes('login', <LoginPage />)}
               {localizedRoutes('register', <RegisterPage />)}
+            </Route>
+
+            <Route element={<PendingVerificationRoute />}>
+              {localizedRoutes('verifyEmail', <VerifyEmailPage />)}
             </Route>
 
             {/* Dashboards stay language-neutral (private, noindex, linked from backend notifications). */}
@@ -203,7 +222,7 @@ export default function App() {
           </Routes>
           </SeoProvider>
           <CompareDock />
-          <AiChatWidget />
+          <AssistantBubble />
           <CallManagerUI />
         </HeroRouterProvider>
       </BrowserRouter>

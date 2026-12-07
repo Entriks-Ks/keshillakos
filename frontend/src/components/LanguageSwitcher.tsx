@@ -3,7 +3,14 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { applyLanguage, LANGUAGES, type AppLanguage } from '../i18n'
 import { KEEP_SCROLL_STATE, switchLocaleUrl } from '../routes/routeMap'
 
-export default function LanguageSwitcher() {
+export default function LanguageSwitcher({
+  variant = 'pill',
+  className = '',
+}: {
+  /** pill = segmented control; text = inline links; dropdown = compact select. */
+  variant?: 'pill' | 'text' | 'dropdown'
+  className?: string
+} = {}) {
   const { i18n, t } = useTranslation()
   const location = useLocation()
   const navigate = useNavigate()
@@ -19,8 +26,45 @@ export default function LanguageSwitcher() {
     }
   }
 
+  if (variant === 'text') {
+    return (
+      <span className={`kh-lang ${className}`.trim()} role="group" aria-label={t('lang.label')}>
+        {LANGUAGES.map((language, index) => (
+          <span key={language}>
+            {index > 0 ? <span aria-hidden="true"> · </span> : null}
+            <button
+              type="button"
+              lang={language}
+              aria-pressed={current === language}
+              onClick={() => choose(language as AppLanguage)}
+            >
+              {language.toUpperCase()}
+            </button>
+          </span>
+        ))}
+      </span>
+    )
+  }
+
+  if (variant === 'dropdown') {
+    return (
+      <label className={`kh-language-select ${className}`.trim()}>
+        <span className="sr-only">{t('lang.label')}</span>
+        <select
+          value={current}
+          aria-label={t('lang.label')}
+          onChange={(event) => choose(event.target.value as AppLanguage)}
+        >
+          {LANGUAGES.map((language) => (
+            <option key={language} value={language}>{language.toUpperCase()}</option>
+          ))}
+        </select>
+      </label>
+    )
+  }
+
   return (
-    <div className="kk-lang" role="group" aria-label={t('lang.label')}>
+    <div className={`kk-lang ${className}`.trim()} role="group" aria-label={t('lang.label')}>
       {LANGUAGES.map((language) => (
         <button
           key={language}

@@ -38,6 +38,8 @@ export type AuthUser = {
   profilePhoto?: string
   socialLinks?: import('./socialLinks').SocialLinks
   privacy?: { profileVisibility: 'public' | 'private'; marketingConsent: boolean }
+  /** False while the sign-up email verification is pending; absent on older cached sessions (= verified). */
+  emailVerified?: boolean
 }
 
 export type ProfileUpdatePayload = {
@@ -59,6 +61,37 @@ type AuthResponse = {
   user: AuthUser
 }
 
+export type EmailVerificationStart = {
+  required: true
+  sent: boolean
+  deliveryFailed?: boolean
+  resendAvailableInSeconds: number
+}
+
+export type RegisterResponse = AuthResponse & { emailVerification?: EmailVerificationStart }
+
+export type EmailVerificationStatus = {
+  emailVerified: boolean
+  email: string
+  hasActiveCode?: boolean
+  expiresAt?: string | null
+  resendAvailableInSeconds?: number
+}
+
+/** Machine-readable codes the backend returns from the verification endpoints. */
+export type EmailVerificationErrorCode =
+  | 'EMAIL_NOT_VERIFIED'
+  | 'EMAIL_ALREADY_VERIFIED'
+  | 'OTP_FORMAT'
+  | 'OTP_INVALID'
+  | 'OTP_EXPIRED'
+  | 'OTP_TOO_MANY_ATTEMPTS'
+  | 'RESEND_COOLDOWN'
+  | 'SEND_LIMIT'
+  | 'EMAIL_DELIVERY_FAILED'
+  | 'RATE_LIMITED'
+  | 'VERIFICATION_UNAVAILABLE'
+
 export { mediaUrl } from './media'
 
 export async function registerUser(payload: {
@@ -66,9 +99,34 @@ export async function registerUser(payload: {
   lastName: string
   email: string
   password: string
+  /** UI language, used for the verification email. */
+  locale?: string
 }) {
-  const { data } = await api.post<AuthResponse>('/api/auth/register', payload)
+  const { data } = await api.post<RegisterResponse>('/api/auth/register', payload)
   return data
+}
+
+export async function fetchEmailVerificationStatus() {
+  const { data } = await api.get<EmailVerificationStatus>('/api/auth/email-verification/status')
+  return data
+}
+
+export async function sendEmailVerificationCode(locale?: string) {
+  const { data } = await api.post<{ sent: true; expiresAt: string; resendAvailableInSeconds: number }>(
+    '/api/auth/email-verification/send',
+    { locale },
+  )
+  return data
+}
+
+export async function confirmEmailVerificationCode(code: string) {
+  const { data } = await api.post<{ user: AuthUser }>('/api/auth/email-verification/verify', { code })
+  return data.user
+}
+
+/** Discards an unverified sign-up so the person can register again with a different address. */
+export async function discardUnverifiedAccount() {
+  await api.delete('/api/auth/email-verification/account')
 }
 
 export async function loginUser(payload: { email: string; password: string }) {

@@ -69,7 +69,7 @@ function contextSentence(data: OverviewData) {
   }
   if (active > 0) {
     return uiText(
-      `${active} ${plural(active, 'shërbim aktiv shfaqet', 'shërbime aktive shfaqen')} në ofertat e Këshillohu.`,
+      `${active} ${plural(active, 'shërbim aktiv shfaqet', 'shërbime aktive shfaqen')} në ofertat e Keshillohu.`,
       `${active} active ${plural(active, 'service appears', 'services appear')} in Keshillohu offers.`,
       `${active} aktive ${plural(active, 'Dienst erscheint', 'Dienste erscheinen')} in den Angeboten von Keshillohu.`,
     )

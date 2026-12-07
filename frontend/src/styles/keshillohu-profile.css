@@ -1,0 +1,677 @@
+/* Provider profile — frontend/designe/keshillohu-profile-reference.html */
+
+.kh-profile {
+  padding-bottom: 64px;
+}
+
+.kh-p-head {
+  background: var(--kh-surface);
+  border-bottom: 1px solid var(--kh-line);
+}
+
+.kh-p-head .kh-container {
+  padding-bottom: 40px;
+}
+
+.kh-p-id {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  align-items: flex-start;
+  margin-top: 28px;
+}
+
+.kh-p-avatar {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--kh-sand);
+}
+
+.kh-p-avatar.is-company {
+  border-radius: var(--kh-radius);
+  border: 1px solid var(--kh-line);
+}
+
+.kh-p-txt {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+.kh-p-txt h1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 2px 0 6px;
+  font-size: 44px;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+
+.kh-p-pro {
+  padding: 2px 8px;
+  border: 1px solid var(--kh-ink);
+  border-radius: var(--kh-radius-sm);
+  font: 600 13px/1.4 var(--font-body);
+  letter-spacing: 0;
+}
+
+.kh-p-what {
+  margin-bottom: 16px;
+  font-size: 19px;
+  color: var(--kh-ink-2);
+}
+
+.kh-profile .pp-meta.kh-meta-row {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kh-profile .pp-meta.kh-meta-row li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--kh-ink-2);
+  font-size: 15px;
+}
+
+.kh-profile .pp-meta.kh-meta-row li svg {
+  color: var(--kh-muted);
+}
+
+.kh-profile .pp-meta .pp-rating svg.is-filled {
+  color: var(--kh-star);
+  fill: var(--kh-star);
+}
+
+.kh-p-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+/* Section tabs */
+.kh-subnav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--kh-surface);
+  border-bottom: 1px solid var(--kh-line);
+}
+
+.kh-subnav .kh-container {
+  display: flex;
+  gap: 28px;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.kh-subnav a {
+  display: block;
+  padding: 16px 0;
+  border-bottom: 2px solid transparent;
+  color: var(--kh-ink-2);
+  font-size: 15px;
+}
+
+.kh-subnav a:hover,
+.kh-subnav a[aria-current='true'] {
+  color: var(--kh-ink);
+  border-bottom-color: var(--kh-ink);
+  text-decoration: none;
+}
+
+.kh-subnav a[aria-current='true'] {
+  font-weight: 600;
+}
+
+.kh-profile .pp-ai-trust-banner {
+  margin-top: 24px;
+}
+
+/* Two columns: main content and a sticky booking card */
+.kh-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 48px;
+  align-items: flex-start;
+  padding-top: 40px;
+}
+
+.kh-main {
+  flex: 999 1 560px;
+  min-width: 0;
+}
+
+.kh-side {
+  position: sticky;
+  top: 72px;
+  order: 2;
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.kh-block {
+  padding: 48px 0;
+  border-bottom: 1px solid var(--kh-line);
+  scroll-margin-top: 64px;
+}
+
+.kh-main > .kh-block:first-child {
+  padding-top: 0;
+}
+
+.kh-main > .kh-block:last-child {
+  border-bottom: 0;
+}
+
+.kh-block-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.kh-block-head .pp-card-meta {
+  color: var(--kh-muted);
+  font-size: 14px;
+}
+
+.kh-profile .pp-about {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--kh-ink-2);
+  white-space: pre-line;
+}
+
+/* Booking card */
+.kh-book {
+  padding: 28px;
+}
+
+.kh-book-title {
+  margin-bottom: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.kh-book .pp-days {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 20px;
+}
+
+.kh-book .pp-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 6px 4px;
+  border: 1px solid var(--kh-line-2);
+  border-radius: var(--kh-radius-sm);
+  background: var(--kh-surface);
+  box-shadow: none;
+  font-size: 13px;
+  color: var(--kh-ink);
+}
+
+.kh-book .pp-day strong {
+  font-size: 14px;
+}
+
+.kh-book .pp-muted {
+  margin-bottom: 18px;
+  font-size: 14px;
+  color: var(--kh-muted);
+}
+
+.kh-book-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.kh-book-actions > * {
+  min-width: 0;
+}
+
+.kh-book-actions > :first-child,
+.kh-book-actions > .pp-chat-btn,
+.kh-book-actions .send-request-cta {
+  flex: 1 1 100%;
+  width: 100%;
+}
+
+.kh-book-actions .button,
+.kh-book-actions .send-request-cta,
+.kh-book-actions .pp-chat-btn {
+  min-height: 48px;
+  border-radius: var(--kh-radius-sm);
+  box-shadow: none;
+  font-weight: 600;
+}
+
+.kh-book-actions .send-request-cta,
+.kh-book-actions > :first-child .button {
+  background: var(--kh-accent);
+  color: #fff;
+}
+
+.kh-book-actions .pp-chat-btn {
+  border: 1px solid var(--kh-ink);
+  background: transparent;
+  color: var(--kh-ink);
+}
+
+.kh-book-actions .pp-compare-btn {
+  flex: 1 1 auto;
+}
+
+.kh-assure {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--kh-line);
+  font-size: 14px;
+  color: var(--kh-ink-2);
+}
+
+.kh-assure span {
+  display: flex;
+  gap: 10px;
+}
+
+.kh-assure svg {
+  flex: none;
+  color: var(--kh-verified);
+}
+
+.kh-side-card {
+  padding: 24px;
+}
+
+.kh-side-title {
+  margin-bottom: 10px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* Inner lists: flat, hairline separated */
+.kh-profile .pp-services,
+.kh-profile .pp-experts,
+.kh-profile .pp-timeline,
+.kh-profile .pp-contact {
+  margin-top: 8px;
+}
+
+.kh-profile .pp-services > li,
+.kh-profile .pp-experts > li {
+  border-radius: 0;
+  border: 0;
+  border-top: 1px solid var(--kh-line);
+  background: transparent;
+  box-shadow: none;
+}
+
+.kh-profile .pp-contact a,
+.kh-profile .pp-social a {
+  border-radius: var(--kh-radius-sm);
+}
+
+.kh-profile .pp-reviews .tt-pro-section {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (max-width: 720px) {
+  .kh-p-avatar {
+    width: 64px;
+    height: 64px;
+  }
+
+  .kh-p-txt h1 {
+    font-size: 32px;
+  }
+
+  .kh-p-what {
+    font-size: 17px;
+  }
+
+  .kh-layout {
+    gap: 32px;
+  }
+
+  .kh-side {
+    position: static;
+    order: 0;
+  }
+
+  .kh-block {
+    padding: 36px 0;
+  }
+}
+
+/* Page frame */
+.kh-page .pp {
+  padding: 0;
+  background: var(--kh-bg);
+}
+
+.kh-book-actions > :nth-child(-n + 2),
+.kh-book-actions > :nth-child(-n + 2) > .button,
+.kh-book-actions > :nth-child(-n + 2) > button {
+  flex: 1 1 100%;
+  width: 100%;
+}
+
+/* Reviews follow the reference: big score, hairline cards, amber stars */
+.kh-profile .tt-reviews-head h2 {
+  margin-bottom: 4px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.kh-profile .tt-reviews-head p {
+  color: var(--kh-muted);
+}
+
+.kh-profile .tt-reviews-summary,
+.kh-profile .tt-reviews :where(article, .tt-review, .tt-reviews-empty) {
+  border-radius: var(--kh-radius);
+  border-color: var(--kh-line);
+  background: var(--kh-surface);
+  box-shadow: none;
+}
+
+.kh-profile .tt-reviews-score-num {
+  font-family: var(--font-display);
+  font-size: 52px;
+  letter-spacing: -0.03em;
+}
+
+.kh-profile .tt-reviews svg.is-filled,
+.kh-profile .tt-reviews .is-filled svg {
+  color: var(--kh-star);
+  fill: var(--kh-star);
+}
+
+.kh-profile .tt-review-bars span + * {
+  background: var(--kh-sand);
+}
+
+.kh-book-actions > .chat-start {
+  display: flex;
+  flex: 1 1 100%;
+}
+
+.kh-book-actions > .chat-start > * {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+/* ---- Booking card: price + time slots (reference) ---- */
+.kh-book-price {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--kh-line);
+  color: var(--kh-muted);
+  font-size: 14px;
+}
+
+.kh-book-price strong {
+  font-family: var(--font-display);
+  font-size: 28px;
+  letter-spacing: -0.02em;
+  color: var(--kh-ink);
+}
+
+.kh-book-empty {
+  margin-bottom: 18px;
+  font-size: 14px;
+  color: var(--kh-muted);
+}
+
+.kh-slots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 20px;
+}
+
+.kh-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 6px 4px;
+  border: 1px solid var(--kh-line-2);
+  border-radius: var(--kh-radius-sm);
+  background: var(--kh-surface);
+  font-size: 12px;
+  color: var(--kh-muted);
+  text-transform: capitalize;
+}
+
+.kh-slot b {
+  font-size: 14px;
+  color: var(--kh-ink);
+}
+
+/* ---- Facts ---- */
+.kh-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1px;
+  margin: 28px 0 0;
+  overflow: hidden;
+  border: 1px solid var(--kh-line);
+  border-radius: var(--kh-radius);
+  background: var(--kh-line);
+}
+
+.kh-facts div {
+  padding: 16px 18px;
+  background: var(--kh-surface);
+}
+
+.kh-facts dt {
+  margin-bottom: 2px;
+  font-size: 13px;
+  color: var(--kh-muted);
+}
+
+.kh-facts dd {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* ---- Price table ---- */
+.kh-price-table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.kh-price-table th {
+  padding: 0 16px 10px 0;
+  border-bottom: 1px solid var(--kh-line);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--kh-muted);
+  text-align: left;
+}
+
+.kh-price-table td {
+  padding: 16px 16px 16px 0;
+  border-bottom: 1px solid var(--kh-line);
+  vertical-align: top;
+}
+
+.kh-price-table th:last-child,
+.kh-price-table td:last-child {
+  padding-right: 0;
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+a.kh-svc {
+  font-weight: 600;
+  color: var(--kh-ink);
+}
+
+a.kh-svc:hover {
+  color: var(--kh-accent-hover);
+}
+
+.kh-svc-desc,
+.kh-svc-meta {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--kh-muted);
+}
+
+.kh-table-note {
+  margin-top: 12px;
+}
+
+/* ---- Team as cards ---- */
+.kh-profile .pp-experts.kh-team {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.kh-profile .pp-experts.kh-team > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 22px;
+  border: 1px solid var(--kh-line);
+  border-radius: var(--kh-radius);
+  background: var(--kh-surface);
+}
+
+.kh-profile .kh-team .pp-person {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.kh-profile .kh-team .pp-person strong {
+  font-size: 17px;
+}
+
+.kh-profile .kh-team .pp-person-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---- Verification checklist ---- */
+.kh-checklist {
+  margin: 8px 0 0;
+  padding: 8px 24px;
+  border: 1px solid var(--kh-line);
+  border-radius: var(--kh-radius);
+  background: var(--kh-surface);
+  list-style: none;
+}
+
+.kh-checklist li {
+  display: flex;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--kh-line-soft);
+}
+
+.kh-checklist li:first-child {
+  border-top: 0;
+}
+
+.kh-checklist svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--kh-verified);
+}
+
+.kh-checklist li.is-pending svg {
+  color: var(--kh-muted);
+}
+
+.kh-checklist span {
+  display: block;
+  font-size: 14px;
+  color: var(--kh-muted);
+}
+
+/* ---- Location ---- */
+.kh-location-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+  margin-top: 8px;
+}
+
+.kh-map {
+  display: grid;
+  place-items: center;
+  min-height: 180px;
+  border: 1px solid var(--kh-line);
+  border-radius: var(--kh-radius);
+  background:
+    linear-gradient(0deg, transparent 49%, var(--kh-line) 49%, var(--kh-line) 51%, transparent 51%) 0 0 / 60px 60px,
+    linear-gradient(90deg, transparent 49%, var(--kh-line) 49%, var(--kh-line) 51%, transparent 51%) 0 0 / 60px 60px,
+    var(--kh-bg);
+  color: var(--kh-ink);
+}
+
+.kh-map svg {
+  fill: var(--kh-surface);
+}
+
+.kh-location-info .kh-muted {
+  margin-bottom: 14px;
+}
+
+.kh-location-name {
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .kh-price-table td,
+  .kh-price-table th {
+    padding-right: 12px;
+  }
+}

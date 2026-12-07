@@ -75,6 +75,8 @@ export function normalizeMarketplaceProvider(raw: unknown): MarketplaceProvider 
     ratingCount: finiteNumber(raw.ratingCount) ?? 0,
     expertCount: finiteNumber(raw.expertCount),
     serviceCount: finiteNumber(raw.serviceCount) ?? 0,
+    priceFrom: finiteNumber(raw.priceFrom),
+    nextSlotAt: optionalText(raw.nextSlotAt),
     publicPhone: optionalText(raw.publicPhone) ?? optionalText(profile.publicPhone),
     publicEmail: optionalText(raw.publicEmail) ?? optionalText(profile.publicEmail),
     website: optionalText(raw.website),

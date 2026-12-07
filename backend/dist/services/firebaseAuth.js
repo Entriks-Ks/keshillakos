@@ -1,14 +1,25 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.FirebaseAuthError = void 0;
 exports.firebaseSignUp = firebaseSignUp;
 exports.firebaseSignIn = firebaseSignIn;
 exports.firebaseVerifyIdToken = firebaseVerifyIdToken;
 exports.firebaseChangePassword = firebaseChangePassword;
 exports.firebaseUpdateDisplayName = firebaseUpdateDisplayName;
+exports.firebaseDeleteAccount = firebaseDeleteAccount;
 // Read lazily so the key is picked up even if env loads after this module is imported.
 function firebaseApiKey() {
     return process.env.FIREBASE_API_KEY || process.env.VITE_FIREBASE_API_KEY;
 }
+/** Carries Firebase's error code (e.g. `EMAIL_EXISTS`) next to the localised message. */
+class FirebaseAuthError extends Error {
+    constructor(firebaseCode) {
+        super(mapFirebaseError(firebaseCode));
+        this.name = 'FirebaseAuthError';
+        this.firebaseCode = firebaseCode.split(' ')[0];
+    }
+}
+exports.FirebaseAuthError = FirebaseAuthError;
 async function postFirebase(path, body) {
     const apiKey = firebaseApiKey();
     if (!apiKey) {
@@ -21,7 +32,7 @@ async function postFirebase(path, body) {
     });
     const data = (await res.json());
     if (!res.ok || data.error) {
-        throw new Error(mapFirebaseError(data.error?.message || 'AUTH_ERROR'));
+        throw new FirebaseAuthError(data.error?.message || 'AUTH_ERROR');
     }
     return data;
 }
@@ -86,5 +97,9 @@ async function firebaseUpdateDisplayName(idToken, displayName) {
         returnSecureToken: true,
     });
     return data;
+}
+/** Deletes the signed-in Firebase account (used only to discard an unverified sign-up). */
+async function firebaseDeleteAccount(idToken) {
+    await postFirebase('accounts:delete', { idToken });
 }
 //# sourceMappingURL=firebaseAuth.js.map

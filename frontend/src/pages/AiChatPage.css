@@ -1795,3 +1795,270 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Homepage-aligned AI page: calm editorial canvas, with the conversation as
+   the visual focus instead of a separate blue-gradient design system.
+   -------------------------------------------------------------------------- */
+.kk-aipage-root {
+  --ai-navy: var(--kh-ink);
+  --ai-grad: var(--kh-accent);
+  --ai-muted: var(--kh-muted);
+  --ai-soft: var(--kh-ink-2);
+  --ai-line: var(--kh-line);
+  --ai-shadow: 0 12px 26px rgb(23 32 43 / 5%);
+  background:
+    radial-gradient(circle at 92% 7%, rgb(31 79 209 / 7%), transparent 26rem),
+    var(--kh-bg);
+  color: var(--kh-ink);
+}
+
+.kk-aipage-hero-inner,
+.kk-aipage-main {
+  width: 100%;
+  max-width: var(--kh-container);
+  box-sizing: border-box;
+  padding-inline: var(--kh-gutter);
+}
+
+.kk-aipage-hero {
+  overflow: visible;
+  padding: clamp(76px, 9vw, 128px) 0 clamp(58px, 7vw, 92px);
+  color: var(--kh-ink);
+  background-color: transparent;
+  background-image: linear-gradient(90deg, rgb(31 79 209 / 5%) 1px, transparent 1px);
+  background-position: calc(100% - 40px) 0;
+  background-size: 184px 100%;
+}
+
+.kk-aipage-hero-bg {
+  display: none;
+}
+
+.kk-aipage-hero-inner {
+  grid-template-columns: minmax(0, 1fr) minmax(300px, .7fr);
+  gap: clamp(40px, 6vw, 88px);
+}
+
+.kk-aipage-badge {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--kh-accent);
+  letter-spacing: .1em;
+  backdrop-filter: none;
+}
+
+.kk-aipage-live-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--kh-verified);
+  animation: none;
+}
+
+.kk-aipage-title {
+  max-width: 12ch;
+  color: var(--kh-ink);
+  font-size: clamp(3.35rem, 5.35vw, 5rem);
+  font-weight: 700;
+  line-height: .99;
+  letter-spacing: -.045em;
+}
+
+.kk-aipage-title-gradient {
+  background: none;
+  color: var(--kh-accent);
+  -webkit-text-fill-color: currentColor;
+  animation: none;
+}
+
+.kk-aipage-lead {
+  max-width: 540px;
+  color: var(--kh-ink-2);
+  font-size: 19px;
+  line-height: 1.6;
+}
+
+.kk-aipage-hero-points li {
+  color: var(--kh-ink-2);
+}
+
+.kk-aipage-hero-points svg {
+  color: var(--kh-verified);
+}
+
+.kk-aipage-hero-visual {
+  height: 300px;
+}
+
+.kk-aipage-ring--1 {
+  border-color: #d5dffb;
+}
+
+.kk-aipage-ring--2,
+.kk-aipage-ring--3 {
+  border-color: #e4e2dc;
+}
+
+.kk-aipage-ring--2::after,
+.kk-aipage-ring--3::after {
+  background: var(--kh-accent);
+  box-shadow: none;
+}
+
+.kk-ai-orb-core,
+.kk-ai-orb::before {
+  background: var(--kh-accent);
+  animation: none;
+}
+
+.kk-ai-orb::before {
+  filter: blur(16px);
+  opacity: .2;
+}
+
+.kk-aipage-float-chip {
+  border-color: var(--kh-line);
+  border-radius: var(--kh-radius-sm);
+  background: var(--kh-surface);
+  color: var(--kh-ink);
+  box-shadow: 0 12px 26px rgb(23 32 43 / 7%);
+  backdrop-filter: none;
+}
+
+.kk-aipage-float-chip svg {
+  color: var(--kh-accent);
+}
+
+.kk-aipage-main {
+  margin-top: 0;
+  padding-bottom: 80px;
+}
+
+.kk-aipage-layout {
+  gap: clamp(26px, 3vw, 48px);
+}
+
+.kk-aipage-sidecard,
+.kk-aipage-chat-panel {
+  border-color: var(--kh-line);
+  border-radius: var(--kh-radius);
+  background: var(--kh-surface);
+  box-shadow: var(--ai-shadow);
+}
+
+.kk-aipage-sidecard {
+  padding: 22px;
+}
+
+.kk-aipage-sidehead-icon,
+.kk-aipage-topic-icon-wrap,
+.kk-aipage-quick-icon {
+  border-radius: var(--kh-radius-sm);
+}
+
+.kk-aipage-sidehead h2,
+.kk-aipage-topic-title,
+.kk-aipage-chat-name {
+  color: var(--kh-ink);
+}
+
+.kk-aipage-topic-btn {
+  border-radius: var(--kh-radius-sm);
+  background: var(--kh-bg);
+  animation: none;
+}
+
+.kk-aipage-topic-btn:hover:not(:disabled) {
+  background: #f2f5ff;
+}
+
+.kk-aipage-info-card {
+  background: linear-gradient(135deg, #111b30 0%, #172b52 58%, #1d4dba 145%);
+  box-shadow: 0 22px 48px rgb(23 44 103 / 22%);
+}
+
+.kk-aipage-info-card::before {
+  display: none;
+}
+
+.kk-aipage-info-cta {
+  border-radius: var(--kh-radius);
+  color: #17202b;
+}
+
+.kk-aipage-chat-panel {
+  height: clamp(640px, 74vh, 820px);
+  border: 1px solid var(--kh-line);
+  animation: none;
+}
+
+.kk-aipage-chat-head {
+  padding: 16px 20px;
+  border-bottom-color: var(--kh-line);
+  background: var(--kh-surface);
+}
+
+.kk-aipage-model-pill,
+.kk-aipage-send-btn {
+  background: var(--kh-accent);
+}
+
+.kk-aipage-tool-btn,
+.kk-aipage-input-box {
+  border-color: var(--kh-line);
+  border-radius: var(--kh-radius-sm);
+}
+
+.kk-aipage-tool-btn {
+  background: var(--kh-surface);
+  color: var(--kh-ink-2);
+}
+
+.kk-aipage-welcome-title,
+.kk-aipage-welcome-title span {
+  color: var(--kh-ink);
+}
+
+.kk-aipage-welcome-text {
+  color: var(--kh-ink-2);
+}
+
+.kk-aipage-quick-card {
+  border-radius: var(--kh-radius);
+  box-shadow: none;
+  animation: none;
+}
+
+.kk-aipage-chat-footer {
+  border-top-color: var(--kh-line);
+  background: var(--kh-surface);
+}
+
+@media (max-width: 900px) {
+  .kk-aipage-hero-inner,
+  .kk-aipage-main {
+    width: 100%;
+    margin-inline: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .kk-aipage-hero {
+    padding: 52px 0 50px;
+    background-image: none;
+  }
+
+  .kk-aipage-title {
+    font-size: clamp(2.65rem, 13vw, 3.35rem);
+  }
+
+  .kk-aipage-lead {
+    font-size: 1rem;
+  }
+
+  .kk-aipage-main {
+    margin-top: 0;
+  }
+}

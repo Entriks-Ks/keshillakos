@@ -91,19 +91,19 @@ interface PopularTopic {
 }
 
 const POPULAR_TOPICS: PopularTopic[] = [
-  { id: 'arbk', key: 'arbk', icon: Briefcase, color: '#2563eb' },
-  { id: 'lawyer', key: 'lawyer', icon: Scale, color: '#2563eb' },
-  { id: 'atk', key: 'atk', icon: Calculator, color: '#2563eb' },
-  { id: 'notary', key: 'notary', icon: Building, color: '#2563eb' },
-  { id: 'plans', key: 'plans', icon: CreditCard, color: '#2563eb' },
-  { id: 'become-expert', key: 'becomeExpert', icon: ShieldCheck, color: '#2563eb' },
+  { id: 'arbk', key: 'arbk', icon: Briefcase, color: 'var(--kh-accent)' },
+  { id: 'lawyer', key: 'lawyer', icon: Scale, color: 'var(--kh-accent)' },
+  { id: 'atk', key: 'atk', icon: Calculator, color: 'var(--kh-accent)' },
+  { id: 'notary', key: 'notary', icon: Building, color: 'var(--kh-accent)' },
+  { id: 'plans', key: 'plans', icon: CreditCard, color: 'var(--kh-accent)' },
+  { id: 'become-expert', key: 'becomeExpert', icon: ShieldCheck, color: 'var(--kh-accent)' },
 ]
 
 const QUICK_STARTS: { key: string; icon: LucideIcon; color: string }[] = [
-  { key: 'arbk', icon: Briefcase, color: '#2563eb' },
-  { key: 'lawyer', icon: Scale, color: '#2563eb' },
-  { key: 'atk', icon: Calculator, color: '#2563eb' },
-  { key: 'plans', icon: CreditCard, color: '#2563eb' },
+  { key: 'arbk', icon: Briefcase, color: 'var(--kh-accent)' },
+  { key: 'lawyer', icon: Scale, color: 'var(--kh-accent)' },
+  { key: 'atk', icon: Calculator, color: 'var(--kh-accent)' },
+  { key: 'plans', icon: CreditCard, color: 'var(--kh-accent)' },
 ]
 
 /** Example questions the input "types" while it is empty. */

@@ -739,10 +739,6 @@ export default function CompareLawyersPage() {
 
       <main className="kk-compare-main">
         <section className="kk-cmp-hero">
-          <div className="kk-cmp-hero-glow" aria-hidden>
-            <span className="kk-cmp-hero-orb kk-cmp-hero-orb--a" />
-            <span className="kk-cmp-hero-orb kk-cmp-hero-orb--b" />
-          </div>
           <div className="kk-compare-container">
             {/* Top navigation & Breadcrumbs */}
             <div className="kk-compare-top-nav">

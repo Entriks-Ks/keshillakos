@@ -444,7 +444,7 @@ export default function AiChatWidget() {
                   onClick={() => setActiveCategory(cat.id)}
                 >
                   {cat.emoji ? `${cat.emoji} ` : ''}
-                  {cat.label ? t(cat.label) : 'KeshillaKos'}
+                  {cat.label ? t(cat.label) : 'Keshillohu'}
                 </button>
               ))}
             </div>

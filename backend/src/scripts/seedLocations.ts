@@ -3,6 +3,9 @@ import mongoose from 'mongoose'
 import { connectDB } from '../config/db'
 import { City } from '../models/City'
 import { Country } from '../models/Country'
+import { citySlug, kosovoLocations } from '../data/kosovoLocations'
+
+export { citySlug }
 
 type PlaceName = readonly [sq: string, en: string]
 type SeedCountry = { slug: string; name: PlaceName; cities: readonly PlaceName[] }
@@ -10,23 +13,7 @@ type SeedCountry = { slug: string; name: PlaceName; cities: readonly PlaceName[]
 // Kosovo covers all 38 municipalities in the existing city catalog; other
 // countries retain their initial city lists. This is not a settlement inventory.
 export const locations: readonly SeedCountry[] = [
-  { slug: 'kosovo', name: ['Kosovë', 'Kosovo'], cities: [
-    ['Prishtinë', 'Pristina'], ['Prizren', 'Prizren'], ['Pejë', 'Peja'],
-    ['Gjakovë', 'Gjakova'], ['Ferizaj', 'Ferizaj'], ['Gjilan', 'Gjilan'], ['Mitrovicë', 'Mitrovica'],
-    // Append only: preserve the original names, slugs and ordering above.
-    // Source: https://smial.rks-gov.net/inst/municipalitieslist.aspx?index=4
-    ['Deçan', 'Decan'], ['Gllogoc', 'Gllogoc'], ['Dragash', 'Dragash'],
-    ['Istog', 'Istog'], ['Kaçanik', 'Kacanik'], ['Klinë', 'Klina'],
-    ['Fushë Kosovë', 'Fushe Kosove'], ['Kamenicë', 'Kamenica'], ['Leposaviq', 'Leposaviq'],
-    ['Lipjan', 'Lipjan'], ['Novobërdë', 'Novoberda'], ['Obiliq', 'Obiliq'],
-    ['Rahovec', 'Rahovec'], ['Podujevë', 'Podujeva'], ['Skënderaj', 'Skenderaj'],
-    ['Shtime', 'Shtime'], ['Shtërpcë', 'Shterpce'], ['Suharekë', 'Suhareka'],
-    ['Viti', 'Viti'], ['Vushtrri', 'Vushtrri'], ['Zubin Potok', 'Zubin Potok'],
-    ['Zveçan', 'Zvecan'], ['Malishevë', 'Malisheva'], ['Junik', 'Junik'],
-    ['Mamushë', 'Mamusha'], ['Hani i Elezit', 'Hani i Elezit'], ['Graçanicë', 'Gracanica'],
-    ['Ranillug', 'Ranillug'], ['Partesh', 'Partesh'], ['Kllokot', 'Kllokot'],
-    ['Mitrovicë e Veriut', 'North Mitrovica'],
-  ] },
+  kosovoLocations,
   { slug: 'albania', name: ['Shqipëri', 'Albania'], cities: [
     ['Tiranë', 'Tirana'], ['Durrës', 'Durres'], ['Vlorë', 'Vlore'],
     ['Shkodër', 'Shkoder'], ['Elbasan', 'Elbasan'], ['Fier', 'Fier'], ['Korçë', 'Korce'],
@@ -52,11 +39,6 @@ export const locations: readonly SeedCountry[] = [
     ['Celje', 'Celje'], ['Koper', 'Koper'], ['Novo Mesto', 'Novo Mesto'], ['Velenje', 'Velenje'],
   ] },
 ]
-
-export function citySlug(en: string) {
-  return en.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-}
 
 export async function seedLocations() {
   for (const [countryIndex, item] of locations.entries()) {
