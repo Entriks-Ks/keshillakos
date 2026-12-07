@@ -10,6 +10,7 @@ import { City } from '../models/City'
 import { Country } from '../models/Country'
 import { ProviderProfile, type ProviderProfileDoc } from '../models/ProviderProfile'
 import { ServiceOffer } from '../models/ServiceOffer'
+import { AvailabilitySlot } from '../models/AvailabilitySlot'
 import { Subcategory } from '../models/Subcategory'
 import type { Location } from '../models/location'
 import { User } from '../models/User'
@@ -370,7 +371,7 @@ async function serializeMarketplaceProviders(profiles: Awaited<ReturnType<typeof
         ],
       }).select('stableId slug name.sq labels').lean()
       : Promise.resolve([]),
-    ServiceOffer.aggregate<{ _id: Types.ObjectId; count: number; subcategoryIds: Array<Types.ObjectId | null> }>([
+    ServiceOffer.aggregate<{ _id: Types.ObjectId; count: number; subcategoryIds: Array<Types.ObjectId | null>; priceFrom?: number | null }>([
       {
         $match: {
           providerProfile: { $in: profiles.map((profile) => profile._id) },
@@ -379,7 +380,7 @@ async function serializeMarketplaceProviders(profiles: Awaited<ReturnType<typeof
           'moderation.status': 'approved',
         },
       },
-      { $group: { _id: '$providerProfile', count: { $sum: 1 }, subcategoryIds: { $addToSet: '$subcategoryId' } } },
+      { $group: { _id: '$providerProfile', count: { $sum: 1 }, subcategoryIds: { $addToSet: '$subcategoryId' }, priceFrom: { $min: '$price.amountFrom' } } },
     ]),
     Business.find({
       status: 'active',
@@ -430,6 +431,15 @@ async function serializeMarketplaceProviders(profiles: Awaited<ReturnType<typeof
   ]
   const serviceCountByProfile = new Map(offerCounts.map((row) => [String(row._id), row.count]))
   const offerSubcategoriesByProfile = new Map(offerCounts.map((row) => [String(row._id), row.subcategoryIds ?? []]))
+  // Card facts: cheapest published price and the next open appointment slot.
+  const priceFromByProfile = new Map(offerCounts
+    .filter((row) => typeof row.priceFrom === 'number')
+    .map((row) => [String(row._id), row.priceFrom as number]))
+  const nextSlots = await AvailabilitySlot.aggregate<{ _id: Types.ObjectId; startAt: Date }>([
+    { $match: { providerProfile: { $in: profiles.map((profile) => profile._id) }, status: 'open', startAt: { $gte: new Date() } } },
+    { $group: { _id: '$providerProfile', startAt: { $min: '$startAt' } } },
+  ])
+  const nextSlotByProfile = new Map(nextSlots.map((row) => [String(row._id), row.startAt]))
   const companyByMember = new Map<string, { name: string; website?: string; phone?: string }>()
   for (const business of teamBusinesses) {
     for (const owner of business.owners ?? []) {
@@ -499,6 +509,8 @@ async function serializeMarketplaceProviders(profiles: Awaited<ReturnType<typeof
       ratingCount: rating?.count ?? 0,
       expertCount: isCompany ? (business?.members?.length ?? 0) : undefined,
       serviceCount: serviceCountByProfile.get(String(profile._id)) ?? 0,
+      priceFrom: priceFromByProfile.get(String(profile._id)),
+      nextSlotAt: nextSlotByProfile.get(String(profile._id))?.toISOString(),
       publicPhone: profile.publicProfile.publicPhone || business?.contactPhone || affiliation?.phone || '',
       publicEmail: profile.publicProfile.publicEmail || business?.contactEmail || '',
       website: business?.website || affiliation?.website || '',

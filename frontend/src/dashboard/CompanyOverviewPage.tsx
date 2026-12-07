@@ -76,7 +76,7 @@ function contextSentence(data: OverviewData) {
   const members = data.team?.pagination?.total ?? data.team?.members.length ?? 0
   const invitations = data.team?.invitationsPagination?.total ?? data.team?.invitations.length ?? 0
   const active = collectionSummary(data.services).active ?? 0
-  if (!data.hasCompany) return uiText('Krijo kompaninë që klientët dhe ekspertët ta gjejnë në Këshillohu.', 'Create the company so clients and experts can find it on Keshillohu.', 'Lege das Unternehmen an, damit Kunden und Experten es auf Keshillohu finden.')
+  if (!data.hasCompany) return uiText('Krijo kompaninë që klientët dhe ekspertët ta gjejnë në Keshillohu.', 'Create the company so clients and experts can find it on Keshillohu.', 'Lege das Unternehmen an, damit Kunden und Experten es auf Keshillohu finden.')
   if (data.pendingCount > 0) {
     const count = data.pendingCount
     return uiText(
@@ -95,7 +95,7 @@ function contextSentence(data: OverviewData) {
   if (members === 0) return uiText('Fto ekspertët e parë që klientët të shohin kush punon në kompani.', 'Invite the first experts so clients can see who works at the company.', 'Lade die ersten Experten ein, damit Kunden sehen, wer im Unternehmen arbeitet.')
   if (active > 0) {
     return uiText(
-      `${active} ${plural(active, 'shërbim aktiv i kompanisë shfaqet', 'shërbime aktive të kompanisë shfaqen')} në ofertat e Këshillohu.`,
+      `${active} ${plural(active, 'shërbim aktiv i kompanisë shfaqet', 'shërbime aktive të kompanisë shfaqen')} në ofertat e Keshillohu.`,
       `${active} active company ${plural(active, 'service appears', 'services appear')} in Keshillohu offers.`,
       `${active} ${plural(active, 'aktiver Unternehmensdienst erscheint', 'aktive Unternehmensdienste erscheinen')} in den Angeboten von Keshillohu.`,
     )

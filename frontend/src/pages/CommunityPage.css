@@ -2978,3 +2978,357 @@ a.kk-comm-side-card:hover {
   background: linear-gradient(135deg, #475569, #1e293b);
   color: #fff;
 }
+
+/* --------------------------------------------------------------------------
+   Homepage-aligned community skin. The interaction patterns above remain
+   unchanged; these rules simplify the visual frame around them.
+   -------------------------------------------------------------------------- */
+.kk-community-page {
+  --tt-wide-content-width: min(var(--kh-container), calc(100% - (var(--kh-gutter) * 2)));
+  --comm-radius: var(--kh-radius);
+  --comm-muted: var(--kh-muted);
+  --comm-soft: var(--kh-ink-2);
+  --comm-line: var(--kh-line);
+  --comm-card-shadow: 0 12px 26px rgb(23 32 43 / 5%);
+  --comm-card-shadow-hover: 0 16px 32px rgb(23 32 43 / 8%);
+  background:
+    radial-gradient(circle at 92% 7%, rgb(31 79 209 / 7%), transparent 26rem),
+    var(--kh-bg);
+  color: var(--kh-ink);
+}
+
+.kk-comm-hero-inner,
+.kk-comm-container {
+  width: 100%;
+  max-width: var(--kh-container);
+  box-sizing: border-box;
+  padding-inline: var(--kh-gutter);
+}
+
+.kk-comm-hero {
+  overflow: visible;
+  padding: clamp(76px, 9vw, 128px) 0 clamp(58px, 7vw, 92px);
+  color: var(--kh-ink);
+  background-color: transparent;
+  background-image: linear-gradient(90deg, rgb(31 79 209 / 5%) 1px, transparent 1px);
+  background-position: calc(100% - 40px) 0;
+  background-size: 184px 100%;
+}
+
+.kk-comm-hero-bg {
+  display: none;
+}
+
+.kk-comm-hero-inner {
+  display: block;
+}
+
+.kk-comm-hero-content {
+  max-width: 680px;
+}
+
+.kk-comm-hero-kicker {
+  gap: 8px;
+  margin-bottom: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--kh-accent);
+  font-size: .78rem;
+  letter-spacing: .1em;
+  backdrop-filter: none;
+}
+
+.kk-comm-live-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--kh-verified);
+  box-shadow: none;
+  animation: none;
+}
+
+.kk-comm-hero-title {
+  max-width: 12ch;
+  color: var(--kh-ink);
+  font-size: clamp(3.35rem, 5.35vw, 5rem);
+  font-weight: 700;
+  line-height: .99;
+  letter-spacing: -.045em;
+}
+
+.kk-comm-hero-title-accent {
+  background: none;
+  color: var(--kh-accent);
+  -webkit-text-fill-color: currentColor;
+  animation: none;
+}
+
+.kk-comm-hero-subtitle {
+  max-width: 540px;
+  margin-top: 24px;
+  color: var(--kh-ink-2);
+  font-size: 19px;
+  line-height: 1.6;
+}
+
+.kk-comm-hero-ctas {
+  margin-top: 28px;
+}
+
+.kk-comm-hero-cta,
+.kk-comm-hero-cta--ghost {
+  height: 48px;
+  border: 1px solid var(--kh-accent);
+  border-radius: var(--kh-radius-sm);
+  background: var(--kh-accent);
+  color: #fff;
+  box-shadow: none;
+  font-weight: 600;
+}
+
+.kk-comm-hero-cta:hover {
+  background: var(--kh-accent-hover);
+}
+
+.kk-comm-hero-cta--ghost {
+  background: transparent;
+  color: var(--kh-accent);
+  backdrop-filter: none;
+}
+
+.kk-comm-hero-cta--ghost:hover {
+  background: var(--kh-accent);
+  color: #fff;
+  box-shadow: none;
+}
+
+.kk-comm-hero-badges {
+  gap: 10px 22px;
+}
+
+.kk-comm-hero-badges li {
+  color: var(--kh-ink-2);
+}
+
+.kk-comm-hero-badges svg {
+  color: var(--kh-verified);
+}
+
+.kk-comm-grid {
+  gap: clamp(26px, 3vw, 48px);
+  padding-bottom: 80px;
+}
+
+/* The old dark hero used an overlapping composer. With the homepage-style
+   light hero, that overlap makes the guest sign-in card collide with the
+   trust points above it. Keep the community content in its own clear band. */
+.kk-comm-container {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.kk-comm-composer,
+.kk-comm-side-card,
+.kk-comm-post {
+  border-color: var(--kh-line);
+  border-radius: var(--kh-radius);
+  background: var(--kh-surface);
+  box-shadow: var(--comm-card-shadow);
+}
+
+.kk-comm-composer {
+  border: 1px solid var(--kh-line);
+  animation: none;
+}
+
+.kk-comm-fake-input {
+  height: 48px;
+  border-radius: var(--kh-radius-sm);
+  background: var(--kh-bg);
+}
+
+.kk-comm-fake-input-btn,
+.kk-comm-btn-login,
+.kk-comm-btn-register {
+  border-radius: var(--kh-radius-sm);
+  box-shadow: none;
+}
+
+.kk-comm-guest-card {
+  gap: 16px 20px;
+}
+
+.kk-comm-guest-icon {
+  border-radius: var(--kh-radius);
+  background: var(--kh-accent);
+  box-shadow: none;
+}
+
+.kk-comm-guest-info strong {
+  color: var(--kh-ink);
+  font-weight: 700;
+}
+
+.kk-comm-guest-info p {
+  color: var(--kh-ink-2);
+}
+
+.kk-comm-btn-login {
+  border-color: var(--kh-ink);
+  color: var(--kh-ink);
+}
+
+.kk-comm-btn-login:hover {
+  background: var(--kh-ink);
+  color: var(--kh-bg);
+}
+
+.kk-comm-btn-register {
+  background: var(--kh-accent);
+}
+
+.kk-comm-btn-register:hover {
+  background: var(--kh-accent-hover);
+}
+
+.kk-comm-quick-chip,
+.kk-comm-category-tab,
+.kk-comm-cat-chip,
+.kk-comm-status-resolved,
+.kk-comm-anon-chip {
+  border-radius: var(--kh-radius-sm);
+}
+
+.kk-comm-quick-chip {
+  background: var(--kh-surface);
+}
+
+.kk-comm-category-tab {
+  height: 38px;
+  border-radius: var(--kh-radius-sm);
+  background: var(--kh-surface);
+}
+
+.kk-comm-category-tab-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--kh-radius-sm);
+}
+
+.kk-comm-search-input {
+  height: 46px;
+  border-radius: var(--kh-radius-sm);
+  box-shadow: none;
+}
+
+.kk-comm-post {
+  padding: 22px 24px 18px 18px;
+  animation: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.kk-comm-post::before {
+  height: 2px;
+}
+
+.kk-comm-post::after {
+  display: none;
+}
+
+.kk-comm-post:not(.is-open):hover,
+.kk-comm-post.is-open {
+  transform: none;
+  border-color: var(--kh-line-2);
+  box-shadow: var(--comm-card-shadow-hover);
+}
+
+.kk-comm-rail-like,
+.kk-comm-rail-answers {
+  border-radius: var(--kh-radius-sm);
+  background: var(--kh-bg);
+}
+
+.kk-comm-post-title,
+.kk-comm-widget-title h3,
+.kk-comm-feature-card h4,
+.kk-comm-ai-widget h4 {
+  color: var(--kh-ink);
+  font-weight: 700;
+}
+
+.kk-comm-post-text {
+  color: var(--kh-ink-2);
+}
+
+.kk-comm-side-card {
+  padding: 22px;
+}
+
+a.kk-comm-side-card:hover {
+  transform: none;
+  box-shadow: var(--comm-card-shadow-hover);
+}
+
+.kk-comm-feature-card {
+  border: 0;
+  background: linear-gradient(135deg, #111b30 0%, #172b52 58%, #1d4dba 145%);
+  box-shadow: 0 22px 48px rgb(23 44 103 / 22%);
+}
+
+.kk-comm-feature-card h4 {
+  color: #fff;
+}
+
+.kk-comm-feature-card::after {
+  display: none;
+}
+
+.kk-comm-sidebar-action-btn {
+  border-radius: var(--kh-radius);
+}
+
+.kk-comm-ai-widget {
+  border: 1px solid #d5dffb;
+  background: #f2f5ff;
+  animation: none;
+}
+
+.kk-comm-ai-badge,
+.kk-comm-ai-btn {
+  border-radius: var(--kh-radius-sm);
+  box-shadow: none;
+}
+
+@media (max-width: 900px) {
+  .kk-comm-hero-inner,
+  .kk-comm-container {
+    width: 100%;
+    margin-inline: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .kk-comm-hero {
+    padding: 52px 0 50px;
+    background-image: none;
+  }
+
+  .kk-comm-hero-title {
+    font-size: clamp(2.65rem, 13vw, 3.35rem);
+  }
+
+  .kk-comm-hero-subtitle {
+    font-size: 1rem;
+  }
+
+  .kk-comm-hero-badges {
+    display: grid;
+    gap: 12px;
+  }
+
+  .kk-comm-composer,
+  .kk-comm-side-card {
+    border-radius: var(--kh-radius);
+  }
+}

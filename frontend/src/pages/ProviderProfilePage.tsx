@@ -7,13 +7,12 @@ import i18n, { dateLocale, uiText } from '../i18n'
 import { Button, buttonVariants, Card, Chip, Skeleton, toast, Tooltip } from '@heroui/react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
-  ArrowRight,
   Award,
   BadgeCheck,
   Briefcase,
   Building2,
-  CalendarDays,
   Check,
+  Clock3,
   ExternalLink,
   Globe,
   GraduationCap,
@@ -43,11 +42,11 @@ import type { MatchIntake } from '../api/match'
 import { SOCIAL_LINK_KEYS, SOCIAL_LINK_LABELS } from '../api/socialLinks'
 import BackButton from '../components/BackButton'
 import ProfileAvatar from '../components/ProfileAvatar'
-import ProfileCover from '../components/ProfileCover'
 import ProviderReviews from '../components/ProviderReviews'
 import SendRequestButton from '../components/SendRequestButton'
-import ServiceMediaPlaceholder from '../components/ServiceMediaPlaceholder'
 import SiteFooter from '../components/SiteFooter'
+import { formatEuro } from '../utils/khFormat'
+import { absoluteUrl, breadcrumbList, serviceTypeFor, useJsonLd } from '../routes/jsonLd'
 import SiteNav from '../components/SiteNav'
 import SocialIcon from '../components/SocialIcon'
 import StartChatButton from '../components/StartChatButton'
@@ -64,6 +63,7 @@ import { AiTrustRecommendationsCard } from '../components/ai/AiTrustRecommendati
 import { useAuth } from '../auth/AuthContext'
 import { useCompareLawyers } from '../hooks/useCompareLawyers'
 import './PublicProfile.css'
+import '../styles/keshillohu-profile.css'
 
 function modeLabel(mode: 'online' | 'on_site') {
   if (mode === 'on_site') return uiText('Në vend', 'On site', 'Vor Ort')
@@ -101,22 +101,24 @@ function Section({
   meta,
   id,
   className,
+  variant = 'block',
   children,
 }: {
   title: string
   meta?: ReactNode
   id?: string
   className?: string
+  variant?: 'block' | 'card'
   children: ReactNode
 }) {
   return (
-    <Card className={`pp-card${className ? ` ${className}` : ''}`} id={id}>
-      <Card.Header className="pp-card-head">
-        <h2 className="pp-card-title">{title}</h2>
+    <section className={`${variant === 'card' ? 'kh-card kh-side-card' : 'kh-block'}${className ? ` ${className}` : ''}`} id={id}>
+      <div className="kh-block-head">
+        <h2 className={variant === 'card' ? 'kh-side-title' : 'kh-h3'}>{title}</h2>
         {meta}
-      </Card.Header>
-      <Card.Content className="pp-card-body">{children}</Card.Content>
-    </Card>
+      </div>
+      {children}
+    </section>
   )
 }
 
@@ -160,48 +162,6 @@ function ProfileSkeleton() {
   )
 }
 
-function ServiceRow({ service }: { service: ServiceItem }) {
-  const { i18n: ui } = useTranslation()
-  void ui.language
-  const path = servicePath(service)
-  const photo = mediaUrl(service.details?.photos?.[0])
-  const price = formatServicePrice(service)
-  const tags = humanLabels([service.categoryLabel, service.subcategory], [service.categoryId, service.subcategoryId ?? ''])
-  const description = service.description?.trim()
-
-  return (
-    <li className="pp-service">
-      <Link to={path} className="pp-service-media" tabIndex={-1} aria-hidden>
-        {photo ? <img src={photo} alt="" loading="lazy" /> : <ServiceMediaPlaceholder compact />}
-      </Link>
-      <div className="pp-service-body">
-        <div className="pp-service-top">
-          <Link to={path} className="pp-service-title">{service.title}</Link>
-          {price ? <strong className="pp-service-price">{price}</strong> : null}
-        </div>
-        {tags.length ? (
-          <div className="pp-chips is-tight">
-            {tags.map((tag) => (
-              <Chip key={tag} size="sm" variant="soft">
-                <Chip.Label>{tag}</Chip.Label>
-              </Chip>
-            ))}
-          </div>
-        ) : null}
-        {description ? <p className="pp-service-desc">{description}</p> : null}
-        <div className="pp-service-foot">
-          {service.location ? (
-            <span><MapPin size={14} aria-hidden />{service.location}</span>
-          ) : <span />}
-          <Link to={path} className="pp-text-link">
-            {uiText('Shiko shërbimin', 'View service', 'Dienst ansehen')}
-            <ArrowRight size={14} aria-hidden />
-          </Link>
-        </div>
-      </div>
-    </li>
-  )
-}
 
 export default function ProviderProfilePage() {
   const { user } = useAuth()
@@ -228,6 +188,7 @@ export default function ProviderProfilePage() {
   const [schedule, setSchedule] = useState<AvailabilitySlot[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [activeTab, setActiveTab] = useState('rreth')
   const { isLawyerSelected, toggleLawyer } = useCompareLawyers()
   const compared = uid ? isLawyerSelected(uid) : false
 
@@ -289,6 +250,23 @@ export default function ProviderProfilePage() {
   usePageMeta(provider && provider.uid === uid ? { title: provider.name, description: provider.headline || provider.bio } : null)
 
   useEffect(() => {
+    if (loading || !provider) return
+    const ids = ['rreth', 'sherbimet', 'ekspertet', 'verifikimi', 'vleresimet', 'vendndodhja']
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((entry) => entry.isIntersecting)
+        if (visible?.target.id) setActiveTab(visible.target.id)
+      },
+      { rootMargin: '-20% 0px -65% 0px' },
+    )
+    for (const id of ids) {
+      const el = document.getElementById(id)
+      if (el) observer.observe(el)
+    }
+    return () => observer.disconnect()
+  }, [loading, provider])
+
+  useEffect(() => {
     if (!provider?.uid) {
       setSchedule([])
       return
@@ -320,33 +298,33 @@ export default function ProviderProfilePage() {
     urgency: 'flexible',
     contact: 'chat',
   }
-  const cover = mediaUrl(provider?.coverPhoto)
   const gallery = services
     .flatMap((item) => (item.details?.photos || []).map((url) => mediaUrl(url)))
     .filter(Boolean)
     .slice(0, 8)
-  const openDays = useMemo(() => {
-    const groups = new Map<string, AvailabilitySlot[]>()
-    for (const slot of schedule) {
-      if (slot.status !== 'open') continue
-      const key = new Date(slot.startAt).toDateString()
-      const list = groups.get(key) ?? []
-      list.push(slot)
-      groups.set(key, list)
-    }
-    return [...groups.entries()]
-      .sort((a, b) => +new Date(a[1][0].startAt) - +new Date(b[1][0].startAt))
-      .map(([, slots]) => {
-        const date = new Date(slots[0].startAt)
-        return {
-          key: slots[0].id,
-          weekday: date.toLocaleDateString(dateLocale(), { weekday: 'short' }),
-          day: date.getDate(),
-          month: date.toLocaleDateString(dateLocale(), { month: 'short' }),
-          count: slots.length,
-        }
-      })
-  }, [schedule, ui.language])
+
+  // The schedule endpoint returns upcoming slots; show the first four open ones.
+  const nextSlots = schedule
+    .filter((slot) => slot.status === 'open')
+    .sort((x, y) => +new Date(x.startAt) - +new Date(y.startAt))
+    .slice(0, 4)
+    .map((slot) => {
+      const date = new Date(slot.startAt)
+      return {
+        id: slot.id,
+        day: date.toLocaleDateString(dateLocale(ui.language), { weekday: 'short' }),
+        time: date.toLocaleTimeString(dateLocale(ui.language), { hour: '2-digit', minute: '2-digit' }),
+      }
+    })
+
+  const firstConsult = useMemo(() => {
+    const priced = services
+      .filter((service) => typeof service.priceFrom === 'number')
+      .sort((x, y) => (x.priceFrom ?? 0) - (y.priceFrom ?? 0))[0]
+    if (priced?.priceFrom != null) return { price: priced.priceFrom, minutes: priced.durationMinutes }
+    const cardPrice = profile?.priceFrom
+    return cardPrice != null ? { price: cardPrice, minutes: undefined } : null
+  }, [services, profile])
 
   const backFallback = provider
     ? marketplaceLink(provider.role === 'company' ? 'companies' : 'experts').to
@@ -388,11 +366,57 @@ export default function ProviderProfilePage() {
   const education = profile?.education ?? []
   const certifications = profile?.certifications ?? []
 
+  const modes = profile?.modes ?? []
+  const modeText = modes.includes('online') && modes.includes('on_site')
+    ? t('kh.profile.modeBoth')
+    : modes.includes('online') ? t('kh.profile.modeOnline') : modes.includes('on_site') ? t('kh.profile.modeOnSite') : ''
+  const facts = [
+    profile?.yearsOfExperience != null ? { label: t('kh.profile.factsExperience'), value: t('kh.profile.factsYears', { count: profile.yearsOfExperience }) } : null,
+    isCompany && profile?.expertCount ? { label: t('kh.profile.factsTeam'), value: t('kh.profile.factsTeamCount', { count: profile.expertCount }) } : null,
+    pagination.total ? { label: t('kh.profile.factsServices'), value: String(pagination.total) } : null,
+    modeText ? { label: t('kh.profile.factsMode'), value: modeText } : null,
+    provider && provider.ratingCount > 0 ? { label: t('kh.profile.factsRating'), value: `${provider.ratingAverage.toFixed(1)} ★ (${provider.ratingCount})` } : null,
+  ].filter((fact): fact is { label: string; value: string } => Boolean(fact))
+  const isChecked = (value?: string) => value === 'verified' || value === 'approved'
+  const checks = [
+    { key: 'identity', title: t('kh.profile.checkIdentity'), text: t('kh.profile.checkIdentityText'), ok: isChecked(profile?.verification?.identity) },
+    ...(isCompany ? [{ key: 'business', title: t('kh.profile.checkBusiness'), text: t('kh.profile.checkBusinessText'), ok: isChecked(profile?.verification?.business) }] : []),
+    { key: 'qualification', title: t('kh.profile.checkQualification'), text: t('kh.profile.checkQualificationText'), ok: isChecked(profile?.verification?.qualification) },
+  ]
+
+  const profileUrl = provider ? absoluteUrl(providerPath({ uid: provider.uid, name })) : ''
+  useJsonLd('provider', provider ? {
+    '@context': 'https://schema.org',
+    '@type': serviceTypeFor([...(profile?.categories ?? []), ...(profile?.categoryLabels ?? []), ...specialties]),
+    '@id': `${profileUrl}#service`,
+    name,
+    url: profileUrl,
+    ...(photo ? { image: absoluteUrl(mediaUrl(photo) || photo) } : {}),
+    ...(about ? { description: about.slice(0, 300) } : {}),
+    ...(displayLocation ? { address: { '@type': 'PostalAddress', addressLocality: displayLocation, addressCountry: 'XK' } } : {}),
+    ...(languages.length ? { availableLanguage: languages } : {}),
+    ...(firstConsult ? { priceRange: `${formatEuro(firstConsult.price)}+` } : {}),
+    ...(provider.ratingCount > 0 ? {
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: provider.ratingAverage.toFixed(1),
+        reviewCount: provider.ratingCount,
+      },
+    } : {}),
+    isPartOf: { '@id': `${window.location.origin}/#site` },
+  } : null)
+  useJsonLd('breadcrumbs', provider ? breadcrumbList([
+    { name: uiText('Ballina', 'Home', 'Startseite'), path: routePath('home') },
+    { name: isCompany ? uiText('Kompanitë', 'Companies', 'Unternehmen') : uiText('Ekspertët', 'Experts', 'Experten'), path: backFallback },
+    { name },
+  ]) : null)
+
   return (
-    <div className="tt-shell pp-page">
+    <div className="tt-shell pp-page kh-page">
       <SiteNav />
       <main className="pp">
-        <div className="pp-inner">
+        {loading || error ? (
+        <div className="kh-container" style={{ paddingTop: 28, paddingBottom: 64 }}>
           <BackButton fallback={backFallback} />
 
           {loading ? <ProfileSkeleton /> : null}
@@ -409,37 +433,42 @@ export default function ProviderProfilePage() {
             </Card>
           ) : null}
 
+        </div>
+        ) : null}
+
           {!loading && provider ? (
-            <article className="pp-layout">
-              <Card className="pp-card pp-hero">
-                {/* The account's own cover, or its own default design: never a shared image. */}
-                <ProfileCover src={cover} seed={provider.uid} className="pp-cover" />
-                <div className="pp-hero-body has-cover">
-                  <ProfileAvatar
-                    src={photo}
-                    seed={provider.uid}
-                    alt={name}
-                    size="fill"
-                    fit={isCompany ? 'contain' : 'cover'}
-                    className="pp-avatar"
-                  />
-                  <div className="pp-identity">
-                    <div className="pp-name">
-                      <h1>{name}</h1>
-                      {provider.plan === 'pro' ? (
-                        <Chip size="sm" variant="soft" color="accent">
-                          <Chip.Label>Pro</Chip.Label>
-                        </Chip>
-                      ) : null}
+            <article className="kh-profile">
+              <div className="kh-p-head">
+                <div className="kh-container">
+                  <nav className="kh-crumbs" aria-label={uiText('Shtegu i navigimit', 'Breadcrumb', 'Brotkrümel')}>
+                    <ol>
+                      <li><Link to={routePath('home')}>{uiText('Ballina', 'Home', 'Startseite')}</Link></li>
+                      <li><Link to={backFallback}>{isCompany ? uiText('Kompanitë', 'Companies', 'Unternehmen') : uiText('Ekspertët', 'Experts', 'Experten')}</Link></li>
+                      <li aria-current="page">{name}</li>
+                    </ol>
+                  </nav>
+                  <div className="kh-p-id">
+                    <ProfileAvatar
+                      src={photo}
+                      seed={provider.uid}
+                      alt={name}
+                      size="fill"
+                      fit={isCompany ? 'contain' : 'cover'}
+                      className={`kh-p-avatar${isCompany ? ' is-company' : ''}`}
+                    />
+                    <div className="kh-p-txt">
                       {verified ? (
-                        <Chip size="sm" variant="soft" color="success">
-                          <BadgeCheck size={14} aria-hidden />
-                          <Chip.Label>{uiText('I verifikuar', 'Verified', 'Verifiziert')}</Chip.Label>
-                        </Chip>
+                        <span className="kh-verified">
+                          <BadgeCheck size={18} aria-hidden />
+                          {uiText('I verifikuar nga Keshillohu', 'Verified by Keshillohu', 'Von Keshillohu geprüft')}
+                        </span>
                       ) : null}
-                    </div>
-                    <p className="pp-title">{title}</p>
-                    <ul className="pp-meta">
+                      <h1>
+                        {name}
+                        {provider.plan === 'pro' ? <span className="kh-p-pro">Pro</span> : null}
+                      </h1>
+                      <p className="kh-p-what">{title}</p>
+                      <ul className="pp-meta kh-meta-row">
                       <li>
                         {isCompany ? <Building2 size={15} aria-hidden /> : <Briefcase size={15} aria-hidden />}
                         {isCompany ? uiText('Kompani', 'Company', 'Unternehmen') : uiText('Ekspert', 'Expert', 'Experte')}
@@ -469,21 +498,83 @@ export default function ProviderProfilePage() {
                         <AiTrustBadge providerUid={provider.uid} providerName={name} compact />
                       </li>
                     </ul>
+                      {specialties.length ? (
+                        <div className="kh-p-tags">
+                          {specialties.map((item) => (
+                            <span key={item} className="kh-tag">{item}</span>
+                          ))}
+                        </div>
+                      ) : null}
+                    </div>
                   </div>
-                  <div className="pp-hero-actions">
+                </div>
+              </div>
+
+              <nav className="kh-subnav" aria-label={uiText('Seksionet', 'Sections', 'Abschnitte')}>
+                <div className="kh-container">
+                  <a href="#rreth" aria-current={activeTab === 'rreth' ? 'true' : undefined}>{t('kh.profile.overview')}</a>
+                  <a href="#sherbimet" aria-current={activeTab === 'sherbimet' ? 'true' : undefined}>{t('kh.profile.services')}</a>
+                  {experts.length > 0 ? <a href="#ekspertet" aria-current={activeTab === 'ekspertet' ? 'true' : undefined}>{t('kh.profile.team')}</a> : null}
+                  <a href="#verifikimi" aria-current={activeTab === 'verifikimi' ? 'true' : undefined}>{t('kh.profile.verified')}</a>
+                  <a href="#vleresimet" aria-current={activeTab === 'vleresimet' ? 'true' : undefined}>{t('kh.profile.reviews')}</a>
+                  <a href="#vendndodhja" aria-current={activeTab === 'vendndodhja' ? 'true' : undefined}>{t('kh.profile.location')}</a>
+                </div>
+              </nav>
+
+              <div className="kh-container">
+                <AiTrustBadge
+                  providerUid={provider.uid}
+                  providerName={name}
+                  className="pp-ai-trust-banner"
+                />
+
+                {user?.uid && provider?.uid && user.uid === provider.uid ? (
+                  <AiTrustRecommendationsCard
+                    providerUid={provider.uid}
+                    isCompany={isCompany}
+                    className="pp-ai-recs-owner"
+                  />
+                ) : null}
+
+                <div className="kh-layout">
+                  <aside className="kh-side">
+                    <div className="kh-card kh-book">
+                      {firstConsult ? (
+                        <div className="kh-book-price">
+                          <span>
+                            {t('kh.profile.firstConsult')}
+                            {firstConsult.minutes ? ` · ${firstConsult.minutes} Min.` : ''}
+                          </span>
+                          <strong>{formatEuro(firstConsult.price)}</strong>
+                        </div>
+                      ) : null}
+                      <p className="kh-book-title">{t('kh.profile.nextSlots')}</p>
+                      {nextSlots.length === 0 ? (
+                        <p className="kh-book-empty">{t('kh.profile.noSlots')}</p>
+                      ) : (
+                        <div className="kh-slots">
+                          {nextSlots.map((slot) => (
+                            <span key={slot.id} className="kh-slot">
+                              {slot.day}
+                              <b>{slot.time}</b>
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                      <div className="kh-book-actions">
                     <SendRequestButton
                       providerUid={provider.uid}
                       providerName={provider.name}
                       intake={intakeDefaults}
                       compact
-                      ctaLabel={uiText('Cakto takim', 'Book a meeting', 'Termin buchen')}
+                      ctaLabel={t('kh.profile.request')}
                       guestLabel={uiText('Hyr për takim', 'Log in to book', 'Anmelden zum Buchen')}
                     />
                     <StartChatButton
                       providerUid={provider.uid}
                       providerName={provider.name}
                       hideGuestHint
-                      label={uiText('Dërgo mesazh', 'Send a message', 'Nachricht senden')}
+                      label={t('kh.profile.message')}
                       className="pp-chat-btn"
                     />
                     <Tooltip delay={300}>
@@ -514,55 +605,92 @@ export default function ProviderProfilePage() {
                       </Button>
                       <Tooltip.Content placement="bottom">{uiText('Ndaj profilin', 'Share profile', 'Profil teilen')}</Tooltip.Content>
                     </Tooltip>
-                  </div>
-                </div>
-              </Card>
+                      </div>
+                      <div className="kh-assure">
+                        <span><Check size={18} aria-hidden />{t('kh.profile.assure1')}</span>
+                        <span><Check size={18} aria-hidden />{t('kh.profile.assure2')}</span>
+                        <span><Check size={18} aria-hidden />{t('kh.profile.assure3')}</span>
+                      </div>
+                    </div>
 
-              <AiTrustBadge
-                providerUid={provider.uid}
-                providerName={name}
-                className="pp-ai-trust-banner"
-              />
 
-              {user?.uid && provider?.uid && user.uid === provider.uid ? (
-                <AiTrustRecommendationsCard
-                  providerUid={provider.uid}
-                  isCompany={isCompany}
-                  className="pp-ai-recs-owner"
-                />
-              ) : null}
 
-              <div className="pp-grid">
-                <div className="pp-main">
-                  <Section title={isCompany ? uiText('Rreth nesh', 'About us', 'Über uns') : uiText('Rreth meje', 'About me', 'Über mich')}>
+                  {languages.length ? (
+                    <Section variant="card" title={uiText('Gjuhët', 'Languages', 'Sprachen')}>
+                      <div className="pp-chips">
+                        {languages.map((language) => (
+                          <Chip key={language} variant="soft">
+                            <Chip.Label>{language}</Chip.Label>
+                          </Chip>
+                        ))}
+                      </div>
+                    </Section>
+                  ) : null}
+
+                  {socialEntries.length ? (
+                    <Section variant="card" title={uiText('Rrjetet sociale', 'Social networks', 'Soziale Netzwerke')}>
+                      <ul className="pp-social">
+                        {socialEntries.map(([key, url]) => (
+                          <li key={key}>
+                            <a href={externalHref(url)} target="_blank" rel="noopener noreferrer" aria-label={SOCIAL_LINK_LABELS[key]}>
+                              <SocialIcon name={key} size={17} />
+                              <span>{SOCIAL_LINK_LABELS[key]}</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </Section>
+                  ) : null}
+                  </aside>
+
+                  <div className="kh-main pp-main">
+                  <Section id="rreth" title={isCompany ? uiText('Rreth nesh', 'About us', 'Über uns') : uiText('Rreth meje', 'About me', 'Über mich')}>
                     {about ? (
                       <p className="pp-about">{about}</p>
                     ) : (
                       <p className="pp-muted">{uiText('Ofruesi nuk ka shtuar ende një përshkrim.', 'The provider has not added a description yet.', 'Der Anbieter hat noch keine Beschreibung hinzugefügt.')}</p>
                     )}
-                    {specialties.length ? (
-                      <div className="pp-subsection">
-                        <h3>{isCompany ? uiText('Fushat e shërbimit', 'Service areas', 'Leistungsbereiche') : uiText('Specializimet', 'Specialties', 'Spezialgebiete')}</h3>
-                        <div className="pp-chips">
-                          {specialties.map((item) => (
-                            <Chip key={item} variant="soft" color="accent">
-                              <Chip.Label>{item}</Chip.Label>
-                            </Chip>
-                          ))}
-                        </div>
-                      </div>
+                    {facts.length > 0 ? (
+                      <dl className="kh-facts">
+                        {facts.map((fact) => (
+                          <div key={fact.label}>
+                            <dt>{fact.label}</dt>
+                            <dd>{fact.value}</dd>
+                          </div>
+                        ))}
+                      </dl>
                     ) : null}
                   </Section>
 
                   <Section
-                    title={uiText('Shërbimet', 'Services', 'Dienste')}
+                    title={t('kh.profile.services')}
                     id="sherbimet"
                     meta={services.length ? <span className="pp-card-meta">{pagination.total}</span> : null}
                   >
                     {services.length ? (
-                      <ul className="pp-services">
-                        {services.map((service) => <ServiceRow key={service.id} service={service} />)}
-                      </ul>
+                      <>
+                        <table className="kh-price-table">
+                          <thead>
+                            <tr>
+                              <th>{t('kh.profile.svc')}</th>
+                              <th>{t('kh.profile.price')}</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {services.map((service) => (
+                              <tr key={service.id}>
+                                <td>
+                                  <Link className="kh-svc" to={servicePath(service)}>{service.title}</Link>
+                                  {service.description ? <div className="kh-svc-desc">{service.description}</div> : null}
+                                  {service.durationMinutes ? <div className="kh-svc-meta">{service.durationMinutes} Min.</div> : null}
+                                </td>
+                                <td>{formatServicePrice(service)}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                        <p className="kh-small kh-muted kh-table-note">{t('kh.profile.priceNote')}</p>
+                      </>
                     ) : (
                       <p className="pp-muted">{uiText('Ky ofrues nuk ka ende shërbime të publikuara.', 'This provider has no published services yet.', 'Dieser Anbieter hat noch keine veröffentlichten Dienste.')}</p>
                     )}
@@ -627,8 +755,8 @@ export default function ProviderProfilePage() {
                   ) : null}
 
                   {experts.length > 0 ? (
-                    <Section title={uiText('Ekspertët', 'Experts', 'Experten')} meta={<span className="pp-card-meta">{expertsPagination.total}</span>}>
-                      <ul className="pp-experts">
+                    <Section id="ekspertet" title={t('kh.profile.team')} meta={<span className="pp-card-meta">{expertsPagination.total}</span>}>
+                      <ul className="pp-experts kh-team">
                         {experts.map((expert) => (
                           <li key={expert.uid}>
                             <Link to={providerPath(expert)} className="pp-person">
@@ -672,8 +800,22 @@ export default function ProviderProfilePage() {
                     </Section>
                   ) : null}
 
-                  <Card className="pp-card pp-reviews">
-                    <Card.Content className="pp-card-body">
+                  <Section id="verifikimi" title={t('kh.profile.verifiedTitle')}>
+                    <ul className="kh-checklist">
+                      {checks.map((check) => (
+                        <li key={check.key} className={check.ok ? 'is-ok' : 'is-pending'}>
+                          {check.ok ? <Check size={18} aria-hidden /> : <Clock3 size={18} aria-hidden />}
+                          <div>
+                            <strong>{check.title}</strong>
+                            <span>{check.ok ? check.text : t('kh.profile.checkPending')}</span>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="kh-small kh-table-note"><Link to={routePath('howItWorks')}>{t('kh.profile.howWeCheck')}</Link></p>
+                  </Section>
+
+                  <section className="kh-block pp-reviews" id="vleresimet">
                       <ProviderReviews
                         providerUid={provider.uid}
                         providerName={provider.name}
@@ -687,14 +829,23 @@ export default function ProviderProfilePage() {
                           )
                         }}
                       />
-                    </Card.Content>
-                  </Card>
-                </div>
+                  </section>
 
-                <aside className="pp-side">
-                  {phone || email || website ? (
-                    <Section title={uiText('Kontakt', 'Contact', 'Kontakt')}>
-                      <ul className="pp-contact">
+                  <Section id="vendndodhja" title={t('kh.profile.locationTitle')}>
+                    <div className="kh-location-grid">
+                      <div className="kh-map" role="img" aria-label={displayLocation || name}>
+                        <MapPin size={28} aria-hidden />
+                      </div>
+                      <div className="kh-location-info">
+                        <p className="kh-location-name">{name}</p>
+                        {displayLocation ? <p className="kh-muted">{displayLocation}</p> : null}
+                        {modeText ? (
+                          <>
+                            <p className="kh-location-name">{t('kh.profile.reachable')}</p>
+                            <p className="kh-muted">{modeText}</p>
+                          </>
+                        ) : null}
+                        <ul className="pp-contact">
                         {phone ? (
                           <li>
                             <a href={`tel:${phone.replace(/\s+/g, '')}`}>
@@ -720,66 +871,14 @@ export default function ProviderProfilePage() {
                           </li>
                         ) : null}
                       </ul>
-                    </Section>
-                  ) : null}
-
-                  <Section title={uiText('Disponueshmëria', 'Availability', 'Verfügbarkeit')}>
-                    {openDays.length === 0 ? (
-                      <p className="pp-muted">{uiText('Nuk ka orë të hapura për momentin.', 'No open hours right now.', 'Gerade keine freien Stunden.')}</p>
-                    ) : (
-                      <>
-                        <div className="pp-days">
-                          {openDays.map((day) => (
-                            <div key={day.key} className="pp-day">
-                              <span>{day.weekday}</span>
-                              <strong>{day.day}</strong>
-                              <span>{day.month}</span>
-                              <small>{day.count} {uiText('orë', 'hours', 'Std.')}</small>
-                            </div>
-                          ))}
-                        </div>
-                        {openDays.length > 6 ? (
-                          <p className="pp-muted pp-days-more">
-                            <CalendarDays size={14} aria-hidden />
-                            {uiText(`+${openDays.length - 6} ditë të tjera me orë të lira`, `+${openDays.length - 6} more days with free hours`, `+${openDays.length - 6} weitere Tage mit freien Stunden`)}
-                          </p>
-                        ) : null}
-                      </>
-                    )}
-                  </Section>
-
-                  {languages.length ? (
-                    <Section title={uiText('Gjuhët', 'Languages', 'Sprachen')}>
-                      <div className="pp-chips">
-                        {languages.map((language) => (
-                          <Chip key={language} variant="soft">
-                            <Chip.Label>{language}</Chip.Label>
-                          </Chip>
-                        ))}
                       </div>
-                    </Section>
-                  ) : null}
-
-                  {socialEntries.length ? (
-                    <Section title={uiText('Rrjetet sociale', 'Social networks', 'Soziale Netzwerke')}>
-                      <ul className="pp-social">
-                        {socialEntries.map(([key, url]) => (
-                          <li key={key}>
-                            <a href={externalHref(url)} target="_blank" rel="noopener noreferrer" aria-label={SOCIAL_LINK_LABELS[key]}>
-                              <SocialIcon name={key} size={17} />
-                              <span>{SOCIAL_LINK_LABELS[key]}</span>
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                        <KeshillaPagination pagination={schedulePaging.pagination} onPageChange={schedulePaging.setPage} />
-                    </Section>
-                  ) : null}
-                </aside>
+                    </div>
+                  </Section>
+                  </div>
+                </div>
               </div>
             </article>
           ) : null}
-        </div>
       </main>
       <SiteFooter />
     </div>

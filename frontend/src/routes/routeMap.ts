@@ -21,6 +21,9 @@ export type RouteKey =
   | 'services'
   | 'experts'
   | 'companies'
+  | 'professions'
+  | 'guides'
+  | 'guideDetail'
   | 'serviceDetail'
   | 'provider'
   | 'compare'
@@ -57,6 +60,9 @@ export const ROUTES: Record<RouteKey, RouteDefinition> = {
   services: { paths: { sq: '/sherbime', en: '/services', de: '/dienstleistungen' }, seo: 'translated', canonicalParams: ['page'] },
   experts: { paths: { sq: '/eksperte', en: '/experts', de: '/experten' }, seo: 'translated', canonicalParams: ['page'] },
   companies: { paths: { sq: '/kompani', en: '/companies', de: '/unternehmen' }, seo: 'translated', canonicalParams: ['page'] },
+  professions: { paths: { sq: '/profesionet', en: '/professions', de: '/berufe' }, seo: 'translated' },
+  guides: { paths: { sq: '/udhezues', en: '/guides', de: '/ratgeber' }, seo: 'translated' },
+  guideDetail: { paths: { sq: '/udhezues/:slug', en: '/guides/:slug', de: '/ratgeber/:slug' }, seo: 'translated' },
   serviceDetail: { paths: { sq: '/sherbime/:slug', en: '/services/:slug', de: '/dienstleistungen/:slug' }, seo: 'sq-content' },
   provider: { paths: { sq: '/ofrues/:slug', en: '/providers/:slug', de: '/anbieter/:slug' }, seo: 'sq-content' },
   compare: { paths: { sq: '/krahaso', en: '/compare', de: '/vergleich' }, seo: 'translated' },
@@ -338,11 +344,30 @@ export function sitemapXml(origin: string) {
   ].join('\n')
 }
 
+/** AI assistants' crawlers are welcome (brief ch. 08.1); a named group replaces `*`, so it repeats the disallows. */
+const AI_CRAWLERS = [
+  'GPTBot',
+  'OAI-SearchBot',
+  'ClaudeBot',
+  'Claude-SearchBot',
+  'PerplexityBot',
+  'Google-Extended',
+  'Applebot-Extended',
+]
+
 export function robotsTxt(origin: string | null) {
+  // Login and register in every language, the API and the private dashboards stay out of search.
+  const authPaths = (['login', 'register'] as const).flatMap((key) => LOCALES.map((locale) => localizedPath(key, locale)))
+  const disallow = ['/api/', ...new Set(authPaths), '/dashboard'].map((path) => `Disallow: ${path}`)
   return [
     'User-agent: *',
     'Allow: /',
-    'Disallow: /dashboard',
+    ...disallow,
+    '',
+    '# AI assistants and search crawlers are explicitly welcome',
+    ...AI_CRAWLERS.map((bot) => `User-agent: ${bot}`),
+    'Allow: /',
+    ...disallow,
     ...(origin ? ['', `Sitemap: ${origin}/sitemap.xml`] : []),
     '',
   ].join('\n')

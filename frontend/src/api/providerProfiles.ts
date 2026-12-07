@@ -165,6 +165,10 @@ export type MarketplaceProvider = {
   ratingCount: number
   expertCount?: number
   serviceCount: number
+  /** Cheapest published service price in EUR (from the backend card). */
+  priceFrom?: number
+  /** ISO time of the next open appointment slot. */
+  nextSlotAt?: string
   publicPhone?: string
   publicEmail?: string
   website?: string

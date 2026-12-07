@@ -5,7 +5,7 @@ import { LOCALE_TAG, LOCALES, matchLocalizedPath, seoLinks } from './routeMap'
 import { PageMetaContext, type PageMetaOverride } from './pageMeta'
 
 const SEO_ATTR = 'data-kk-seo'
-const DESCRIPTION_LIMIT = 160
+const DESCRIPTION_LIMIT = 155
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string | null) {
   let tag = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`)

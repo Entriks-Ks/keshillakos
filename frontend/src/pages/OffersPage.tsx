@@ -1,25 +1,20 @@
 import KeshillaPagination from '../components/KeshillaPagination'
 import { emptyPagination, type PaginationMeta } from '../api/pagination'
-import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button, SearchField, Tabs, ToggleButton } from '@heroui/react'
 import {
   AlertCircle,
-  ArrowRight,
-  ArrowUpDown,
   BadgeCheck,
   BriefcaseBusiness,
   Building2,
-  ChevronDown,
-  Scale,
   SearchX,
   SlidersHorizontal,
   Star,
   UserRound,
   X,
   type LucideIcon,
-  Tag,
 } from 'lucide-react'
 import { BottomSheet, BottomSheetBody, BottomSheetFooter, BottomSheetHeader } from '../components/BottomSheet'
 import {
@@ -33,42 +28,30 @@ import { fetchActiveServices, type ServiceItem } from '../api/services'
 import CompanyCard from '../components/CompanyCard'
 import ExpertCard, { DirectoryExpertCard } from '../components/ExpertCard'
 import LocationSelector from '../components/LocationSelector'
+import { fetchCities, fetchCountries, type LocationSelection } from '../api/locations'
 import { CardSkeleton } from '../components/ProviderCardParts'
 import ServiceOfferCard from '../components/ServiceOfferCard'
 import SiteFooter from '../components/SiteFooter'
 import SiteNav from '../components/SiteNav'
 import { useCatalogOptions } from '../hooks/useCatalogOptions'
 import { useSavedLocation } from '../hooks/useSavedLocation'
-import { isProviderVerified } from '../components/providerCardUtils'
 import { catalogLanguage } from '../i18n'
-import { humanLabels } from '../utils/displayLabels'
 import { getErrorMessage } from '../utils/errors'
 import { withCategoryLabels } from '../utils/marketplaceProvider'
-import { providerPath, servicePath } from '../utils/publicPaths'
-import { KEEP_SCROLL_STATE, localeOfPath, localizedPath, routePath } from '../routes/routeMap'
+import { GUIDES } from '../data/guides'
+import { KEEP_SCROLL_STATE, localeOfPath, localizedPath, routePath, type Locale } from '../routes/routeMap'
+import { absoluteUrl, breadcrumbList, useJsonLd } from '../routes/jsonLd'
+import { providerPath } from '../utils/publicPaths'
 import {
-  formatServicePrice,
-  isVerified,
   type DeliveryFilter,
   type MarketplaceFilters,
   type MarketplaceSort,
   type MarketplaceTab,
   type VerificationFilter,
 } from '../utils/serviceDiscovery'
-import { CountUp, OfferDeck, SearchHints, type DeckItem } from './OffersShowcase'
+import { CountUp } from './OffersShowcase'
 import './OffersPage.css'
-
-const DECK_SIZE = 5
-
-/** Moves the cursor spotlight on whichever result card is under the mouse. */
-function trackSpotlight(event: PointerEvent<HTMLElement>) {
-  if (event.pointerType !== 'mouse') return
-  const card = (event.target as HTMLElement).closest<HTMLElement>('.pc-card')
-  if (!card) return
-  const rect = card.getBoundingClientRect()
-  card.style.setProperty('--mx', `${Math.round(event.clientX - rect.left)}px`)
-  card.style.setProperty('--my', `${Math.round(event.clientY - rect.top)}px`)
-}
+import '../styles/keshillohu-listing.css'
 
 const SORT_OPTIONS: Array<{ id: MarketplaceSort; label: string }> = [
   { id: 'relevance', label: 'offers.relevance' },
@@ -146,6 +129,7 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
   const namesLang = catalogLanguage(i18n.language)
   const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
+  const locale: Locale = localeOfPath(location.pathname) ?? (i18n.language === 'en' || i18n.language === 'de' ? i18n.language : 'sq')
   const navigate = useNavigate()
   const { languages } = useCatalogOptions()
   const [providers, setProviders] = useState<MarketplaceProvider[]>([])
@@ -190,6 +174,23 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
   const [showAllCategories, setShowAllCategories] = useState(false)
   const { selectedLocation, changeLocation, locationLoading, locationSaving, locationError } = useSavedLocation()
   const cityId = selectedLocation?.city._id
+  const [allCities, setAllCities] = useState<LocationSelection[]>([])
+  useEffect(() => {
+    const controller = new AbortController()
+    fetchCountries(controller.signal)
+      .then(async (countries) => {
+        const active = countries.filter((country) => country.isActive).sort((x, y) => x.order - y.order)
+        const groups = await Promise.all(active.map(async (country) => ({ country, cities: await fetchCities(country.slug, controller.signal) })))
+        if (controller.signal.aborted) return
+        setAllCities(groups.flatMap(({ country, cities }) => cities
+          .filter((city) => city.isActive)
+          .sort((x, y) => x.order - y.order)
+          .map((city) => ({ city, country }))))
+      })
+      .catch(() => { /* The city links are optional. */ })
+    return () => controller.abort()
+  }, [])
+  const otherCities = allCities.filter((item) => item.city._id !== selectedLocation?.city._id).slice(0, 8)
   const cityName = selectedLocation?.city.name.sq
 
   const selectedCategory = useMemo(
@@ -377,60 +378,6 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
   const filteredCompanies = labeledProviders.filter((provider) => provider.providerType === 'business')
   const filteredServices = services
 
-  const deckItems = useMemo<DeckItem[]>(() => {
-    if (tab === 'services') {
-      return services.slice(0, DECK_SIZE).map((service) => {
-        const owner = service.provider
-        const listed = providersByUid.get(owner?.uid || service.providerUid)
-        const company = owner?.providerType === 'business' || owner?.role === 'company'
-        const seed = owner?.uid || service.providerUid
-        return {
-          id: service.id,
-          href: servicePath(service),
-          kind: 'services' as const,
-          title: service.title,
-          subtitle: humanLabels(
-            [service.categoryLabel || service.category, service.subcategory],
-            [service.categoryId, service.category, service.subcategoryId].filter(Boolean) as string[],
-          ).join(' › ') || undefined,
-          price: formatServicePrice(service),
-          location: service.location || listed?.location || owner?.location,
-          online: (service.details?.deliveryModes ?? []).includes('online'),
-          verified: isVerified(owner),
-          rating: {
-            average: listed?.ratingAverage ?? owner?.ratingAverage ?? 0,
-            count: listed?.ratingCount ?? owner?.ratingCount ?? 0,
-          },
-          owner: {
-            name: listed?.name || owner?.name || service.providerName,
-            photo: listed?.photoUrl || owner?.profilePhoto,
-            seed,
-            company,
-          },
-        }
-      })
-    }
-    const kind = tab
-    return labeledProviders
-      .filter((provider) => provider.providerType === (kind === 'experts' ? 'individual' : 'business'))
-      .slice(0, DECK_SIZE)
-      .map((provider) => {
-        const company = provider.providerType === 'business'
-        const specialties = humanLabels([...provider.specializations, ...provider.categoryLabels], provider.categories)
-        return {
-          id: provider.id,
-          href: providerPath(provider),
-          kind,
-          title: provider.name,
-          subtitle: (company ? '' : provider.title?.trim()) || specialties[0] || undefined,
-          location: provider.location,
-          online: provider.modes.includes('online'),
-          verified: isProviderVerified(provider),
-          rating: { average: provider.ratingAverage ?? 0, count: provider.ratingCount ?? 0 },
-          avatar: { photo: provider.photoUrl, seed: provider.uid, company },
-        }
-      })
-  }, [tab, services, providersByUid, labeledProviders])
 
   const loading = tab === 'services' ? servicesLoading : providersLoading
   const error = tab === 'services' ? servicesError : providersError
@@ -446,8 +393,6 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
     empty: t(`offers.empty${offerKey}`),
     error: t(`offers.error${offerKey}`),
   }
-  const hintList: unknown = t(`offers.hints${offerKey}`, { returnObjects: true })
-  const searchHints = Array.isArray(hintList) ? hintList.filter((item): item is string => typeof item === 'string') : []
   const resultLabel = tab === 'companies'
     ? t('offers.nounCompany')
     : resultCount === 1
@@ -693,76 +638,54 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
     return filteredCompanies.map((provider) => <CompanyCard key={provider.id} provider={provider} />)
   }
 
-  const sortSelect = (
-    <label className="of-sort">
-      <ArrowUpDown size={15} aria-hidden />
-      <select
-        value={sort}
-        onChange={(e) => setSort(e.target.value as MarketplaceSort)}
-        aria-label={t('offers.sort')}
-      >
-        {SORT_OPTIONS.map((item) => (
-          <option key={item.id} value={item.id}>{t(item.label)}</option>
-        ))}
-      </select>
-      <ChevronDown size={15} aria-hidden className="of-sort-caret" />
-    </label>
-  )
+
+  useJsonLd('breadcrumbs', breadcrumbList([
+    { name: t('kh.listing.home'), path: routePath('home') },
+    ...(selectedCategory
+      ? [{ name: t('offers.title'), path: routePath(tab) }, { name: catalogLabel(selectedCategory, namesLang) }]
+      : [{ name: t('offers.title') }]),
+  ]))
+  const listedProviders = tab === 'experts' ? filteredExperts : tab === 'companies' ? filteredCompanies : []
+  useJsonLd('list', !loading && listedProviders.length > 0 ? {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: selectedCategory ? catalogLabel(selectedCategory, namesLang) : t('offers.title'),
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: listedProviders.map((provider, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        url: absoluteUrl(providerPath(provider)),
+        name: provider.name,
+      })),
+    },
+  } : null)
 
   return (
-    <div className="tt-shell of-marketplace">
+    <div className="tt-shell of-marketplace kh-page kh-listing">
       <SiteNav />
 
       <main className="of-page">
         <Tabs selectedKey={tab} onSelectionChange={onTabChange} className="of-tabs">
-          <header className="of-head">
-            {/* Background layers are clipped here so the command bar itself can overhang the edge */}
-            <div className="of-head-bg" aria-hidden>
-              <span className="of-head-orb of-head-orb--a" />
-              <span className="of-head-orb of-head-orb--b" />
-            </div>
-            <div className="of-inner of-head-inner">
-              <div className="of-head-top">
-                <div className="of-head-copy">
-                  <span className="of-kicker">
-                    <Tag size={14} aria-hidden />
-                    {t('offers.kicker')}
-                  </span>
-                  <h1 id="offers-heading">{t('offers.title')}</h1>
-                  <p className="of-lead">{t('offers.lead')}</p>
-                  {categories.length > 0 ? (
-                    <div className="of-head-cats" role="group" aria-label={t('offers.category')}>
-                      {categories.slice(0, 6).map((category) => {
-                        const active = selectedCategory?._id === category._id
-                        return (
-                          <button
-                            key={category._id}
-                            type="button"
-                            className={`of-head-cat${active ? ' is-active' : ''}`}
-                            aria-pressed={active}
-                            onClick={() => selectCategory(active ? 'all' : category._id)}
-                          >
-                            <span className="of-head-cat-dot" aria-hidden />
-                            {catalogLabel(category, namesLang)}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  ) : null}
-                </div>
-                <Link to={routePath('compare')} className="of-compare-card">
-                  <span className="of-compare-icon" aria-hidden>
-                    <Scale size={18} />
-                  </span>
-                  <span className="of-compare-copy">
-                    <span>{t('offers.compareKicker')}</span>
-                    <strong>{t('offers.compareCta')}</strong>
-                  </span>
-                  <ArrowRight size={18} aria-hidden className="of-compare-arrow" />
-                </Link>
-                <OfferDeck items={deckItems} />
-              </div>
-
+          <header className="of-head kh-l-head">
+            <div className="kh-container">
+              <nav className="kh-crumbs" aria-label={t('kh.listing.crumbs')}>
+                <ol>
+                  <li><Link to={routePath('home')}>{t('kh.listing.home')}</Link></li>
+                  {selectedCategory ? (
+                    <>
+                      <li><Link to={routePath(tab)}>{t('offers.title')}</Link></li>
+                      <li aria-current="page">{catalogLabel(selectedCategory, namesLang)}</li>
+                    </>
+                  ) : (
+                    <li aria-current="page">{t('offers.title')}</li>
+                  )}
+                </ol>
+              </nav>
+              <h1 id="offers-heading">
+                {selectedCategory ? catalogLabel(selectedCategory, namesLang) : t('offers.title')}
+              </h1>
+              <p className="kh-l-intro">{t('offers.lead')}</p>
               <div className="of-controls">
                 <Tabs.ListContainer className="of-tabs-bar">
                   <Tabs.List aria-label={t('offers.kinds')}>
@@ -779,7 +702,7 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
                   </Tabs.List>
                 </Tabs.ListContainer>
 
-                <div className={`of-search${query ? '' : ' has-hints'}`} role="search">
+                <div className="of-search" role="search">
                   <SearchField
                     aria-label={t('offers.search')}
                     value={query}
@@ -792,9 +715,6 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
                       <SearchField.Input placeholder={copy.placeholder} />
                       <SearchField.ClearButton aria-label={t('offers.clearSearch')} />
                     </SearchField.Group>
-                    {!query && searchHints.length > 0 ? (
-                      <SearchHints prefix={t('offers.hintPrefix')} phrases={searchHints} />
-                    ) : null}
                   </SearchField>
                   <div className="of-search-location">
                     <LocationSelector
@@ -811,44 +731,98 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
                   </Button>
                 </div>
               </div>
+
+              <div className="kh-filters" role="group" aria-label={t('offers.filters')}>
+                <div className="kh-seg" role="group" aria-label={t('offers.delivery')}>
+                  {([
+                    ['all', t('kh.listing2.all')],
+                    ['physical', t('kh.listing2.onSite')],
+                    ['online', t('kh.listing2.online')],
+                  ] as const).map(([value, label]) => (
+                    <button key={value} type="button" aria-pressed={delivery === value} onClick={() => setDelivery(value)}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                {categories.length > 0 ? (
+                  <label className="kh-sel">
+                    <span>{t('kh.listing2.topic')}</span>
+                    <select value={selectedCategory?._id ?? 'all'} onChange={(e) => selectCategory(e.target.value)}>
+                      <option value="all">{t('kh.listing2.allTopics')}</option>
+                      {categories.map((category) => (
+                        <option key={category._id} value={category._id}>{catalogLabel(category, namesLang)}</option>
+                      ))}
+                    </select>
+                  </label>
+                ) : null}
+                {selectedCategory && subcategories.length > 0 ? (
+                  <label className="kh-sel">
+                    <span>{t('offers.subcategory')}</span>
+                    <select value={subcategoryId} onChange={(e) => setSubcategoryId(e.target.value)}>
+                      <option value="all">{t('offers.all')}</option>
+                      {subcategories.map((subcategory) => (
+                        <option key={subcategory._id} value={subcategory._id}>{catalogLabel(subcategory, namesLang)}</option>
+                      ))}
+                    </select>
+                  </label>
+                ) : null}
+                {languages.length > 0 ? (
+                  <label className="kh-sel">
+                    <span>{t('kh.listing2.language')}</span>
+                    <select value={language} onChange={(e) => setLanguage(e.target.value)}>
+                      <option value="all">{t('kh.listing2.all')}</option>
+                      {languages.map((item) => (
+                        <option key={item.id} value={item.value}>{item.label}</option>
+                      ))}
+                    </select>
+                  </label>
+                ) : null}
+                <label className="kh-sel">
+                  <span>{t('kh.listing2.rating')}</span>
+                  <select value={minRating} onChange={(e) => setMinRating(e.target.value)}>
+                    {RATING_FILTERS.map((item) => (
+                      <option key={item.id || 'all'} value={item.id}>{item.id ? t(item.label) : t('kh.listing2.anyRating')}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="kh-chk">
+                  <input
+                    type="checkbox"
+                    checked={verification === 'verified'}
+                    onChange={(e) => setVerification(e.target.checked ? 'verified' : 'all')}
+                  />
+                  {t('kh.listing2.verifiedOnly')}
+                </label>
+                <label className="kh-sel kh-sel-sort">
+                  <span>{t('kh.listing2.sort')}</span>
+                  <select value={sort} onChange={(e) => setSort(e.target.value as MarketplaceSort)}>
+                    {SORT_OPTIONS.map((item) => (
+                      <option key={item.id} value={item.id}>{t(item.label)}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
             </div>
           </header>
 
           <div className="of-inner of-body">
             <div className="of-layout">
-              <aside className="of-sidebar" aria-label={t('offers.filters')}>
-                <div className="of-sidebar-card">
-                  <div className="of-sidebar-head">
-                    <h2>
-                      <span className="of-sidebar-icon" aria-hidden>
-                        <SlidersHorizontal size={15} />
-                      </span>
-                      {t('offers.filters')}
-                    </h2>
-                    {hasActiveFilters ? (
-                      <button type="button" className="of-link-btn" onClick={clearFilters}>
-                        {t('offers.clear')}
-                      </button>
-                    ) : null}
-                  </div>
-                  {filterSections}
-                </div>
-              </aside>
 
-              <div className="of-results" onPointerMove={trackSpotlight}>
+              <div className="of-results">
                 {searchParams.get('approx') === '1' ? (
                   <p className="of-approx" role="status">{t('site.offers.approx')}</p>
                 ) : null}
-                <div className="of-results-head">
+                <div className="of-results-head kh-count">
                   <p className="of-count" aria-live="polite">
                     {loading ? t('offers.searching') : (
                       <>
-                        <strong><CountUp value={resultCount} /></strong> {resultLabel}
+                        <strong><CountUp value={resultCount} /> {resultLabel}</strong>
                         {cityName ? ` ${t('offers.inCity', { city: cityName })}` : ''}
+                        <span className="kh-muted"> · {t('kh.listing2.sortedBy', { sort: t(SORT_OPTIONS.find((item) => item.id === sort)?.label ?? '') })}</span>
                       </>
                     )}
                   </p>
-                  {sortSelect}
+                  <Link to={routePath('howItWorks')} className="kh-small">{t('kh.listing2.howSort')}</Link>
                 </div>
 
                 {hasActiveFilters ? (
@@ -879,7 +853,52 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
                   </Tabs.Panel>
                 ))}
                 {!loading && !error ? <KeshillaPagination pagination={pagination} onPageChange={changePage} /> : null}
+
+                <section className="kh-faq">
+                  <h2 className="kh-h3">{t('kh.listing2.faqTitle', { topic: (selectedCategory ? catalogLabel(selectedCategory, namesLang) : t('offers.title')) })}</h2>
+                  {[1, 2, 3, 4].map((n) => (
+                    <details key={n} open={n === 1}>
+                      <summary>{t(`kh.listing2.faq${n}q`)}</summary>
+                      <p>{t(`kh.listing2.faq${n}a`)}</p>
+                    </details>
+                  ))}
+                </section>
+
+                {otherCities.length > 0 ? (
+                  <section className="kh-near">
+                    <h2 className="kh-h3">{t('kh.listing2.citiesTitle', { topic: (selectedCategory ? catalogLabel(selectedCategory, namesLang) : t('offers.title')) })}</h2>
+                    <div className="kh-near-list">
+                      {otherCities.map((item) => (
+                        <button key={item.city._id} type="button" className="kh-tag" onClick={() => { void changeLocation(item); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>
+                          {item.city.name[namesLang] || item.city.name.sq}
+                        </button>
+                      ))}
+                      {delivery !== 'online' ? (
+                        <button type="button" className="kh-tag" onClick={() => setDelivery('online')}>{t('kh.listing2.onlineCity')}</button>
+                      ) : null}
+                    </div>
+                  </section>
+                ) : null}
               </div>
+
+              <aside className="kh-l-side" aria-label={t('kh.listing2.guidesTitle')}>
+                <div className="kh-card kh-aside-card">
+                  <p className="kh-aside-title">{t('kh.listing2.guidesTitle')}</p>
+                  {GUIDES.map((guide) => (
+                    <Link key={guide.slug} className="kh-aside-row" to={routePath('guideDetail', { params: { slug: guide.slug } })}>
+                      {guide.title[locale]}
+                      <span>{t('kh.guides.readTime', { minutes: guide.readMinutes })} · {guide.lastCheckedFormatted[locale]}</span>
+                    </Link>
+                  ))}
+                </div>
+                <div className="kh-card kh-aside-card is-sand">
+                  <p className="kh-aside-title">{t('kh.listing2.notSureTitle')}</p>
+                  <p className="kh-small kh-aside-text">{t('kh.listing2.notSureText')}</p>
+                  <Link className="kh-btn kh-btn-dark kh-btn-block" to={routePath('aiAssistant')}>
+                    {t('kh.listing2.notSureBtn')}
+                  </Link>
+                </div>
+              </aside>
             </div>
           </div>
         </Tabs>

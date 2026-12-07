@@ -1,0 +1,418 @@
+/* ==========================================================================
+   Editorial unification for all public sub-pages
+   Matches frontend/designe/*-reference.html and the Keshillohu brief:
+   flat surfaces, 1px hairline borders, no gradients, no glowing orbs, no shadows.
+   ========================================================================== */
+
+/* Shared container normalization across public sub-pages */
+:where(.ab, .hw, .pl, .tt-legal, .sd, .kk-community-page, .kk-aipage-root, .kk-compare-page) {
+  background: var(--kh-bg);
+  color: var(--kh-ink);
+}
+
+:where(.ab, .hw, .pl, .tt-legal) .tt-section-inner,
+.sd-inner,
+.kk-comm-hero-inner,
+.kk-comm-container,
+.kk-aipage-hero-inner,
+.kk-aipage-main,
+.kk-compare-container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--kh-container);
+  margin-inline: auto;
+  padding-inline: var(--kh-gutter);
+}
+
+/* Strip decorative gradients, orbs, shadows & pill-spam across public pages */
+.ab-hero,
+.hw-hero,
+.pl-hero,
+.kk-comm-hero,
+.kk-aipage-hero,
+.kk-cmp-hero {
+  background: var(--kh-surface) !important;
+  color: var(--kh-ink) !important;
+  border-bottom: 1px solid var(--kh-line);
+  padding: 56px 0 48px !important;
+}
+
+.kk-cmp-hero::before,
+.kk-cmp-hero-glow,
+.pl-hero-bg,
+.ab-end-glow,
+.kk-comm-hero-orbit {
+  display: none !important;
+}
+
+.ab-hero-title,
+.hw-title,
+.pl-hero h1,
+.tt-legal-intro h1,
+.kk-comm-hero h1,
+.kk-aipage-hero h1,
+.kk-cmp-hero h1 {
+  font-family: var(--font-display);
+  color: var(--kh-ink) !important;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+}
+
+.ab-title-gradient,
+.hw-title-em {
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: var(--kh-ink) !important;
+}
+
+.ab-lead,
+.hw-lead,
+.pl-lead,
+.tt-legal-intro > p,
+.kk-comm-hero p,
+.kk-aipage-hero p,
+.kk-cmp-hero p {
+  color: var(--kh-ink-2) !important;
+}
+
+/* Remove uppercase pill micro-labels */
+.ab-kicker-badge,
+.hw-kicker,
+.pl-kicker,
+.tt-legal-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--kh-accent) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+/* Buttons on sub-pages: 6px radius, crisp ink / accent, no glow/lift */
+.ab-btn,
+.ab-cta-action-btn,
+.hw-btn,
+.pl-box button,
+.pl-box a {
+  border-radius: var(--kh-radius-sm) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.ab-btn-primary,
+.ab-cta-action-btn.is-primary,
+.ab-cta-action-btn.is-accent,
+.hw-btn-primary {
+  background: var(--kh-accent) !important;
+  color: #fff !important;
+  border: 1px solid transparent !important;
+}
+
+.ab-btn-primary:hover,
+.ab-cta-action-btn.is-primary:hover,
+.ab-cta-action-btn.is-accent:hover,
+.hw-btn-primary:hover {
+  background: var(--kh-accent-hover) !important;
+  color: #fff !important;
+}
+
+.ab-btn-ghost,
+.ab-btn-ai,
+.hw-btn-ghost {
+  background: transparent !important;
+  border: 1px solid var(--kh-ink) !important;
+  color: var(--kh-ink) !important;
+}
+
+.ab-btn-ghost:hover,
+.ab-btn-ai:hover,
+.hw-btn-ghost:hover {
+  background: var(--kh-ink) !important;
+  color: var(--kh-bg) !important;
+}
+
+/* Flat hairline cards everywhere */
+.ab-mv-card,
+.ab-value-card,
+.ab-contrast-card,
+.ab-cta-card,
+.ab-end-shell,
+.hw-step,
+.hw-stage-window,
+.hw-reassure-card,
+.hw-final-card,
+.pl-box,
+.pl-matrix-wrap,
+.tt-legal-list li,
+.sd-card,
+.kk-comm-post,
+.kk-comm-composer,
+.kk-comm-sidebar-card,
+.kk-ai-chat-card,
+.kk-cmp-table-wrap {
+  border: 1px solid var(--kh-line) !important;
+  border-radius: var(--kh-radius) !important;
+  background: var(--kh-surface) !important;
+  box-shadow: none !important;
+}
+
+/* Plans: featured card uses solid --kh-ink editorial contrast instead of neon shadow */
+.pl-box.is-featured {
+  border-color: var(--kh-ink) !important;
+  background: #17202b !important;
+  color: #ffffff !important;
+}
+
+.pl-box.is-featured h3,
+.pl-box.is-featured .pl-price,
+.pl-box.is-featured li,
+.pl-box.is-featured .pl-price-note {
+  color: #ffffff !important;
+}
+
+.pl-box.is-featured a,
+.pl-box.is-featured button {
+  background: #ffffff !important;
+  color: #17202b !important;
+  border-color: transparent !important;
+}
+
+.pl-box.is-featured a:hover,
+.pl-box.is-featured button:hover {
+  background: #efede7 !important;
+}
+
+.pl-ribbon,
+.pl-save {
+  border-radius: var(--kh-radius-sm) !important;
+  box-shadow: none !important;
+}
+
+/* Legal page editorial styling */
+.tt-legal-tab {
+  border-radius: var(--kh-radius-sm) !important;
+  border-color: var(--kh-line-2) !important;
+  background: var(--kh-surface) !important;
+  color: var(--kh-ink) !important;
+}
+
+.tt-legal-tab.is-active {
+  border-color: var(--kh-ink) !important;
+  background: var(--kh-ink) !important;
+  color: var(--kh-bg) !important;
+}
+
+.tt-legal-updated {
+  border-radius: var(--kh-radius-sm) !important;
+  background: var(--kh-sand) !important;
+  color: var(--kh-ink-2) !important;
+}
+
+.tt-legal-list li > span {
+  border-radius: var(--kh-radius-sm) !important;
+  background: var(--kh-sand) !important;
+  color: var(--kh-ink) !important;
+}
+
+/* Service detail page */
+.sd {
+  background: var(--kh-bg);
+  padding: 28px 0 72px;
+}
+
+.sd-card-body .send-request-cta {
+  border-radius: var(--kh-radius-sm) !important;
+  background: var(--kh-accent) !important;
+  color: #fff !important;
+  min-height: 46px;
+  box-shadow: none !important;
+}
+
+.sd-card-body .send-request-cta:hover {
+  background: var(--kh-accent-hover) !important;
+}
+
+.sd-chat {
+  border-radius: var(--kh-radius-sm) !important;
+  border: 1px solid var(--kh-ink) !important;
+  background: transparent !important;
+  color: var(--kh-ink) !important;
+  min-height: 46px;
+}
+
+/* AI chat orb replacement: clean editorial mark */
+.kk-ai-orb-core {
+  background: var(--kh-ink) !important;
+  animation: none !important;
+  filter: none !important;
+}
+
+.kk-ai-orb-ring,
+.kk-ai-orb-pulse {
+  display: none !important;
+}
+
+/* Community page cleanup */
+.kk-comm-hero {
+  padding: 48px 0 40px !important;
+}
+
+.kk-comm-hero-grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.kk-comm-hero-visual {
+  display: none !important;
+}
+
+.kk-comm-hero .kk-comm-cta-btn {
+  border-radius: var(--kh-radius-sm) !important;
+  background: var(--kh-accent) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+/* About page cleanup */
+.ab-hero-pills .ab-hero-pill {
+  border-radius: var(--kh-radius-sm) !important;
+  border-color: var(--kh-line) !important;
+  background: var(--kh-bg) !important;
+}
+
+.ab-end-shell {
+  padding: 40px !important;
+  background: var(--kh-sand) !important;
+}
+
+/* Compare page hero & controls in Keshillohu colors */
+.kk-compare-back-btn {
+  border-radius: var(--kh-radius-sm) !important;
+  border: 1px solid var(--kh-line-2) !important;
+  background: var(--kh-surface) !important;
+  color: var(--kh-ink) !important;
+}
+
+.kk-compare-breadcrumbs,
+.kk-compare-breadcrumbs a,
+.kk-compare-breadcrumbs .sep {
+  color: var(--kh-muted) !important;
+}
+
+.kk-compare-breadcrumbs .current {
+  color: var(--kh-ink) !important;
+}
+
+.kk-compare-badge {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  color: var(--kh-accent) !important;
+}
+
+.kk-cmp-hero-features li {
+  border-radius: var(--kh-radius-sm) !important;
+  border: 1px solid var(--kh-line) !important;
+  background: var(--kh-bg) !important;
+  color: var(--kh-ink-2) !important;
+}
+
+.kk-comm-hero-cta {
+  border-radius: var(--kh-radius-sm) !important;
+  background: var(--kh-accent) !important;
+  color: #fff !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+}
+
+.kk-comm-hero-cta--ghost {
+  background: transparent !important;
+  color: var(--kh-ink) !important;
+  border-color: var(--kh-ink) !important;
+}
+
+.kk-comm-hero-badges li {
+  color: var(--kh-ink-2) !important;
+}
+
+/* Modern tabular numerals & calm interactive polish */
+.kh-price-table td:last-child,
+.kh-book-price strong,
+.kh-slot b,
+.kh-pc-from strong,
+.pl-price,
+.kk-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Auth pages (Login & Register): calm Keshillohu surface & ink palette */
+.auth-shell {
+  background: var(--kh-bg) !important;
+}
+
+.login-split {
+  border: 1px solid var(--kh-line) !important;
+  border-radius: var(--kh-radius) !important;
+  background: var(--kh-surface) !important;
+  box-shadow: none !important;
+}
+
+.login-visual {
+  background: var(--kh-sand) !important;
+  border-right: 1px solid var(--kh-line);
+}
+
+.login-scene {
+  border-radius: var(--kh-radius) !important;
+  background: #17202b !important;
+}
+
+.login-scene-art {
+  opacity: 0.28;
+}
+
+.login-pills li {
+  border-radius: var(--kh-radius-sm) !important;
+  border: 1px solid var(--kh-line) !important;
+  background: var(--kh-surface) !important;
+  color: var(--kh-ink) !important;
+  box-shadow: none !important;
+}
+
+.login-pills span {
+  border-radius: var(--kh-radius-sm) !important;
+  background: var(--kh-accent) !important;
+}
+
+.auth-form .button[type='submit'],
+.login-form .button[type='submit'] {
+  border-radius: var(--kh-radius-sm) !important;
+  background: var(--kh-accent) !important;
+  color: #fff !important;
+}
+
+.auth-form .button[type='submit']:hover,
+.login-form .button[type='submit']:hover {
+  background: var(--kh-accent-hover) !important;
+}
+
+@media (max-width: 720px) {
+  :where(.ab, .hw, .pl, .tt-legal) .tt-section-inner,
+  .sd-inner,
+  .kk-comm-hero-inner,
+  .kk-comm-container,
+  .kk-aipage-hero-inner,
+  .kk-aipage-main,
+  .kk-compare-container {
+    padding-inline: 20px;
+  }
+
+  .ab-end-shell {
+    padding: 24px !important;
+  }
+}
