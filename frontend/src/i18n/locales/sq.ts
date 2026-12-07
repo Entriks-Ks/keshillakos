@@ -3179,7 +3179,6 @@ const sq = {
     },
   },
   seo: {
-<<<<<<< HEAD
     pageTitle: "{{title}} | Keshillohu",
     default: { title: "Keshillohu", description: "Gjej ekspertë dhe kompani profesionale në Kosovë për ligj, kontabilitet, konsulencë dhe më shumë. Krahaso ofertat dhe merr këshillë në një vend." },
     home: { title: "Gjej këshillë: avokatë, noterë, kontabilistë | Keshillohu", description: "Avokatë, noterë, këshilltarë tatimorë, financiarë e biznesi të verifikuar në Kosovë – në zyrë ose online. Tarifat i sheh para rezervimit." },
@@ -3309,31 +3308,6 @@ const sq = {
       "cta2Text": "Avokate, kontabilist apo nutricioniste: krijo një profil dhe merr kërkesa nga Kosova dhe diaspora.",
       "cta2Btn": "Krijo profil"
     }
-=======
-    pageTitle: "{{title}} | KeshillaKos",
-    default: { title: "KeshillaKos", description: "Gjej ekspertë dhe kompani profesionale në Kosovë për ligj, kontabilitet, konsulencë dhe më shumë. Krahaso ofertat dhe merr këshillë në një vend." },
-    home: { title: "KeshillaKos — Pyet. Mëso. Gjej zgjidhjen.", description: "Gjej ekspertë dhe kompani profesionale në Kosovë për ligj, kontabilitet, konsulencë dhe më shumë. Krahaso ofertat dhe merr këshillë në një vend." },
-    services: { title: "Shërbime profesionale | KeshillaKos", description: "Shfleto shërbimet e ekspertëve dhe kompanive: ligj, kontabilitet, konsulencë, IT dhe më shumë. Filtro sipas kategorisë, qytetit dhe vlerësimit." },
-    experts: { title: "Ekspertë dhe profesionistë | KeshillaKos", description: "Gjej ekspertë sipas fushës, gjuhës dhe vlerësimeve të klientëve, dhe dërgoju kërkesë drejtpërdrejt." },
-    companies: { title: "Kompani dhe zyra profesionale | KeshillaKos", description: "Shiko kompanitë dhe zyrat profesionale, ekipet e tyre dhe shërbimet që ofrojnë." },
-    serviceDetail: { title: "Shërbim | KeshillaKos", description: "Detajet e shërbimit: çmimi, disponueshmëria dhe ofruesi." },
-    provider: { title: "Profili i ofruesit | KeshillaKos", description: "Profili, shërbimet dhe vlerësimet e ofruesit." },
-    compare: { title: "Krahaso avokatët | KeshillaKos", description: "Vendos avokatët krah për krah: përvoja, fushat, çmimet dhe vlerësimet, që të zgjedhësh me siguri." },
-    community: { title: "Komuniteti | KeshillaKos", description: "Bëj pyetje, lexo përgjigje nga ekspertët dhe ndaj përvojën tënde me komunitetin." },
-    aiAssistant: { title: "Asistenti AI | KeshillaKos", description: "Përshkruaj problemin dhe asistenti AI të drejton te shërbimet dhe ekspertët e duhur." },
-    plans: { title: "Planet Basic dhe Pro | KeshillaKos", description: "Krahaso planet Basic dhe Pro për ekspertë dhe kompani. Basic mbetet falas." },
-    about: { title: "Rreth Nesh | KeshillaKos — Çdo pyetje meriton një përgjigje të mirë", description: "Kush jemi, si funksionon KeshillaKos dhe si i lidh njerëzit me profesionistët e duhur." },
-    howItWorks: { title: "Si funksionon | KeshillaKos", description: "Si të gjesh ekspertin e duhur në tre hapa: përshkruaj problemin, krahaso ekspertët dhe rezervo një takim." },
-    terms: { title: "Kushtet e përdorimit | KeshillaKos", description: "Kushtet që vlejnë kur përdor KeshillaKos për të gjetur ose për të publikuar shërbime." },
-    privacy: { title: "Politika e privatësisë | KeshillaKos", description: "Çfarë të dhënash mbledhim, pse i përdorim dhe kush i sheh." },
-    cookies: { title: "Cookies | KeshillaKos", description: "Çfarë ruajmë në shfletues dhe pse nuk përdorim cookies marketingu." },
-    login: { title: "Kyçu | KeshillaKos", description: "Kyçu në llogarinë tënde KeshillaKos." },
-    register: { title: "Regjistrohu | KeshillaKos", description: "Krijo një llogari falas për të dërguar kërkesa ose për të ofruar shërbimet e tua." },
-    verifyEmail: { title: "Verifiko email-in | KeshillaKos", description: "Konfirmo adresën e email-it për të aktivizuar llogarinë." },
-<<<<<<< HEAD
->>>>>>> b62798a857a3da52356b761477dad5b6ec25fb24
-=======
->>>>>>> b62798a857a3da52356b761477dad5b6ec25fb24
   },
 }
 
