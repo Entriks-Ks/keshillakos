@@ -3330,6 +3330,9 @@ const sq = {
     login: { title: "Kyçu | KeshillaKos", description: "Kyçu në llogarinë tënde KeshillaKos." },
     register: { title: "Regjistrohu | KeshillaKos", description: "Krijo një llogari falas për të dërguar kërkesa ose për të ofruar shërbimet e tua." },
     verifyEmail: { title: "Verifiko email-in | KeshillaKos", description: "Konfirmo adresën e email-it për të aktivizuar llogarinë." },
+<<<<<<< HEAD
+>>>>>>> b62798a857a3da52356b761477dad5b6ec25fb24
+=======
 >>>>>>> b62798a857a3da52356b761477dad5b6ec25fb24
   },
 }

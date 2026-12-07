@@ -3330,6 +3330,9 @@ const de = {
     login: { title: "Anmelden | KeshillaKos", description: "Melde dich bei deinem KeshillaKos-Konto an." },
     register: { title: "Registrieren | KeshillaKos", description: "Erstelle ein kostenloses Konto, um Anfragen zu senden oder deine eigenen Dienstleistungen anzubieten." },
     verifyEmail: { title: "E-Mail bestätigen | KeshillaKos", description: "Bestätige deine E-Mail-Adresse, um dein Konto zu aktivieren." },
+<<<<<<< HEAD
+>>>>>>> b62798a857a3da52356b761477dad5b6ec25fb24
+=======
 >>>>>>> b62798a857a3da52356b761477dad5b6ec25fb24
   },
 }

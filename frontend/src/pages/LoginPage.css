@@ -266,6 +266,7 @@
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 /* The login page deliberately keeps the public Keshillohu button treatment.
    These rules shield it from the app-wide black-button utility. */
 .auth-shell {
@@ -379,6 +380,8 @@
   border-color: transparent !important;
   color: var(--accent) !important;
 =======
+=======
+>>>>>>> b62798a857a3da52356b761477dad5b6ec25fb24
 /* ── Email verification ─────────────────────────────────────────────────────── */
 
 .verify-panel.auth-panel {
@@ -499,5 +502,8 @@
     flex-direction: column;
     align-items: flex-start;
   }
+<<<<<<< HEAD
+>>>>>>> b62798a857a3da52356b761477dad5b6ec25fb24
+=======
 >>>>>>> b62798a857a3da52356b761477dad5b6ec25fb24
 }

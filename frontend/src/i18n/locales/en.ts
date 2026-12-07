@@ -3330,6 +3330,9 @@ const en = {
     login: { title: "Log in | KeshillaKos", description: "Log in to your KeshillaKos account." },
     register: { title: "Sign up | KeshillaKos", description: "Create a free account to send requests or offer your own services." },
     verifyEmail: { title: "Verify your email | KeshillaKos", description: "Confirm your email address to activate your account." },
+<<<<<<< HEAD
+>>>>>>> b62798a857a3da52356b761477dad5b6ec25fb24
+=======
 >>>>>>> b62798a857a3da52356b761477dad5b6ec25fb24
   },
 }
