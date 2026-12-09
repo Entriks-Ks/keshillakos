@@ -1,0 +1,482 @@
+/* ==========================================================================
+   Këshilla AI page restyled after the homepage (Dec 2026): sand page,
+   centred dotted hero without the glowing orb, a large white chat panel as
+   the main element, white topic list, blue accents. Scoped to .kam.
+   ========================================================================== */
+
+.kam {
+  overflow-x: clip;
+  background: var(--kh-sand) !important;
+  color: var(--kh-ink);
+  font-family: var(--font-body);
+}
+
+.kam .kh-header:not(.is-scrolled) {
+  background: var(--kh-sand);
+}
+
+/* Hero ---------------------------------------------------------------------- */
+.kam .kk-aipage-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 72px 0 48px !important;
+  border-bottom: 0;
+  background: transparent !important;
+  text-align: center;
+}
+
+.kam .kk-aipage-hero-bg,
+.kam .kk-aipage-hero-visual {
+  display: none !important;
+}
+
+.kam .kk-aipage-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(color-mix(in srgb, var(--kh-accent) 28%, var(--kh-line-2)) 1.4px, transparent 1.4px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 90% at 50% 0%, #000 10%, transparent 72%);
+  mask-image: radial-gradient(ellipse 70% 90% at 50% 0%, #000 10%, transparent 72%);
+}
+
+.kam .kk-aipage-hero-inner {
+  display: flex;
+  justify-content: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.kam .kk-aipage-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.kam .kk-aipage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  margin: 0 0 24px;
+  padding: 0 14px;
+  border: 1px solid var(--kh-line-2);
+  border-radius: 999px;
+  background: var(--kh-surface);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--kh-ink-2);
+}
+
+.kam .kk-aipage-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--kh-verified);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--kh-verified) 18%, transparent);
+}
+
+.kam .kk-aipage-title {
+  max-width: 16ch;
+  margin: 0 0 20px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(40px, 5.4vw, 76px);
+  line-height: 1.03;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  color: var(--kh-ink) !important;
+}
+
+.kam .kk-aipage-title-gradient {
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: var(--kh-accent) !important;
+}
+
+.kam .kk-aipage-lead {
+  max-width: 640px;
+  margin: 0 auto;
+  font-size: 19px;
+  line-height: 1.55;
+}
+
+.kam .kk-aipage-hero-points {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 24px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kam .kk-aipage-hero-points li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--kh-ink-2);
+}
+
+.kam .kk-aipage-hero-points svg {
+  color: var(--kh-accent);
+}
+
+/* Layout -------------------------------------------------------------------- */
+.kam .kk-aipage-main {
+  padding-top: 16px;
+  padding-bottom: 96px;
+  background: transparent;
+}
+
+.kam .kk-aipage-layout {
+  align-items: start;
+  gap: 24px;
+}
+
+/* Chat panel: the main element */
+.kam .kk-aipage-chat-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 680px;
+  overflow: hidden;
+  border: 1px solid var(--kh-line);
+  border-radius: 18px;
+  background: var(--kh-surface);
+  box-shadow: none;
+}
+
+.kam .kk-aipage-chat-head {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--kh-line-soft);
+  background: var(--kh-surface);
+}
+
+.kam .kk-aipage-chat-avatar {
+  border-radius: 12px;
+  background: var(--kh-ink);
+  box-shadow: none;
+}
+
+.kam .kk-aipage-chat-name {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--kh-ink);
+}
+
+.kam .kk-aipage-model-pill {
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--kh-accent) 10%, var(--kh-surface));
+  color: var(--kh-accent);
+  box-shadow: none;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.kam .kk-aipage-status-dot {
+  background: var(--kh-verified);
+}
+
+.kam .kk-aipage-tool-btn {
+  border: 1px solid var(--kh-line-2);
+  border-radius: 9px;
+  background: var(--kh-surface);
+  box-shadow: none;
+}
+
+.kam .kk-aipage-tool-btn:hover {
+  border-color: var(--kh-ink);
+}
+
+.kam .kk-aipage-messages {
+  flex: 1 1 auto;
+  background: color-mix(in srgb, var(--kh-sand) 30%, var(--kh-surface));
+}
+
+/* Welcome state */
+.kam .kk-aipage-welcome-halo {
+  display: none;
+}
+
+.kam .kk-aipage-welcome-orb {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--kh-ink);
+  box-shadow: none;
+}
+
+.kam .kk-aipage-welcome-title {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 2.6vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--kh-ink);
+}
+
+.kam .kk-aipage-welcome-title span,
+.kam .kk-aipage-welcome-title em {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--kh-accent);
+}
+
+.kam .kk-aipage-welcome-text {
+  max-width: 560px;
+  color: var(--kh-ink-2);
+}
+
+.kam .kk-aipage-quick-grid {
+  gap: 12px;
+}
+
+.kam .kk-aipage-quick-card {
+  padding: 18px;
+  border: 1px solid var(--kh-line);
+  border-radius: 14px;
+  background: var(--kh-surface);
+  box-shadow: none;
+  transition:
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.kam .kk-aipage-quick-card:hover {
+  border-color: var(--kh-ink);
+  box-shadow: none;
+  transform: translateY(-2px);
+}
+
+.kam .kk-aipage-quick-icon {
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--kh-accent) 10%, var(--kh-surface));
+  color: var(--kh-accent);
+  box-shadow: none;
+}
+
+.kam .kk-aipage-quick-badge {
+  border: 0;
+  border-radius: 999px;
+  background: var(--kh-sand);
+  color: var(--kh-ink-2);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.kam .kk-aipage-quick-text {
+  font-weight: 600;
+  color: var(--kh-ink);
+}
+
+.kam .kk-aipage-quick-arrow {
+  color: var(--kh-accent);
+}
+
+/* Messages */
+.kam .kk-ai-msg-bubble {
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+.kam .kk-ai-msg-user .kk-ai-msg-bubble {
+  background: var(--kh-accent);
+  color: #fff;
+}
+
+.kam .kk-ai-msg-assistant .kk-ai-msg-bubble {
+  border: 1px solid var(--kh-line);
+  background: var(--kh-surface);
+  color: var(--kh-ink);
+}
+
+/* Input: like the homepage search */
+.kam .kk-aipage-chat-footer {
+  padding: 16px 20px 18px;
+  border-top: 1px solid var(--kh-line-soft);
+  background: var(--kh-surface);
+}
+
+.kam .kk-aipage-input-box {
+  align-items: center;
+  gap: 8px;
+  min-height: 60px;
+  padding: 6px 6px 6px 16px;
+  border: 1px solid var(--kh-line-2);
+  border-radius: 14px;
+  background: var(--kh-surface);
+  box-shadow: none;
+  outline: 4px solid transparent;
+  transition:
+    border-color 0.15s ease,
+    outline-color 0.15s ease;
+}
+
+.kam .kk-aipage-input-box:focus-within {
+  border-color: var(--kh-ink);
+  outline-color: color-mix(in srgb, var(--kh-ink) 8%, transparent);
+}
+
+.kam .kk-aipage-textarea {
+  font-size: 16px;
+}
+
+.kam .kk-aipage-textarea:focus-visible {
+  outline: 0;
+}
+
+.kam .kk-aipage-send-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: var(--kh-accent);
+  color: #fff;
+  box-shadow: none;
+}
+
+.kam .kk-aipage-send-btn:hover:not(:disabled) {
+  background: var(--kh-accent-hover);
+}
+
+.kam .kk-aipage-send-btn:disabled {
+  background: var(--kh-line);
+  color: var(--kh-muted);
+}
+
+/* Sidebar ------------------------------------------------------------------ */
+.kam .kk-aipage-sidecard {
+  padding: 20px;
+  border: 1px solid var(--kh-line) !important;
+  border-radius: 16px !important;
+  background: var(--kh-surface);
+  box-shadow: none;
+}
+
+.kam .kk-aipage-sidehead h2 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--kh-ink);
+}
+
+.kam .kk-aipage-sidehead-icon {
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--kh-accent) 10%, var(--kh-surface));
+  color: var(--kh-accent);
+  box-shadow: none;
+}
+
+.kam .kk-aipage-topic-list {
+  gap: 6px;
+}
+
+.kam .kk-aipage-topic-btn {
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.kam .kk-aipage-topic-btn:hover {
+  border-color: var(--kh-line-2);
+  background: var(--kh-sand);
+  transform: none;
+}
+
+.kam .kk-aipage-topic-icon-wrap {
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--kh-accent) 10%, var(--kh-surface));
+  color: var(--kh-accent);
+  box-shadow: none;
+}
+
+.kam .kk-aipage-topic-badge {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--kh-accent);
+}
+
+.kam .kk-aipage-topic-title {
+  font-weight: 600;
+  color: var(--kh-ink);
+}
+
+.kam .kk-aipage-topic-desc {
+  color: var(--kh-muted);
+}
+
+/* "Why Këshilla AI" card: flat ink */
+.kam .kk-aipage-info-card {
+  border-color: var(--kh-ink) !important;
+  background: var(--kh-ink) !important;
+  color: var(--kh-bg);
+}
+
+.kam .kk-aipage-info-card h2,
+.kam .kk-aipage-info-card h3,
+.kam .kk-aipage-info-card li,
+.kam .kk-aipage-info-card p {
+  color: var(--kh-bg);
+}
+
+.kam .kk-aipage-check-icon {
+  color: #8fa9f2;
+}
+
+.kam .kk-aipage-info-cta {
+  border-radius: 10px;
+  background: var(--kh-surface);
+  color: var(--kh-ink);
+  box-shadow: none;
+}
+
+.kam .kk-aipage-info-cta:hover {
+  background: var(--kh-sand);
+  color: var(--kh-ink);
+}
+
+/* Mobile ------------------------------------------------------------------- */
+@media (max-width: 760px) {
+  .kam .kk-aipage-hero {
+    padding: 40px 0 28px !important;
+  }
+
+  .kam .kk-aipage-lead {
+    font-size: 17px;
+  }
+
+  .kam .kk-aipage-chat-panel {
+    min-height: 560px;
+    border-radius: 14px;
+  }
+
+  .kam .kk-aipage-main {
+    padding-bottom: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kam .kk-aipage-quick-card,
+  .kam .kk-aipage-topic-btn {
+    transition: none;
+  }
+
+  .kam .kk-aipage-quick-card:hover {
+    transform: none;
+  }
+}

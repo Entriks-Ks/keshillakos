@@ -7,6 +7,7 @@ import PlanBoxes, { type PlanBoxChoice } from '../components/PlanBoxes'
 import { useAuth } from '../auth/AuthContext'
 import { routePath } from '../routes/routeMap'
 import './PlansPage.css'
+import './PlansModern.css'
 
 /**
  * Basic vs Pro matrix. `true` = included, `false` = not included,
@@ -65,7 +66,7 @@ export default function PlansPage() {
   }
 
   return (
-    <div className="tt-shell tt-home pl-shell">
+    <div className="tt-shell tt-home pl-shell kh-page plm">
       <SiteNav />
       <main className="pl">
         <section className="pl-hero">

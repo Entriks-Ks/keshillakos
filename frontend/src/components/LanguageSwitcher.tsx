@@ -1,14 +1,19 @@
 import { useTranslation } from 'react-i18next'
+import { Dropdown, Label } from '@heroui/react'
+import { Check, ChevronDown, Globe } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { applyLanguage, LANGUAGES, type AppLanguage } from '../i18n'
 import { KEEP_SCROLL_STATE, switchLocaleUrl } from '../routes/routeMap'
+
+/** Each language named in itself, so people find their own language. */
+const NATIVE_NAMES: Record<string, string> = { sq: 'Shqip', en: 'English', de: 'Deutsch' }
 
 export default function LanguageSwitcher({
   variant = 'pill',
   className = '',
 }: {
-  /** pill = segmented control; text = inline links; dropdown = compact select. */
-  variant?: 'pill' | 'text' | 'dropdown'
+  /** pill = segmented control; text = inline links; dropdown = compact select; menu = globe button + named list. */
+  variant?: 'pill' | 'text' | 'dropdown' | 'menu'
   className?: string
 } = {}) {
   const { i18n, t } = useTranslation()
@@ -43,6 +48,36 @@ export default function LanguageSwitcher({
           </span>
         ))}
       </span>
+    )
+  }
+
+  if (variant === 'menu') {
+    return (
+      <Dropdown>
+        <Dropdown.Trigger className={`kh-lang-menu ${className}`.trim()} aria-label={t('lang.label')}>
+          <Globe size={17} strokeWidth={1.8} aria-hidden />
+          <span className="kh-lang-menu-code">{current.toUpperCase()}</span>
+          <ChevronDown size={14} aria-hidden className="kh-lang-menu-caret" />
+        </Dropdown.Trigger>
+        <Dropdown.Popover placement="bottom end" className="kh-lang-popover">
+          <Dropdown.Menu aria-label={t('lang.label')} className="kh-lang-list">
+            {LANGUAGES.map((language) => (
+              <Dropdown.Item
+                key={language}
+                id={language}
+                textValue={NATIVE_NAMES[language]}
+                onAction={() => choose(language as AppLanguage)}
+              >
+                <span className="kh-lang-item-code" aria-hidden>
+                  {language.toUpperCase()}
+                </span>
+                <Label lang={language}>{NATIVE_NAMES[language]}</Label>
+                {current === language ? <Check size={16} aria-hidden className="kh-lang-item-check" /> : null}
+              </Dropdown.Item>
+            ))}
+          </Dropdown.Menu>
+        </Dropdown.Popover>
+      </Dropdown>
     )
   }
 

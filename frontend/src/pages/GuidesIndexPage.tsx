@@ -8,6 +8,19 @@ import { absoluteUrl, breadcrumbList, useJsonLd } from '../routes/jsonLd'
 import { localeOfPath, routePath, type Locale } from '../routes/routeMap'
 import { useLocation } from 'react-router-dom'
 import '../styles/keshillohu-guide.css'
+import './GuidesModern.css'
+
+/** Card photos by topic, from public/images (no gavels, scales or handshakes, per the brief). */
+const TOPIC_PHOTOS: Record<string, string> = {
+  'accounting-and-business': '/images/subcategories/tax-consulting.avif',
+  'legal-services': '/images/subcategories/notary-and-document-services.avif',
+  'finance-and-insurance': '/images/subcategories/financial-consulting.avif',
+}
+const FALLBACK_PHOTO = '/images/subcategories/business-registration.avif'
+/** A few guides get their own photo so neighbouring cards don't repeat. */
+const GUIDE_PHOTOS: Record<string, string> = {
+  'firma-im-kosovo-gruenden': '/images/subcategories/business-registration.avif',
+}
 
 export default function GuidesIndexPage() {
   const { t, i18n } = useTranslation()
@@ -50,7 +63,7 @@ export default function GuidesIndexPage() {
   })
 
   return (
-    <div className="kh-page">
+    <div className="kh-page kgm">
       <SiteNav />
       <main>
         <header className="kh-subhead">
@@ -93,7 +106,16 @@ export default function GuidesIndexPage() {
                 to={routePath('guideDetail', { params: { slug: guide.slug } })}
                 className="kh-guide-card kh-card-hover"
               >
-                <div>
+                <img
+                  className="kh-guide-card-photo"
+                  src={GUIDE_PHOTOS[guide.slug] ?? TOPIC_PHOTOS[guide.categorySlug] ?? FALLBACK_PHOTO}
+                  alt=""
+                  width={640}
+                  height={360}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div className="kh-guide-card-body">
                   <div className="kh-guide-card-cat">{guide.categoryLabel[locale]}</div>
                   <h2>{guide.title[locale]}</h2>
                   <p>{guide.dek[locale]}</p>

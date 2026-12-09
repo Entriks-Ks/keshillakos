@@ -1,0 +1,441 @@
+/* ==========================================================================
+   Udhëzues (guides index + guide article) restyled after the homepage
+   (Dec 2026): sand page, centred dotted head, photo cards, blue accents,
+   white article cards. Scoped to .kgm.
+   ========================================================================== */
+
+.kgm.kh-page {
+  overflow-x: clip;
+  background: var(--kh-sand);
+}
+
+.kgm .kh-header:not(.is-scrolled) {
+  background: var(--kh-sand);
+}
+
+/* Shared dotted head --------------------------------------------------------- */
+.kgm .kh-subhead,
+.kgm .kh-g-head {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-bottom: 1px solid var(--kh-line-2);
+  background: var(--kh-sand);
+}
+
+.kgm .kh-subhead::after,
+.kgm .kh-g-head::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(color-mix(in srgb, var(--kh-accent) 28%, var(--kh-line-2)) 1.4px, transparent 1.4px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 90% at 50% 0%, #000 10%, transparent 72%);
+  mask-image: radial-gradient(ellipse 70% 90% at 50% 0%, #000 10%, transparent 72%);
+}
+
+.kgm .kh-crumbs,
+.kgm .kh-crumbs a {
+  font-size: 14px;
+  color: var(--kh-muted);
+}
+
+.kgm .kh-crumbs a:hover {
+  color: var(--kh-ink);
+}
+
+/* Guides index: centred head ------------------------------------------------ */
+.kgm .kh-subhead .kh-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 64px;
+  padding-bottom: 56px;
+  text-align: center;
+}
+
+.kgm .kh-subhead h1 {
+  margin: 28px 0 16px;
+  font-weight: 700;
+  font-size: clamp(42px, 5.6vw, 80px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.kgm .kh-subhead-lead {
+  max-width: 640px;
+  margin: 0 auto;
+  font-size: 19px;
+}
+
+.kgm .kh-guides-filters {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 32px;
+  padding: 5px;
+  border: 1px solid var(--kh-line-2);
+  border-radius: 14px;
+  background: var(--kh-surface);
+}
+
+.kgm .kh-guides-filters .kh-btn {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--kh-ink-2);
+}
+
+.kgm .kh-guides-filters .kh-btn:hover {
+  background: var(--kh-sand);
+  color: var(--kh-ink);
+}
+
+.kgm .kh-guides-filters .kh-btn-dark,
+.kgm .kh-guides-filters .kh-btn-dark:hover {
+  background: var(--kh-accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Guide cards with photo */
+.kgm .kh-section {
+  padding-top: 56px;
+}
+
+.kgm .kh-guides-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 20px;
+}
+
+.kgm .kh-guide-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--kh-line);
+  border-radius: 14px;
+  background: var(--kh-surface);
+  color: var(--kh-ink);
+  text-decoration: none;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.kgm .kh-guide-card:hover {
+  border-color: var(--kh-ink);
+  color: var(--kh-ink);
+  text-decoration: none;
+  transform: translateY(-3px);
+}
+
+.kgm .kh-guide-card-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--kh-line);
+  transition: transform 0.5s ease;
+}
+
+.kgm .kh-guide-card:hover .kh-guide-card-photo {
+  transform: scale(1.03);
+}
+
+.kgm .kh-guide-card-body {
+  flex: 1 1 auto;
+  padding: 20px 22px 8px;
+}
+
+.kgm .kh-guide-card-cat {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--kh-accent) 9%, var(--kh-surface));
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--kh-accent);
+}
+
+.kgm .kh-guide-card h2 {
+  margin: 14px 0 8px;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--kh-ink);
+}
+
+.kgm .kh-guide-card p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--kh-ink-2);
+}
+
+.kgm .kh-guide-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding: 14px 22px 18px;
+  border-top: 1px solid var(--kh-line-soft);
+  font-size: 13px;
+  color: var(--kh-muted);
+}
+
+.kgm .kh-guide-card-go {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--kh-sand);
+  color: var(--kh-ink);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.kgm .kh-guide-card:hover .kh-guide-card-go {
+  background: var(--kh-accent);
+  color: #fff;
+}
+
+/* CTA pair under the grid */
+.kgm .kh-cta {
+  border-radius: 14px;
+}
+
+.kgm .kh-cta-light {
+  background: var(--kh-surface);
+}
+
+.kgm .kh-cta-dark {
+  border-color: var(--kh-accent);
+  background: var(--kh-accent);
+}
+
+.kgm .kh-cta-dark p {
+  color: #dde5fa;
+}
+
+/* Guide article ------------------------------------------------------------- */
+.kgm .kh-g-head .kh-container {
+  padding-top: 56px;
+  padding-bottom: 48px;
+}
+
+.kgm .kh-g-head h1 {
+  max-width: 22ch;
+  margin: 24px 0 16px;
+  font-weight: 700;
+  font-size: clamp(36px, 4.6vw, 64px);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+
+.kgm .kh-g-dek {
+  max-width: 680px;
+  font-size: 19px;
+  color: var(--kh-ink-2);
+}
+
+.kgm .kh-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  margin-top: 28px;
+  font-size: 14px;
+  color: var(--kh-muted);
+}
+
+.kgm .kh-byline-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 14px 6px 6px;
+  border: 1px solid var(--kh-line-2);
+  border-radius: 999px;
+  background: var(--kh-surface);
+}
+
+.kgm .kh-byline-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--kh-accent);
+  color: #fff;
+}
+
+.kgm .kh-g-layout {
+  padding-top: 48px;
+  padding-bottom: 96px;
+}
+
+/* The article itself sits on a white sheet */
+.kgm .kh-prose {
+  padding: clamp(24px, 4vw, 48px);
+  border: 1px solid var(--kh-line);
+  border-radius: 16px;
+  background: var(--kh-surface);
+}
+
+.kgm .kh-answer {
+  border: 0;
+  border-left: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--kh-accent) 7%, var(--kh-surface));
+}
+
+.kgm .kh-answer-k {
+  color: var(--kh-accent);
+}
+
+.kgm .kh-prose h2 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.kgm .kh-steps-v li::before {
+  background: var(--kh-accent);
+  color: #fff;
+}
+
+.kgm .kh-doc-table {
+  overflow: hidden;
+  border: 1px solid var(--kh-line);
+  border-radius: 12px;
+}
+
+.kgm .kh-doc-table th {
+  background: color-mix(in srgb, var(--kh-sand) 55%, var(--kh-surface));
+}
+
+/* Sidebar */
+.kgm .kh-g-side .kh-card {
+  border-radius: 14px;
+  background: var(--kh-surface);
+}
+
+.kgm .kh-toc a[aria-current='true'] {
+  border-left-color: var(--kh-accent);
+  color: var(--kh-accent);
+}
+
+.kgm .kh-help-avatar {
+  background: var(--kh-sand);
+}
+
+.kgm .kh-g-side .kh-btn-primary {
+  border-radius: 10px;
+}
+
+/* Mobile -------------------------------------------------------------------- */
+@media (max-width: 760px) {
+  .kgm .kh-subhead .kh-container {
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+
+  .kgm .kh-subhead-lead,
+  .kgm .kh-g-dek {
+    font-size: 17px;
+  }
+
+  .kgm .kh-guides-filters {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .kgm .kh-guides-filters .kh-btn {
+    flex: none;
+  }
+
+  .kgm .kh-g-layout {
+    padding-top: 28px;
+    padding-bottom: 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kgm .kh-guide-card,
+  .kgm .kh-guide-card-photo {
+    transition: none;
+  }
+
+  .kgm .kh-guide-card:hover {
+    transform: none;
+  }
+}
+
+/* CTA pair (the homepage styles for it don't load on this page). */
+.kgm .kh-cta-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 20px;
+}
+
+.kgm .kh-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: clamp(28px, 4vw, 44px);
+  border: 1px solid var(--kh-line);
+  border-radius: 16px;
+}
+
+.kgm .kh-cta h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.kgm .kh-cta p {
+  max-width: 460px;
+  margin: 0 0 18px;
+  color: var(--kh-ink-2);
+}
+
+.kgm .kh-cta .kh-btn {
+  margin-top: auto;
+  border-radius: 10px;
+}
+
+.kgm .kh-cta-dark h2 {
+  color: #fff;
+}
+
+.kgm .kh-cta-dark p {
+  color: #dde5fa;
+}
+
+@media (max-width: 760px) {
+  /* Scrollable row must start at the left edge, or the first chip is cut off. */
+  .kgm .kh-guides-filters {
+    justify-content: flex-start;
+  }
+}

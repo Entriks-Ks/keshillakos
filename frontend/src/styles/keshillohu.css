@@ -934,3 +934,591 @@ a.kh-login:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Header & footer v2 (Dec 2026) — matches the new homepage: flat surfaces,
+   no blur or gradients, one dark button, segmented language switch.
+   ========================================================================== */
+.kh-header {
+  background: var(--kh-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.kh-header-row {
+  gap: 40px;
+  min-height: 72px;
+}
+
+.kh-header .kh-logo .kk-brand-lockup {
+  gap: 10px;
+}
+
+.kh-main-nav {
+  position: static;
+  transform: none;
+  left: auto;
+  gap: 28px;
+  font-weight: 500;
+}
+
+.kh-main-nav a,
+.kh-nav-menu-trigger {
+  min-height: 72px;
+}
+
+.kh-main-nav a:hover,
+.kh-nav-menu-trigger:hover {
+  color: var(--kh-ink);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+.kh-main-nav a[aria-current='page'],
+.kh-nav-menu-trigger[aria-current='page'] {
+  color: var(--kh-ink);
+  font-weight: 600;
+}
+
+.kh-main-nav a[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--kh-ink);
+}
+
+.kh-header-controls {
+  gap: 8px;
+}
+
+.kh-header-lang.kk-lang {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--kh-line);
+  border-radius: var(--kh-radius-sm);
+  background: var(--kh-surface);
+}
+
+.kh-header-lang.kk-lang button {
+  min-width: 0;
+  min-height: 28px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--kh-muted);
+  font: 600 12px/1 var(--font-body);
+  cursor: pointer;
+}
+
+.kh-header-lang.kk-lang button:hover {
+  color: var(--kh-ink);
+}
+
+.kh-header-lang.kk-lang button.is-active {
+  background: var(--kh-ink);
+  color: var(--kh-bg);
+}
+
+.kh-header-tools .kh-btn,
+.kh-header-tools .kh-btn:hover {
+  min-width: 0;
+  border-radius: var(--kh-radius-sm);
+  background: var(--kh-ink);
+  color: var(--kh-bg);
+  box-shadow: none;
+}
+
+.kh-header-tools .kh-btn:hover {
+  background: #000;
+  color: #fff;
+}
+
+/* Footer: ink band, logo, columns, oversized wordmark. */
+.kh-footer {
+  margin-top: 0;
+  background: #17202b;
+  border-top: 0;
+}
+
+.kh-footer-main {
+  padding-top: 80px;
+}
+
+.kh-footer .kh-logo {
+  display: inline-flex;
+}
+
+.kh-footer-column h2 {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.kh-footer-bottom {
+  margin-top: 28px;
+}
+
+@media (max-width: 720px) {
+  .kh-header-row {
+    min-height: 0;
+    gap: 12px 14px;
+  }
+
+  .kh-header-tools {
+    gap: 10px;
+  }
+
+  .kh-main-nav a,
+  .kh-nav-menu-trigger {
+    min-height: 44px;
+  }
+
+  .kh-header-lang.kk-lang {
+    display: none;
+  }
+
+  .kh-footer-main {
+    padding-top: 56px;
+  }
+}
+
+.kh-header-lang.kk-lang {
+  height: auto;
+}
+
+.kh-header-lang.kk-lang button {
+  height: 28px;
+  letter-spacing: 0;
+}
+
+/* ==========================================================================
+   Navbar v3 (Dec 2026): softer links, grouped tools, compact on scroll,
+   real mobile menu instead of a sideways-scrolling row.
+   ========================================================================== */
+.kh-header {
+  border-bottom-color: transparent;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.kh-header.is-scrolled,
+.kh-header.is-menu-open {
+  border-bottom-color: var(--kh-line);
+  background: var(--kh-surface);
+}
+
+.kh-header-row {
+  min-height: 76px;
+  gap: 32px;
+  transition: min-height 0.2s ease;
+}
+
+.kh-header.is-scrolled .kh-header-row {
+  min-height: 64px;
+}
+
+/* Links: soft pill on hover, sand pill when active. */
+.kh-main-nav {
+  gap: 4px;
+}
+
+.kh-main-nav a,
+.kh-nav-menu-trigger {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--kh-radius-sm);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--kh-ink-2);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.kh-main-nav a:hover,
+.kh-nav-menu-trigger:hover {
+  background: var(--kh-sand);
+  color: var(--kh-ink);
+  text-decoration: none;
+}
+
+.kh-main-nav a[aria-current='page'],
+.kh-nav-menu-trigger[aria-current='page'] {
+  background: var(--kh-sand);
+  color: var(--kh-ink);
+  font-weight: 600;
+}
+
+.kh-main-nav a[aria-current='page']::after {
+  content: none;
+}
+
+/* Tools: language + theme in one quiet group, then login and register. */
+.kh-header-tools {
+  gap: 10px;
+}
+
+.kh-header-controls {
+  gap: 4px;
+  padding-right: 12px;
+  margin-right: 2px;
+  border-right: 1px solid var(--kh-line);
+}
+
+.kh-header-controls .kk-theme-toggle {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  border-radius: var(--kh-radius-sm);
+}
+
+.kh-header-controls .kk-theme-toggle:hover {
+  background: var(--kh-sand);
+  color: var(--kh-ink);
+}
+
+.kh-header-tools > .kh-login {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--kh-radius-sm);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.kh-header-tools > a.kh-login:hover {
+  background: var(--kh-sand);
+  text-decoration: none;
+}
+
+.kh-header-tools .kh-btn {
+  min-height: 40px;
+  padding: 0 18px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Mobile menu */
+.kh-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--kh-line);
+  border-radius: var(--kh-radius-sm);
+  background: var(--kh-surface);
+  color: var(--kh-ink);
+  cursor: pointer;
+}
+
+.kh-menu-toggle:hover {
+  border-color: var(--kh-ink);
+}
+
+.kh-mobile-menu {
+  display: none;
+  border-top: 1px solid var(--kh-line);
+  background: var(--kh-surface);
+}
+
+.kh-mobile-menu ul {
+  margin: 0;
+  padding: 8px 0;
+  list-style: none;
+}
+
+.kh-mobile-menu li + li {
+  border-top: 1px solid var(--kh-line-soft);
+}
+
+.kh-mobile-menu li a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--kh-ink);
+  text-decoration: none;
+}
+
+.kh-mobile-menu li a[aria-current='page'] {
+  color: var(--kh-accent);
+}
+
+.kh-mobile-menu-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 0 24px;
+  border-top: 1px solid var(--kh-line);
+}
+
+.kh-mobile-menu-auth {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.kh-mobile-menu .kh-header-lang.kk-lang {
+  display: inline-flex;
+  align-self: flex-start;
+}
+
+@media (max-width: 900px) {
+  .kh-main-nav,
+  .kh-header-controls,
+  .kh-header-tools > .kh-login,
+  .kh-header-tools > .kh-btn {
+    display: none;
+  }
+
+  .kh-menu-toggle {
+    display: inline-flex;
+  }
+
+  .kh-mobile-menu {
+    display: block;
+    max-height: calc(100svh - 64px);
+    overflow-y: auto;
+  }
+
+  .kh-header-row,
+  .kh-header.is-scrolled .kh-header-row {
+    min-height: 64px;
+    flex-wrap: nowrap;
+    padding-top: 0;
+  }
+
+  .kh-header-tools {
+    margin-left: auto;
+  }
+}
+
+.kh-mobile-menu-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* ==========================================================================
+   Navbar v4: links centred, language as a globe menu.
+   ========================================================================== */
+@media (min-width: 901px) {
+  .kh-header-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+  }
+
+  .kh-header-row > .kh-logo {
+    justify-self: start;
+  }
+
+  .kh-main-nav {
+    justify-self: center;
+    flex: none;
+    margin: 0;
+  }
+
+  .kh-header-tools {
+    justify-self: end;
+    margin-left: 0;
+  }
+}
+
+/* Language menu trigger */
+.kh-lang-menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--kh-radius-sm);
+  background: transparent;
+  color: var(--kh-ink-2);
+  font: 600 13px/1 var(--font-body);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.kh-lang-menu:hover,
+.kh-lang-menu[aria-expanded='true'] {
+  background: var(--kh-sand);
+  color: var(--kh-ink);
+}
+
+.kh-lang-menu-caret {
+  transition: transform 0.15s ease;
+}
+
+.kh-lang-menu[aria-expanded='true'] .kh-lang-menu-caret {
+  transform: rotate(180deg);
+}
+
+/* Language menu list */
+.kh-lang-popover {
+  min-width: 200px;
+  border: 1px solid var(--kh-line);
+  border-radius: var(--kh-radius);
+  background: var(--kh-surface);
+  box-shadow: none;
+}
+
+.kh-lang-list {
+  padding: 6px;
+}
+
+.kh-lang-list [role='menuitem'] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--kh-radius-sm);
+  font: 500 15px/1 var(--font-body);
+  color: var(--kh-ink);
+  cursor: pointer;
+}
+
+.kh-lang-list [role='menuitem'][data-hovered],
+.kh-lang-list [role='menuitem'][data-focused],
+.kh-lang-list [role='menuitem']:hover {
+  background: var(--kh-sand);
+}
+
+.kh-lang-item-code {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 22px;
+  border: 1px solid var(--kh-line-2);
+  border-radius: 4px;
+  font: 600 11px/1 var(--font-body);
+  color: var(--kh-muted);
+}
+
+.kh-lang-item-check {
+  margin-left: auto;
+  color: var(--kh-accent);
+}
+
+/* Reading progress: a 2px line along the bottom of the navbar that fills on scroll. */
+.kh-header {
+  position: sticky;
+}
+
+.kh-scroll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--kh-ink);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.kh-header.is-menu-open .kh-scroll-progress {
+  opacity: 0;
+}
+
+/* Register button (header + mobile menu): brand blue. */
+.kh-header-tools .kh-btn,
+.kh-mobile-menu-auth .kh-btn-dark {
+  background: var(--kh-accent);
+  color: #fff;
+}
+
+.kh-header-tools .kh-btn:hover,
+.kh-mobile-menu-auth .kh-btn-dark:hover {
+  background: var(--kh-accent-hover);
+  color: #fff;
+}
+
+/* ==========================================================================
+   Navbar dropdown (Komuniteti): flat card, icon tiles, one-line descriptions.
+   ========================================================================== */
+.kh-nav-popover {
+  min-width: 300px;
+  padding: 0;
+  border: 1px solid var(--kh-line);
+  border-radius: 14px;
+  background: var(--kh-surface);
+  box-shadow: 0 18px 44px -20px rgb(23 32 43 / 30%);
+}
+
+.kh-nav-menu.kh-nav-menu--rich {
+  min-width: 0;
+  padding: 6px;
+}
+
+.kh-nav-menu--rich [role='menuitem'] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 12px 8px 8px;
+  border-radius: 10px;
+  color: var(--kh-ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.kh-nav-menu--rich [role='menuitem'][data-hovered],
+.kh-nav-menu--rich [role='menuitem'][data-focused] {
+  background: var(--kh-sand);
+}
+
+.kh-nav-menu-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--kh-accent) 10%, var(--kh-surface));
+  color: var(--kh-accent);
+}
+
+.kh-nav-menu--rich [role='menuitem'].is-current .kh-nav-menu-icon {
+  background: var(--kh-accent);
+  color: #fff;
+}
+
+.kh-nav-menu-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.kh-nav-menu-text .label {
+  font: 600 15px/1.2 var(--font-body);
+  color: var(--kh-ink);
+}
+
+.kh-nav-menu-desc {
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--kh-muted);
+}

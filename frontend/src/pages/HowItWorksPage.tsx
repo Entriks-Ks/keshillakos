@@ -24,6 +24,7 @@ import SiteFooter from '../components/SiteFooter'
 import SiteNav from '../components/SiteNav'
 import { routePath } from '../routes/routeMap'
 import './HowItWorksPage.css'
+import './HowItWorksModern.css'
 
 /** How long each step stays on screen before the walkthrough moves on (ms). */
 const STEP_MS = 7000
@@ -265,7 +266,7 @@ export default function HowItWorksPage() {
   const faqs = [1, 2, 3, 4].map((n) => ({ q: t(`howItWorks.q${n}`), a: t(`howItWorks.a${n}`) }))
 
   return (
-    <div className="tt-shell tt-home hw-shell">
+    <div className="tt-shell tt-home hw-shell kh-page hwm">
       <SiteNav />
 
       <main className="hw">

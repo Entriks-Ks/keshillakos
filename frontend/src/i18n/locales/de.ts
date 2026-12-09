@@ -3217,7 +3217,11 @@ const de = {
       "compare": "Vergleichen",
       "main": "Hauptnavigation",
       "language": "Sprache",
-      "more": "Mehr"
+      "more": "Mehr",
+      "menu": "Menü",
+      "close": "Menü schließen",
+      "communityDesc": "Fragen stellen, Antworten von Fachleuten",
+      "guidesDesc": "Praktische Antworten für Kosovo"
     },
     "footer": {
       "about": "Über uns",
@@ -3307,7 +3311,20 @@ const de = {
       "cta1Btn": "Frage stellen",
       "cta2Title": "Du berätst beruflich?",
       "cta2Text": "Ob Anwältin, Steuerberater oder Ernährungsberaterin: Erstelle ein Profil und erhalte Anfragen aus dem Kosovo und der Diaspora.",
-      "cta2Btn": "Profil anlegen"
+      "cta2Btn": "Profil anlegen",
+      "kicker": "Geprüfte Fachleute · im Kosovo und online",
+      "howLead": "Du nimmst den Kontakt auf. Niemand ruft dich unaufgefordert an.",
+      "trustTitle": "Warum man uns vertraut.",
+      "ctaLabel": "Nächste Schritte",
+      "heroPre": "Finde den richtigen",
+      "heroWords": "Anwalt|Notar|Steuerberater|Berater|Ernährungsberater",
+      "heroPost": ".",
+      "howBig": "Drei Schritte.|Keine unerwarteten Anrufe.",
+      "trustBig": "Geprüft. Klare Preise.",
+      "trustBigMuted": "Wo immer du bist.",
+      "askLabel": "Deine Frage",
+      "askPlaceholder": "z. B. Welche Unterlagen brauche ich für eine Erbschaft?",
+      "askBtn": "Assistent fragen"
     }
   },
 }

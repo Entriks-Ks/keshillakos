@@ -1,0 +1,502 @@
+/* ==========================================================================
+   "Për ofruesit" (plans) restyled after the homepage (Dec 2026): sand page,
+   centred dotted hero, white plan cards with a blue recommended plan, and a
+   cleaner comparison table. Scoped to .plm; keshillohu-subpages.css forces
+   some properties with !important, so those are repeated with !important.
+   ========================================================================== */
+
+.plm {
+  overflow-x: clip;
+  background: var(--kh-sand);
+  color: var(--kh-ink);
+  font-family: var(--font-body);
+}
+
+.plm .pl {
+  background: transparent;
+}
+
+.plm .kh-header:not(.is-scrolled) {
+  background: var(--kh-sand);
+}
+
+.plm .tt-section-inner {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding-left: var(--kh-gutter);
+  padding-right: var(--kh-gutter);
+}
+
+.plm h1,
+.plm h2,
+.plm h3 {
+  font-family: var(--font-display);
+  color: var(--kh-ink);
+}
+
+/* Hero ---------------------------------------------------------------------- */
+.plm .pl-hero {
+  position: relative;
+  isolation: isolate;
+  padding: 88px 0 56px !important;
+  border-bottom: 0;
+  background: transparent !important;
+  text-align: center;
+}
+
+.plm .pl-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(color-mix(in srgb, var(--kh-accent) 28%, var(--kh-line-2)) 1.4px, transparent 1.4px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 90% at 50% 0%, #000 10%, transparent 72%);
+  mask-image: radial-gradient(ellipse 70% 90% at 50% 0%, #000 10%, transparent 72%);
+}
+
+.plm .pl-hero .tt-section-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.plm .pl-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 24px;
+  color: var(--kh-ink-2) !important;
+  font-weight: 500 !important;
+}
+
+.plm .pl-kicker svg {
+  width: 18px;
+  height: 18px;
+  color: var(--kh-ink);
+}
+
+.plm .pl-hero h1 {
+  margin: 0 0 20px;
+  font-weight: 700;
+  font-size: clamp(44px, 6vw, 84px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.plm .pl-lead {
+  max-width: 600px;
+  margin: 0 auto;
+  font-size: 20px;
+  line-height: 1.55;
+}
+
+.plm .pl-hero-points {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plm .pl-hero-points li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--kh-line-2);
+  border-radius: 999px;
+  background: var(--kh-surface);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--kh-ink);
+}
+
+.plm .pl-hero-points svg {
+  color: var(--kh-accent);
+}
+
+/* Plan cards --------------------------------------------------------------- */
+.plm .pl-compare {
+  padding: 8px 0 88px;
+  background: transparent;
+}
+
+.plm .pl-grid {
+  align-items: stretch;
+  gap: 20px;
+}
+
+.plm .pl-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 32px;
+  border: 1px solid var(--kh-line) !important;
+  border-radius: 18px !important;
+  background: var(--kh-surface);
+  box-shadow: none;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.plm .pl-box:hover {
+  border-color: var(--kh-ink) !important;
+  transform: translateY(-3px);
+}
+
+.plm .pl-box h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.plm .pl-price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 4px;
+  font-family: var(--font-display);
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--kh-ink);
+}
+
+.plm .pl-price small {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--kh-muted);
+}
+
+.plm .pl-price-note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--kh-muted);
+}
+
+.plm .pl-box ul {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0 28px;
+  padding: 24px 0 0;
+  border-top: 1px solid var(--kh-line-soft);
+  list-style: none;
+}
+
+.plm .pl-box li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--kh-ink-2);
+}
+
+.plm .pl-box li svg {
+  flex: none;
+  box-sizing: content-box;
+  width: 12px;
+  height: 12px;
+  margin-top: 2px;
+  padding: 3px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--kh-accent) 12%, var(--kh-surface));
+  color: var(--kh-accent);
+  stroke-width: 3;
+}
+
+.plm .pl-box li strong {
+  color: var(--kh-ink);
+}
+
+.plm .pl-box li.is-all-basic {
+  font-weight: 600;
+  color: var(--kh-ink);
+}
+
+.plm .pl-box > a,
+.plm .pl-box > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: auto;
+  min-height: 52px;
+  border: 0;
+  border-radius: 10px !important;
+  background: var(--kh-ink);
+  color: var(--kh-bg);
+  font: 600 16px var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.plm .pl-box > a:hover,
+.plm .pl-box > button:hover {
+  background: #000;
+  color: #fff;
+}
+
+/* Recommended plan: blue */
+.plm .pl-box.is-featured {
+  border-color: var(--kh-accent) !important;
+  background: var(--kh-accent) !important;
+  color: #fff !important;
+}
+
+.plm .pl-box.is-featured:hover {
+  border-color: var(--kh-accent-hover) !important;
+}
+
+.plm .pl-box.is-featured h3,
+.plm .pl-box.is-featured .pl-price,
+.plm .pl-box.is-featured li,
+.plm .pl-box.is-featured li strong,
+.plm .pl-box.is-featured .pl-price-note {
+  color: #fff !important;
+}
+
+.plm .pl-box.is-featured .pl-price small {
+  color: #dde5fa;
+}
+
+.plm .pl-box.is-featured ul {
+  border-top-color: rgb(255 255 255 / 22%);
+}
+
+.plm .pl-box.is-featured li svg {
+  background: rgb(255 255 255 / 20%);
+  color: #fff;
+}
+
+.plm .pl-box.is-featured > a,
+.plm .pl-box.is-featured > button {
+  background: #fff !important;
+  color: var(--kh-ink) !important;
+}
+
+.plm .pl-box.is-featured > a:hover,
+.plm .pl-box.is-featured > button:hover {
+  background: var(--kh-sand) !important;
+}
+
+.plm .pl-ribbon,
+.plm .pl-save {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px !important;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.plm .pl-ribbon {
+  background: #fff;
+  color: var(--kh-accent);
+}
+
+.plm .pl-save {
+  background: color-mix(in srgb, var(--kh-verified) 12%, var(--kh-surface));
+  color: var(--kh-verified);
+}
+
+.plm .pl-login {
+  margin-top: 28px;
+  text-align: center;
+  font-size: 15px;
+  color: var(--kh-ink-2);
+}
+
+.plm .pl-login a {
+  font-weight: 600;
+}
+
+/* Comparison table --------------------------------------------------------- */
+.plm .pl-matrix-section {
+  padding: 88px 0 96px;
+  border-top: 1px solid var(--kh-line-2);
+  background: transparent;
+}
+
+.plm .pl-matrix-head {
+  margin-bottom: 32px;
+  text-align: center;
+}
+
+.plm .pl-matrix-head h2 {
+  margin: 0 0 10px;
+  font-weight: 700;
+  font-size: clamp(30px, 3.6vw, 48px);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.plm .pl-matrix-head p {
+  font-size: 17px;
+  color: var(--kh-muted);
+}
+
+.plm .pl-matrix-wrap {
+  overflow: hidden;
+  border: 1px solid var(--kh-line) !important;
+  border-radius: 16px !important;
+  background: var(--kh-surface);
+  box-shadow: none;
+}
+
+.plm .pl-matrix {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.plm .pl-matrix th,
+.plm .pl-matrix td {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--kh-line-soft);
+  font-size: 15px;
+}
+
+.plm .pl-matrix thead th {
+  padding-top: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--kh-line);
+  background: var(--kh-surface);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--kh-muted);
+}
+
+.plm .pl-matrix tbody tr:last-child th,
+.plm .pl-matrix tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.plm .pl-matrix tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.plm .pl-matrix tbody tr:hover {
+  background: color-mix(in srgb, var(--kh-sand) 55%, var(--kh-surface));
+}
+
+.plm .pl-matrix tbody th {
+  font-weight: 600;
+  color: var(--kh-ink);
+  text-align: left;
+}
+
+.plm .pl-matrix-plan {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--kh-ink);
+}
+
+.plm .pl-matrix-price {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--kh-muted);
+}
+
+.plm .pl-matrix .is-pro {
+  background: color-mix(in srgb, var(--kh-accent) 6%, var(--kh-surface));
+}
+
+.plm .pl-matrix thead .is-pro .pl-matrix-plan {
+  color: var(--kh-accent);
+}
+
+.plm .pl-cell-yes svg {
+  box-sizing: content-box;
+  width: 14px;
+  height: 14px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--kh-accent);
+  color: #fff;
+  stroke-width: 3;
+}
+
+.plm .pl-cell-no svg {
+  color: var(--kh-line-2);
+}
+
+.plm .pl-cell-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--kh-ink);
+}
+
+/* Mobile ------------------------------------------------------------------- */
+@media (max-width: 760px) {
+  .plm .pl-hero {
+    padding: 48px 0 40px !important;
+  }
+
+  .plm .pl-lead {
+    font-size: 17px;
+  }
+
+  .plm .pl-box {
+    padding: 24px;
+  }
+
+  .plm .pl-price {
+    font-size: 46px;
+  }
+
+  .plm .pl-compare {
+    padding-bottom: 64px;
+  }
+
+  .plm .pl-matrix-section {
+    padding: 64px 0;
+  }
+
+  .plm .pl-matrix-wrap {
+    overflow-x: auto;
+  }
+
+  .plm .pl-matrix th,
+  .plm .pl-matrix td {
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plm .pl-box,
+  .plm .pl-matrix tbody tr {
+    transition: none;
+  }
+
+  .plm .pl-box:hover {
+    transform: none;
+  }
+}
+
+/* Big prices: proportional figures so "€19.90" doesn't get gaps around the dot. */
+.plm .pl-price {
+  font-variant-numeric: normal;
+}

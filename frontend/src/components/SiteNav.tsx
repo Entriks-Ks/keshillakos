@@ -1,17 +1,21 @@
 import MessageNavButton from '../chat/MessageNavButton'
 import MessageUnreadBadge from '../chat/MessageUnreadBadge'
 import { useTranslation } from 'react-i18next'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Dropdown, Label } from '@heroui/react'
 import {
+  BookOpen,
   Briefcase,
   ChevronDown,
   LayoutDashboard,
   LogOut,
+  Menu,
   MessageCircle,
   Settings,
   UserRound,
   Users,
+  X,
   type LucideIcon,
 } from 'lucide-react'
 import type { AuthUser } from '../api/auth'
@@ -101,7 +105,7 @@ function AccountMenu({ user, onLogout }: { user: AuthUser; onLogout: () => void 
 
 /** Compact language control in the header actions. */
 function HeaderLanguages() {
-  return <LanguageSwitcher variant="dropdown" className="kh-header-lang" />
+  return <LanguageSwitcher variant="menu" />
 }
 
 export default function SiteNav() {
@@ -111,6 +115,45 @@ export default function SiteNav() {
   const location = useLocation()
   const routeKey = routeKeyOf(location.pathname)
   const active = activeMarketplaceLink(location.pathname)
+  const [scrolled, setScrolled] = useState(false)
+  const [progress, setProgress] = useState(0)
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  // Compact header once the page has scrolled, plus a reading-progress line that fills as you go down.
+  useEffect(() => {
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      setScrolled(window.scrollY > 8)
+      setProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0)
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      if (frame) cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [])
+
+  // Close the mobile menu on navigation and with Escape.
+  useEffect(() => {
+    setMenuOpen(false)
+  }, [location.pathname])
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen])
 
   const links: Array<{ key: string; to: string; label: string; current: boolean; badge?: number }> = [
     { key: 'find', to: routePath('services'), label: t('kh.nav.findAdvice'), current: Boolean(active) || routeKey === 'professions' },
@@ -129,7 +172,7 @@ export default function SiteNav() {
   }
 
   return (
-    <header className="kh-header">
+    <header className={`kh-header${scrolled ? ' is-scrolled' : ''}${menuOpen ? ' is-menu-open' : ''}`}>
       <div className="kh-container kh-header-row">
         <Link to={routePath('home')} className="kh-logo" aria-label={t('nav.home')}>
           <Logo markSize={34} wordmarkHeight={21} />
@@ -146,15 +189,35 @@ export default function SiteNav() {
             <Dropdown.Trigger className="kh-nav-menu-trigger" aria-current={communityActive ? 'page' : undefined}>
               {t('nav.community')} <ChevronDown size={14} aria-hidden />
             </Dropdown.Trigger>
-            <Dropdown.Popover placement="bottom">
-              <Dropdown.Menu aria-label={t('nav.community')} className="kh-nav-menu">
-                <Dropdown.Item id="community" href={routePath('community')} textValue={t('nav.community')}>
-                  <Users size={16} aria-hidden />
-                  <Label>{t('nav.community')}</Label>
+            <Dropdown.Popover placement="bottom" className="kh-nav-popover">
+              <Dropdown.Menu aria-label={t('nav.community')} className="kh-nav-menu kh-nav-menu--rich">
+                <Dropdown.Item
+                  id="community"
+                  href={routePath('community')}
+                  textValue={t('nav.community')}
+                  className={routeKey === 'community' ? 'is-current' : undefined}
+                >
+                  <span className="kh-nav-menu-icon" aria-hidden>
+                    <Users size={18} />
+                  </span>
+                  <span className="kh-nav-menu-text">
+                    <Label>{t('nav.community')}</Label>
+                    <span className="kh-nav-menu-desc">{t('kh.nav.communityDesc')}</span>
+                  </span>
                 </Dropdown.Item>
-                <Dropdown.Item id="guides" href={routePath('guides')} textValue={t('kh.nav.guides')}>
-                  <MessageCircle size={16} aria-hidden />
-                  <Label>{t('kh.nav.guides')}</Label>
+                <Dropdown.Item
+                  id="guides"
+                  href={routePath('guides')}
+                  textValue={t('kh.nav.guides')}
+                  className={routeKey === 'guides' || routeKey === 'guideDetail' ? 'is-current' : undefined}
+                >
+                  <span className="kh-nav-menu-icon" aria-hidden>
+                    <BookOpen size={18} />
+                  </span>
+                  <span className="kh-nav-menu-text">
+                    <Label>{t('kh.nav.guides')}</Label>
+                    <span className="kh-nav-menu-desc">{t('kh.nav.guidesDesc')}</span>
+                  </span>
                 </Dropdown.Item>
               </Dropdown.Menu>
             </Dropdown.Popover>
@@ -184,8 +247,59 @@ export default function SiteNav() {
               </Link>
             </>
           )}
+          <button
+            type="button"
+            className="kh-menu-toggle"
+            aria-expanded={menuOpen}
+            aria-controls="kh-mobile-menu"
+            aria-label={menuOpen ? t('kh.nav.close') : t('kh.nav.menu')}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}
+          </button>
         </div>
       </div>
+
+      <span className="kh-scroll-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
+
+      {menuOpen && (
+        <div id="kh-mobile-menu" className="kh-mobile-menu">
+          <nav className="kh-container" aria-label={t('kh.nav.main')}>
+            <ul>
+              {links.map((link) => (
+                <li key={link.key}>
+                  <Link to={link.to} aria-current={link.current ? 'page' : undefined}>
+                    {link.label}
+                    {link.badge ? <span className="kh-nav-badge">{link.badge}</span> : null}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link to={routePath('guides')}>{t('kh.nav.guides')}</Link>
+              </li>
+              <li>
+                <Link to={routePath('community')}>{t('nav.community')}</Link>
+              </li>
+            </ul>
+            <div className="kh-mobile-menu-foot">
+              <div className="kh-mobile-menu-row">
+                <LanguageSwitcher variant="pill" className="kh-header-lang" />
+                <ThemeToggle />
+              </div>
+              {!loading && !user && (
+                <div className="kh-mobile-menu-auth">
+                  <Link to={routePath('login')} className="kh-btn kh-btn-outline">
+                    {t('nav.login')}
+                  </Link>
+                  <Link to={routePath('register')} className="kh-btn kh-btn-dark">
+                    {t('nav.register')}
+                  </Link>
+                </div>
+              )}
+            </div>
+          </nav>
+        </div>
+      )}
     </header>
   )
 }

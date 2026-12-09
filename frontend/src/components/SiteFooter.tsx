@@ -4,6 +4,7 @@ import { ArrowUpRight } from 'lucide-react'
 import FooterFeedback from './FooterFeedback'
 import LanguageSwitcher from './LanguageSwitcher'
 import ThemeToggle from './ThemeToggle'
+import Logo from './Logo'
 import { routePath } from '../routes/routeMap'
 
 /** Editorial multi-column footer, with quick paths for both visitors and providers. */
@@ -49,7 +50,7 @@ export default function SiteFooter() {
       <div className="kh-container kh-footer-main">
         <div className="kh-footer-brand">
           <Link to={routePath('home')} className="kh-logo" aria-label={t('nav.home')}>
-            keshillohu
+            <Logo markSize={36} wordmarkHeight={22} variant="white" />
           </Link>
           <p>{t('footer.tagline')}</p>
           <Link to={routePath('services')} className="kh-footer-discover">

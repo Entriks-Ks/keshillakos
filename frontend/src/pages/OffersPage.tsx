@@ -31,6 +31,7 @@ import LocationSelector from '../components/LocationSelector'
 import { fetchCities, fetchCountries, type LocationSelection } from '../api/locations'
 import { CardSkeleton } from '../components/ProviderCardParts'
 import ServiceOfferCard from '../components/ServiceOfferCard'
+import FilterSelect from '../components/FilterSelect'
 import SiteFooter from '../components/SiteFooter'
 import SiteNav from '../components/SiteNav'
 import { useCatalogOptions } from '../hooks/useCatalogOptions'
@@ -52,6 +53,7 @@ import {
 import { CountUp } from './OffersShowcase'
 import './OffersPage.css'
 import '../styles/keshillohu-listing.css'
+import './OffersModern.css'
 
 const SORT_OPTIONS: Array<{ id: MarketplaceSort; label: string }> = [
   { id: 'relevance', label: 'offers.relevance' },
@@ -662,7 +664,7 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
   } : null)
 
   return (
-    <div className="tt-shell of-marketplace kh-page kh-listing">
+    <div className="tt-shell of-marketplace kh-page kh-listing ofm">
       <SiteNav />
 
       <main className="of-page">
@@ -745,46 +747,47 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
                   ))}
                 </div>
                 {categories.length > 0 ? (
-                  <label className="kh-sel">
-                    <span>{t('kh.listing2.topic')}</span>
-                    <select value={selectedCategory?._id ?? 'all'} onChange={(e) => selectCategory(e.target.value)}>
-                      <option value="all">{t('kh.listing2.allTopics')}</option>
-                      {categories.map((category) => (
-                        <option key={category._id} value={category._id}>{catalogLabel(category, namesLang)}</option>
-                      ))}
-                    </select>
-                  </label>
+                  <FilterSelect
+                    label={t('kh.listing2.topic')}
+                    value={selectedCategory?._id ?? 'all'}
+                    onChange={selectCategory}
+                    options={[
+                      { value: 'all', label: t('kh.listing2.allTopics') },
+                      ...categories.map((category) => ({ value: category._id, label: catalogLabel(category, namesLang) })),
+                    ]}
+                  />
                 ) : null}
                 {selectedCategory && subcategories.length > 0 ? (
-                  <label className="kh-sel">
-                    <span>{t('offers.subcategory')}</span>
-                    <select value={subcategoryId} onChange={(e) => setSubcategoryId(e.target.value)}>
-                      <option value="all">{t('offers.all')}</option>
-                      {subcategories.map((subcategory) => (
-                        <option key={subcategory._id} value={subcategory._id}>{catalogLabel(subcategory, namesLang)}</option>
-                      ))}
-                    </select>
-                  </label>
+                  <FilterSelect
+                    label={t('offers.subcategory')}
+                    value={subcategoryId}
+                    onChange={setSubcategoryId}
+                    options={[
+                      { value: 'all', label: t('offers.all') },
+                      ...subcategories.map((subcategory) => ({ value: subcategory._id, label: catalogLabel(subcategory, namesLang) })),
+                    ]}
+                  />
                 ) : null}
                 {languages.length > 0 ? (
-                  <label className="kh-sel">
-                    <span>{t('kh.listing2.language')}</span>
-                    <select value={language} onChange={(e) => setLanguage(e.target.value)}>
-                      <option value="all">{t('kh.listing2.all')}</option>
-                      {languages.map((item) => (
-                        <option key={item.id} value={item.value}>{item.label}</option>
-                      ))}
-                    </select>
-                  </label>
+                  <FilterSelect
+                    label={t('kh.listing2.language')}
+                    value={language}
+                    onChange={setLanguage}
+                    options={[
+                      { value: 'all', label: t('kh.listing2.all') },
+                      ...languages.map((item) => ({ value: item.value, label: item.label })),
+                    ]}
+                  />
                 ) : null}
-                <label className="kh-sel">
-                  <span>{t('kh.listing2.rating')}</span>
-                  <select value={minRating} onChange={(e) => setMinRating(e.target.value)}>
-                    {RATING_FILTERS.map((item) => (
-                      <option key={item.id || 'all'} value={item.id}>{item.id ? t(item.label) : t('kh.listing2.anyRating')}</option>
-                    ))}
-                  </select>
-                </label>
+                <FilterSelect
+                  label={t('kh.listing2.rating')}
+                  value={minRating}
+                  onChange={setMinRating}
+                  options={RATING_FILTERS.map((item) => ({
+                    value: item.id,
+                    label: item.id ? t(item.label) : t('kh.listing2.anyRating'),
+                  }))}
+                />
                 <label className="kh-chk">
                   <input
                     type="checkbox"
@@ -793,14 +796,13 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
                   />
                   {t('kh.listing2.verifiedOnly')}
                 </label>
-                <label className="kh-sel kh-sel-sort">
-                  <span>{t('kh.listing2.sort')}</span>
-                  <select value={sort} onChange={(e) => setSort(e.target.value as MarketplaceSort)}>
-                    {SORT_OPTIONS.map((item) => (
-                      <option key={item.id} value={item.id}>{t(item.label)}</option>
-                    ))}
-                  </select>
-                </label>
+                <FilterSelect
+                  className="kh-fsel-sort"
+                  label={t('kh.listing2.sort')}
+                  value={sort}
+                  onChange={(value) => setSort(value as MarketplaceSort)}
+                  options={SORT_OPTIONS.map((item) => ({ value: item.id, label: t(item.label) }))}
+                />
               </div>
             </div>
           </header>

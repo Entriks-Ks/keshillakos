@@ -3,14 +3,13 @@ import { CallProvider } from './calls/CallContext'
 import CallManagerUI from './calls/CallManagerUI'
 import { lazy, Suspense, type ReactNode } from 'react'
 import { RouterProvider, Toast } from '@heroui/react'
-import { BrowserRouter, Navigate, Route, Routes, useHref, useLocation, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useHref, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { AuthProvider, useAuth } from './auth/AuthContext'
 import { PendingVerificationRoute, ProtectedRoute, PublicOnlyRoute, RoleRoute } from './auth/ProtectedRoute'
 import ScrollToTop from './components/ScrollToTop'
 import { LegacyRedirect, LocaleSync } from './routes/LocaleRouting'
 import { localizedRoutes } from './routes/localizedRoutes'
-import { routeKeyOf } from './routes/routeMap'
 import { SeoProvider } from './routes/Seo'
 import HomePage from './pages/HomePage'
 import CompareDock from './components/CompareDock'
@@ -78,10 +77,8 @@ function ExpertOnboardingRedirect() {
   return <Navigate to="/dashboard/user/become-expert" replace />
 }
 
-/** The floating assistant stays off the homepage (brief ch. 05); the homepage links to /assistent instead. */
+/** Floating assistant. The widget itself decides where it shows (the homepage). */
 function AssistantBubble() {
-  const { pathname } = useLocation()
-  if (routeKeyOf(pathname) === 'home') return null
   return <AiChatWidget />
 }
 
