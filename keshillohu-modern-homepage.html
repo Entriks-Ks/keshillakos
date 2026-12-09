@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keshillohu – Gjej këshillimin e duhur për çdo nevojë</title>
+  <meta name="description" content="Avokatë, noterë, këshilltarë tatimor, financiar dhe biznesi: profesionistë të verifikuar me honorare të qarta – në vend në Kosovë ose online nga diaspora.">
+  <style>
+    /* ============================================
+       DESIGN TOKENS - Modern Enhanced System
+       ============================================ */
+    :root {
+      /* Colors - Enhanced with gradients */
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --sand: #EFEDE7;
+      --ink: #17202B;
+      --ink-2: #3E4752;
+      --muted: #5B6470;
+      --accent: #1F4FD1;
+      --accent-hover: #163A9E;
+      --accent-soft: rgba(31, 79, 209, 0.08);
+      --line: #E4E2DC;
+      --line-2: #D6D3CC;
+      --line-soft: #EEECE6;
+      --on-dark: #C9CED6;
+      
+      /* Modern additions */
+      --success: #10B981;
+      --success-soft: rgba(16, 185, 129, 0.1);
+      --accent-gradient: linear-gradient(135deg, #1F4FD1 0%, #2563EB 100%);
+      --surface-elevated: #FFFFFF;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 10px 25px -3px rgba(0, 0, 0, 0.08);
+      
+      /* Typography */
+      --font-heading: 'Schibsted Grotesk', system-ui, -apple-system, sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+      
+      /* Spacing - 4px base scale */
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-5: 1.25rem;
+      --space-6: 1.5rem;
+      --space-8: 2rem;
+      --space-10: 2.5rem;
+      --space-12: 3rem;
+      --space-16: 4rem;
+      --space-20: 5rem;
+      
+      /* Radius */
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+      
+      /* Transitions */
+      --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-smooth: 350ms cubic-bezier(0.4, 0, 0.1, 1);
+    }
+    
+    /* ============================================
+       RESET & BASE STYLES
+       ============================================ */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+    
+    body {
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--ink-2);
+      background: var(--bg);
+      overflow-x: hidden;
+    }
+    
+    /* ============================================
+       TYPOGRAPHY
+       ============================================ */
+    h1, h2, h3, h4, h5, h6 {
+      font-family: var(--font-heading);
+      color: var(--ink);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    
+    h1 {
+      font-size: clamp(2.25rem, 5vw, 3.5rem);
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+    
+    h2 {
+      font-size: clamp(1.75rem, 4vw, 2.125rem);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    
+    h3 {
+      font-size: clamp(1.125rem, 2vw, 1.5rem);
+      font-weight: 600;
+    }
+    
+    .lead {
+      font-size: 19px;
+      line-height: 1.55;
+      color: var(--ink-2);
+    }
+    
+    /* ============================================
+       LAYOUT CONTAINERS
+       ============================================ */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 var(--space-8);
+    }
+    
+    @media (max-width: 720px) {
+      .container {
+        padding: 0 var(--space-5);
+      }
+    }
+    
+    .section {
+      padding: var(--space-20) 0;
+    }
+    
+    @media (max-width: 720px) {
+      .section {
+        padding: var(--space-12) 0;
+      }
+    }
+    
+    /* ============================================
+       HEADER - Modern with blur effect
+       ============================================ */
+    .header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line-soft);
+      padding: var(--space-5) 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      transition: all var(--transition-base);
+    }
+    
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-8);
+    }
+    
+    .logo {
+      font-family: var(--font-heading);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--accent-gradient);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+    }
+    
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: var(--space-8);
+    }
+    
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: var(--space-6);
+      list-style: none;
+    }
+    
+    .nav-link {
+      color: var(--ink-2);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+      transition: color var(--transition-fast);
+      position: relative;
+    }
+    
+    .nav-link:hover {
+      color: var(--accent);
+    }
+    
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--accent);
+      transition: width var(--transition-base);
+    }
+    
+    .nav-link:hover::after {
+      width: 100%;
+    }
+    
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+    
+    .lang-switch {
+      display: flex;
+      gap: var(--space-2);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    
+    .lang-switch a {
+      color: inherit;
+      text-decoration: none;
+      transition: color var(--transition-fast);
+    }
+    
+    .lang-switch a.active {
+      color: var(--accent);
+    }
+    
+    .lang-switch a:hover {
+      color: var(--accent);
+    }
+    
+    /* ============================================
+       BUTTONS - Modern with animations
+       ============================================ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      padding: 0 var(--space-5);
+      height: 48px;
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all var(--transition-base);
+      white-space: nowrap;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      transform: translate(-50%, -50%);
+      transition: width var(--transition-smooth), height var(--transition-smooth);
+    }
+    
+    .btn:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+    
+    .btn-primary {
+      background: var(--accent-gradient);
+      color: white;
+      box-shadow: 0 1px 3px rgba(31, 79, 209, 0.3);
+    }
+    
+    .btn-primary:hover {
+      box-shadow: 0 4px 12px rgba(31, 79, 209, 0.4);
+      transform: translateY(-1px);
+    }
+    
+    .btn-dark {
+      background: var(--ink);
+      color: white;
+    }
+    
+    .btn-dark:hover {
+      background: var(--ink-2);
+    }
+    
+    .btn-outline {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--line-2);
+    }
+    
+    .btn-outline:hover {
+      background: var(--surface);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    
+    .btn-lg {
+      height: 56px;
+      padding: 0 var(--space-8);
+      font-size: 16px;
+    }
+    
+    /* ============================================
+       HERO SECTION - Modern with gradient accent
+       ============================================ */
+    .hero {
+      padding: var(--space-20) 0 var(--space-16) 0;
+      background: 
+        radial-gradient(circle at 20% 10%, var(--accent-soft) 0%, transparent 50%),
+        radial-gradient(circle at 80% 90%, rgba(16, 185, 129, 0.05) 0%, transparent 50%),
+        var(--surface);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 800px;
+      height: 800px;
+      background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    
+    .hero-content {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: var(--space-16);
+      align-items: start;
+      position: relative;
+    }
+    
+    @media (max-width: 720px) {
+      .hero {
+        padding: var(--space-16) 0 var(--space-12) 0;
+      }
+      
+      .hero-content {
+        grid-template-columns: 1fr;
+        gap: var(--space-10);
+      }
+    }
+    
+    .hero-main h1 {
+      margin-bottom: var(--space-6);
+      background: linear-gradient(135deg, var(--ink) 0%, var(--ink-2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .hero-main .lead {
+      margin-bottom: var(--space-10);
+      max-width: 560px;
+    }
+    
+    /* ============================================
+       SEARCH BOX - Modern elevated design
+       ============================================ */
+    .search-box {
+      background: white;
+      border: 1px solid var(--line-2);
+      border-radius: var(--radius-md);
+      padding: var(--space-2);
+      display: flex;
+      gap: var(--space-2);
+      box-shadow: var(--shadow-lg);
+      transition: all var(--transition-base);
+      position: relative;
+    }
+    
+    .search-box:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft), var(--shadow-lg);
+    }
+    
+    .search-field {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      padding: var(--space-3) var(--space-4);
+      position: relative;
+    }
+    
+    .search-field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    
+    .search-field input,
+    .search-field select {
+      border: none;
+      background: none;
+      font-family: var(--font-body);
+      font-size: 15px;
+      color: var(--ink);
+      outline: none;
+      width: 100%;
+    }
+    
+    .search-field select {
+      cursor: pointer;
+      appearance: none;
+      background: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%235B6470' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right center;
+      padding-right: 20px;
+    }
+    
+    .search-divider {
+      width: 1px;
+      background: var(--line-soft);
+      margin: var(--space-2) 0;
+    }
+    
+    .search-submit {
+      flex-shrink: 0;
+    }
+    
+    .search-alt {
+      margin-top: var(--space-4);
+      text-align: center;
+    }
+    
+    .search-alt a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      transition: gap var(--transition-base);
+    }
+    
+    .search-alt a:hover {
+      gap: var(--space-3);
+    }
+    
+    /* ============================================
+       QUICK LINKS - Modern card design
+       ============================================ */
+    .quick-links {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      box-shadow: var(--shadow-md);
+    }
+    
+    .quick-links h3 {
+      font-size: 17px;
+      margin-bottom: var(--space-5);
+      color: var(--ink);
+    }
+    
+    .quick-links-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .quick-link-item {
+      border-bottom: 1px solid var(--line-soft);
+    }
+    
+    .quick-link-item:last-child {
+      border-bottom: none;
+    }
+    
+    .quick-link-item a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-4) 0;
+      text-decoration: none;
+      color: var(--ink-2);
+      font-size: 15px;
+      transition: all var(--transition-fast);
+      position: relative;
+    }
+    
+    .quick-link-item a:hover {
+      color: var(--accent);
+      padding-left: var(--space-2);
+    }
+    
+    .arrow-icon {
+      color: var(--accent);
+      transition: transform var(--transition-fast);
+      flex-shrink: 0;
+    }
+    
+    .quick-link-item a:hover .arrow-icon {
+      transform: translateX(4px);
+    }
+    
+    /* ============================================
+       CATEGORIES SECTION - Modern grid
+       ============================================ */
+    .categories-header {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto var(--space-12) auto;
+    }
+    
+    .categories-header h2 {
+      margin-bottom: var(--space-4);
+    }
+    
+    .categories-header .lead {
+      color: var(--muted);
+    }
+    
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: var(--space-4);
+      margin-bottom: var(--space-8);
+    }
+    
+    @media (max-width: 720px) {
+      .categories-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--space-3);
+      }
+    }
+    
+    .category-card {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: var(--space-6);
+      text-decoration: none;
+      color: inherit;
+      transition: all var(--transition-base);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .category-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--accent-gradient);
+      transform: scaleX(0);
+      transition: transform var(--transition-base);
+    }
+    
+    .category-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    
+    .category-card:hover::before {
+      transform: scaleX(1);
+    }
+    
+    .category-icon {
+      width: 44px;
+      height: 44px;
+      background: var(--accent-soft);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      margin-bottom: var(--space-4);
+      transition: all var(--transition-base);
+    }
+    
+    .category-card:hover .category-icon {
+      background: var(--accent);
+      color: white;
+      transform: scale(1.1);
+    }
+    
+    .category-card h3 {
+      margin-bottom: var(--space-2);
+      font-size: 19px;
+    }
+    
+    .category-card p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    
+    .view-all {
+      text-align: center;
+    }
+    
+    .view-all a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      transition: gap var(--transition-base);
+    }
+    
+    .view-all a:hover {
+      gap: var(--space-3);
+    }
+    
+    /* ============================================
+       HOW IT WORKS - Modern stepped design
+       ============================================ */
+    .how-it-works {
+      background: white;
+    }
+    
+    .how-header {
+      text-align: center;
+      margin-bottom: var(--space-12);
+    }
+    
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-10);
+      position: relative;
+    }
+    
+    @media (max-width: 720px) {
+      .steps-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-8);
+      }
+    }
+    
+    .step {
+      text-align: center;
+      position: relative;
+    }
+    
+    .step-number {
+      width: 64px;
+      height: 64px;
+      background: var(--accent-gradient);
+      color: white;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 700;
+      margin: 0 auto var(--space-5);
+      box-shadow: 0 4px 12px rgba(31, 79, 209, 0.3);
+      position: relative;
+    }
+    
+    .step-number::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 100%;
+      width: 100px;
+      height: 2px;
+      background: linear-gradient(to right, var(--accent), transparent);
+      transform: translateY(-50%);
+    }
+    
+    .step:last-child .step-number::after {
+      display: none;
+    }
+    
+    @media (max-width: 720px) {
+      .step-number::after {
+        display: none;
+      }
+    }
+    
+    .step h3 {
+      margin-bottom: var(--space-3);
+    }
+    
+    .step p {
+      color: var(--muted);
+      max-width: 280px;
+      margin: 0 auto;
+    }
+    
+    /* ============================================
+       TRUST BAND - Modern badge design
+       ============================================ */
+    .trust-band {
+      background: linear-gradient(135deg, var(--sand) 0%, #F5F3ED 100%);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    
+    .trust-items {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-10);
+    }
+    
+    @media (max-width: 720px) {
+      .trust-items {
+        grid-template-columns: 1fr;
+        gap: var(--space-8);
+      }
+    }
+    
+    .trust-item {
+      text-align: center;
+    }
+    
+    .trust-icon {
+      width: 56px;
+      height: 56px;
+      background: white;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto var(--space-4);
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .trust-icon svg {
+      width: 28px;
+      height: 28px;
+      color: var(--success);
+    }
+    
+    .trust-item h3 {
+      font-size: 17px;
+      margin-bottom: var(--space-2);
+    }
+    
+    .trust-item p {
+      font-size: 15px;
+      color: var(--muted);
+      max-width: 320px;
+      margin: 0 auto;
+    }
+    
+    /* ============================================
+       CTA BLOCKS - Modern side-by-side
+       ============================================ */
+    .cta-blocks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-6);
+    }
+    
+    @media (max-width: 720px) {
+      .cta-blocks {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .cta-block {
+      padding: var(--space-10);
+      border-radius: var(--radius-lg);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .cta-light {
+      background: white;
+      border: 1px solid var(--line);
+    }
+    
+    .cta-dark {
+      background: linear-gradient(135deg, var(--ink) 0%, #2A3745 100%);
+      color: white;
+    }
+    
+    .cta-block h2 {
+      font-size: 24px;
+      margin-bottom: var(--space-3);
+    }
+    
+    .cta-dark h2 {
+      color: white;
+    }
+    
+    .cta-block p {
+      margin-bottom: var(--space-6);
+      max-width: 400px;
+    }
+    
+    .cta-dark p {
+      color: var(--on-dark);
+    }
+    
+    /* ============================================
+       FOOTER - Modern minimal
+       ============================================ */
+    .footer {
+      background: white;
+      border-top: 1px solid var(--line);
+      padding: var(--space-12) 0 var(--space-8) 0;
+    }
+    
+    .footer-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-6);
+    }
+    
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-6);
+      list-style: none;
+    }
+    
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      transition: color var(--transition-fast);
+    }
+    
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+    
+    .footer-copy {
+      color: var(--muted);
+      font-size: 14px;
+    }
+    
+    @media (max-width: 720px) {
+      .footer-content {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .footer-links {
+        justify-content: center;
+      }
+    }
+    
+    /* ============================================
+       ANIMATIONS
+       ============================================ */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .fade-in-up {
+      animation: fadeInUp 0.6s ease-out forwards;
+    }
+    
+    /* Mobile Navigation */
+    @media (max-width: 720px) {
+      .nav-links {
+        display: none;
+      }
+      
+      .mobile-menu-toggle {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+  
+  <!-- ============================================
+       HEADER
+       ============================================ -->
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <a href="/" class="logo">
+          <span class="logo-icon">K</span>
+          keshillohu
+        </a>
+        
+        <nav class="nav">
+          <ul class="nav-links">
+            <li><a href="#" class="nav-link">Gjej këshillim</a></li>
+            <li><a href="#" class="nav-link">Si funksionon</a></li>
+            <li><a href="#" class="nav-link">Udhëzues</a></li>
+            <li><a href="#" class="nav-link">Për ofrues</a></li>
+          </ul>
+          
+          <div class="nav-actions">
+            <div class="lang-switch">
+              <a href="#" class="active">SQ</a>
+              <span>·</span>
+              <a href="#">EN</a>
+              <span>·</span>
+              <a href="#">DE</a>
+            </div>
+            <a href="#" class="btn btn-outline">Hyr</a>
+            <a href="#" class="btn btn-dark">Regjistrohu</a>
+          </div>
+        </nav>
+      </div>
+    </div>
+  </header>
+  
+  <!-- ============================================
+       HERO SECTION
+       ============================================ -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-main">
+          <h1>Gjej këshillimin e duhur – për çdo nevojë.</h1>
+          <p class="lead">
+            Avokatë, noterë, këshilltarë tatimor, financiar, biznesi ose ushqimi: 
+            profesionistë të verifikuar me honorare të qarta – në vend në Kosovë 
+            ose online nga diaspora.
+          </p>
+          
+          <form class="search-box" action="/sq/kerko" method="GET">
+            <div class="search-field">
+              <label for="q">Çfarë të nevojitet?</label>
+              <input 
+                type="text" 
+                id="q" 
+                name="q" 
+                placeholder="p.sh. Këshilltar tatimor, Hap biznes, Email..."
+                autocomplete="off"
+              >
+            </div>
+            
+            <div class="search-divider"></div>
+            
+            <div class="search-field">
+              <label for="ort">Ku?</label>
+              <select id="ort" name="ort">
+                <option value="online">Online</option>
+                <option value="prishtina">Prishtinë</option>
+                <option value="prizren">Prizren</option>
+                <option value="peja">Pejë</option>
+                <option value="gjakova">Gjakovë</option>
+              </select>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-lg search-submit">
+              Kërko
+            </button>
+          </form>
+          
+          <div class="search-alt">
+            <a href="#">
+              Nuk je i sigurt kë ke nevojë? Përshkruaj nevojën tënde me fjalët e tua →
+            </a>
+          </div>
+        </div>
+        
+        <aside class="quick-links">
+          <h3>Nevoja të shpeshta</h3>
+          <ul class="quick-links-list">
+            <li class="quick-link-item">
+              <a href="#">
+                <span>Hap një biznes</span>
+                <span class="arrow-icon">→</span>
+              </a>
+            </li>
+            <li class="quick-link-item">
+              <a href="#">
+                <span>Deklaratë tatimore</span>
+                <span class="arrow-icon">→</span>
+              </a>
+            </li>
+            <li class="quick-link-item">
+              <a href="#">
+                <span>Noterizim i kontratës</span>
+                <span class="arrow-icon">→</span>
+              </a>
+            </li>
+            <li class="quick-link-item">
+              <a href="#">
+                <span>Investim dhe pensioni</span>
+                <span class="arrow-icon">→</span>
+              </a>
+            </li>
+            <li class="quick-link-item">
+              <a href="#">
+                <span>Përmirëso biznesin</span>
+                <span class="arrow-icon">→</span>
+              </a>
+            </li>
+            <li class="quick-link-item">
+              <a href="#">
+                <span>Këshillim ushqimor</span>
+                <span class="arrow-icon">→</span>
+              </a>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+  
+  <!-- ============================================
+       CATEGORIES
+       ============================================ -->
+  <section class="section">
+    <div class="container">
+      <div class="categories-header">
+        <h2>Çfarë lloj këshillimi kërkon?</h2>
+        <p class="lead">Nga e drejta deri te ushqimi – të gjitha profesionet këshilluese në një vend.</p>
+      </div>
+      
+      <div class="categories-grid">
+        <a href="#" class="category-card">
+          <div class="category-icon">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+              <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>
+            </svg>
+          </div>
+          <h3>E Drejta</h3>
+          <p>Avokatë për familje, punë, biznes dhe të drejtë penale</p>
+        </a>
+        
+        <a href="#" class="category-card">
+          <div class="category-icon">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M13.8 12H3"/>
+            </svg>
+          </div>
+          <h3>Noterë</h3>
+          <p>Noterizime, kontrata blerjeje, trashëgimi, autorizime</p>
+        </a>
+        
+        <a href="#" class="category-card">
+          <div class="category-icon">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="7" width="20" height="14" rx="2"/>
+              <path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/>
+            </svg>
+          </div>
+          <h3>Tatim & Kontabilitet</h3>
+          <p>Këshilltarë tatimor, kontabilistë, pagesa e rrogave</p>
+        </a>
+        
+        <a href="#" class="category-card">
+          <div class="category-icon">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="1" x2="12" y2="23"/>
+              <path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
+            </svg>
+          </div>
+          <h3>Financa & Pensioni</h3>
+          <p>Këshilltarë financiar, kredi, sigurime, planifikim pensioni</p>
+        </a>
+        
+        <a href="#" class="category-card">
+          <div class="category-icon">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+          </div>
+          <h3>Themelim Biznesi</h3>
+          <p>Këshilltarë themelimi, forma juridike, regjistrim, mbështetje</p>
+        </a>
+        
+        <a href="#" class="category-card">
+          <div class="category-icon">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+              <line x1="12" y1="22.08" x2="12" y2="12"/>
+            </svg>
+          </div>
+          <h3>Këshillim Biznesi</h3>
+          <p>Strategji, organizim, shitje, dixhitalizim</p>
+        </a>
+        
+        <a href="#" class="category-card">
+          <div class="category-icon">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+            </svg>
+          </div>
+          <h3>Shëndet & Ushqim</h3>
+          <p>Këshilltarë ushqimi, fitness dhe trajnerë shëndetësor</p>
+        </a>
+        
+        <a href="#" class="category-card">
+          <div class="category-icon">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="16" x2="12" y2="12"/>
+              <line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+          </div>
+          <h3>Profesione të tjera</h3>
+          <p>Karrierë, arsim, pasuri të paluajtshme dhe më shumë</p>
+        </a>
+      </div>
+      
+      <div class="view-all">
+        <a href="#">
+          Shiko të gjitha profesionet A–Z →
+        </a>
+      </div>
+    </div>
+  </section>
+  
+  <!-- ============================================
+       HOW IT WORKS
+       ============================================ -->
+  <section class="section how-it-works">
+    <div class="container">
+      <div class="how-header">
+        <h2>Si funksionon</h2>
+      </div>
+      
+      <div class="steps-grid">
+        <div class="step">
+          <div class="step-number">1</div>
+          <h3>Zgjidh temën</h3>
+          <p>Kërko direkt për shërbimin – ose përshkruaj problemin tënd, dhe ne do ta kategorizojmë për ty.</p>
+        </div>
+        
+        <div class="step">
+          <div class="step-number">2</div>
+          <h3>Krahaso profesionistët</h3>
+          <p>Profile me kualifikime, honorare, gjuhë dhe vlerësime – në një vështrim.</p>
+        </div>
+        
+        <div class="step">
+          <div class="step-number">3</div>
+          <h3>Mesazh ose takim</h3>
+          <p>Ti shkruan së pari ose rezervon një takim. Askush nuk të thërret pa lejen tënde.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- ============================================
+       TRUST BAND
+       ============================================ -->
+  <section class="section trust-band">
+    <div class="container">
+      <div class="trust-items">
+        <div class="trust-item">
+          <div class="trust-icon">
+            <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
+              <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+          </div>
+          <h3>Vetëm ofrues të verifikuar</h3>
+          <p>Ne verifikojmë kualifikimet dhe – ku kërkohet – licencën, përpara se profili të jetë i dukshëm.</p>
+        </div>
+        
+        <div class="trust-item">
+          <div class="trust-icon">
+            <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 6v6l4 2"/>
+            </svg>
+          </div>
+          <h3>Honoraret e dukshme më parë</h3>
+          <p>Ti di sa kushton një këshillim, përpara se të rezervosh.</p>
+        </div>
+        
+        <div class="trust-item">
+          <div class="trust-icon">
+            <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M2 12h20"/>
+              <path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
+            </svg>
+          </div>
+          <h3>Edhe nga jashtë shtetit</h3>
+          <p>Shumë profesionistë këshillojnë online – ideal për diasporën.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- ============================================
+       CTA BLOCKS
+       ============================================ -->
+  <section class="section">
+    <div class="container">
+      <div class="cta-blocks">
+        <div class="cta-block cta-light">
+          <h2>Vetëm një pyetje e shpejtë?</h2>
+          <p>Asistenti ynë shpjegon rregullat, proceset dhe termat me fjalë të thjeshta – dhe të thotë cilin këshillim të përshtatet për ty.</p>
+          <a href="#" class="btn btn-outline">Bëj pyetje</a>
+        </div>
+        
+        <div class="cta-block cta-dark">
+          <h2>A këshillon profesionalisht?</h2>
+          <p>Qoftë avokat, këshilltar tatimor apo këshilltar ushqimi: krijo një profil dhe merr kërkesa nga Kosova dhe diaspora.</p>
+          <a href="#" class="btn btn-primary">Krijo profil</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- ============================================
+       FOOTER
+       ============================================ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="logo">
+          <span class="logo-icon">K</span>
+          keshillohu
+        </div>
+        
+        <ul class="footer-links">
+          <li><a href="#">Rreth nesh</a></li>
+          <li><a href="#">Udhëzues</a></li>
+          <li><a href="#">Çmimet për ofrues</a></li>
+          <li><a href="#">Kushtet e përdorimit</a></li>
+          <li><a href="#">Privatësia</a></li>
+          <li><a href="#">Cookies</a></li>
+          <li><a href="#">Imprint</a></li>
+        </ul>
+        
+        <div class="footer-copy">
+          © 2026 Keshillohu
+        </div>
+      </div>
+    </div>
+  </footer>
+  
+</body>
+</html>

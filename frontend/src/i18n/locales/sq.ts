@@ -3217,7 +3217,11 @@ const sq = {
       "compare": "Krahaso",
       "main": "Navigimi kryesor",
       "language": "Gjuha",
-      "more": "Më shumë"
+      "more": "Më shumë",
+      "menu": "Menuja",
+      "close": "Mbyll menunë",
+      "communityDesc": "Pyet dhe merr përgjigje nga ekspertët",
+      "guidesDesc": "Përgjigje praktike për Kosovën"
     },
     "footer": {
       "about": "Rreth nesh",
@@ -3307,7 +3311,20 @@ const sq = {
       "cta1Btn": "Bëj një pyetje",
       "cta2Title": "Je këshilltar profesional?",
       "cta2Text": "Avokate, kontabilist apo nutricioniste: krijo një profil dhe merr kërkesa nga Kosova dhe diaspora.",
-      "cta2Btn": "Krijo profil"
+      "cta2Btn": "Krijo profil",
+      "kicker": "Profesionistë të verifikuar · në Kosovë dhe online",
+      "howLead": "Ti e nis kontaktin. Askush nuk të telefonon pa e kërkuar.",
+      "trustTitle": "Pse njerëzit na besojnë.",
+      "ctaLabel": "Hapat e ardhshëm",
+      "heroPre": "Gjej",
+      "heroWords": "avokatin|noterin|kontabilistin|këshilltarin|nutricionistin",
+      "heroPost": "e duhur.",
+      "howBig": "Tre hapa.|Asnjë telefonatë e papritur.",
+      "trustBig": "Të verifikuar. Me çmime të qarta.",
+      "trustBigMuted": "Kudo që je.",
+      "askLabel": "Pyetja jote",
+      "askPlaceholder": "p.sh. Çfarë dokumentesh më duhen për trashëgimi?",
+      "askBtn": "Pyet asistentin"
     }
   },
 }

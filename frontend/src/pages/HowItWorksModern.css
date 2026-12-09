@@ -1,0 +1,701 @@
+/* ==========================================================================
+   "Si funksionon" restyled after the homepage (Dec 2026): sand page, dotted
+   hero, calm big headline, white cards, an inverted band for the promises,
+   and a blue closing call to action. Scoped to .hwm; loaded after
+   HowItWorksPage.css.
+   ========================================================================== */
+
+.hwm {
+  --hwm-max: 1600px;
+  overflow-x: clip;
+  background: var(--kh-sand);
+  color: var(--kh-ink);
+  font-family: var(--font-body);
+}
+
+.hwm .kh-header:not(.is-scrolled) {
+  background: var(--kh-sand);
+}
+
+.hwm .tt-section-inner {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--hwm-max);
+  margin: 0 auto;
+  padding-left: var(--kh-gutter);
+  padding-right: var(--kh-gutter);
+}
+
+.hwm h1,
+.hwm h2,
+.hwm h3 {
+  font-family: var(--font-display);
+  color: var(--kh-ink);
+}
+
+/* Hero ---------------------------------------------------------------------- */
+.hwm .hw-hero {
+  position: relative;
+  isolation: isolate;
+  padding: 88px 0 72px;
+  border-bottom: 1px solid var(--kh-line-2);
+  background: var(--kh-sand);
+  text-align: left;
+}
+
+.hwm .hw-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(color-mix(in srgb, var(--kh-accent) 28%, var(--kh-line-2)) 1.4px, transparent 1.4px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 60% 95% at 85% 15%, #000 10%, transparent 72%);
+  mask-image: radial-gradient(ellipse 60% 95% at 85% 15%, #000 10%, transparent 72%);
+}
+
+.hwm .hw-hero-inner {
+  text-align: left;
+}
+
+.hwm .hw-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--kh-ink-2);
+}
+
+.hwm .hw-kicker svg {
+  width: 18px;
+  height: 18px;
+  color: var(--kh-ink);
+}
+
+.hwm .hw-title {
+  max-width: 15ch;
+  margin: 0 0 24px;
+  font-weight: 700;
+  font-size: clamp(42px, 5.6vw, 80px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.hwm .hw-title-em {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--kh-accent);
+}
+
+.hwm .hw-lead {
+  max-width: 620px;
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.55;
+  color: var(--kh-ink-2);
+}
+
+/* The three steps as one connected path */
+.hwm .hw-hero-path {
+  justify-content: flex-start;
+  gap: 0;
+  margin-top: 40px;
+}
+
+.hwm .hw-hero-path li {
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 20px 0 10px;
+  border: 1px solid var(--kh-line-2);
+  border-radius: 12px;
+  background: var(--kh-surface);
+  box-shadow: none;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--kh-ink);
+}
+
+.hwm .hw-hero-path li + li {
+  margin-left: 36px;
+}
+
+.hwm .hw-hero-path li + li::before {
+  left: -37px;
+  width: 36px;
+  height: 1px;
+  background: var(--kh-ink);
+}
+
+.hwm .hw-hero-path-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--kh-accent);
+  color: #fff;
+}
+
+/* Walkthrough -------------------------------------------------------------- */
+.hwm .hw-walk {
+  padding: 96px 0;
+  background: transparent;
+}
+
+.hwm .hw-walk-head h2,
+.hwm .hw-reassure h2,
+.hwm .hw-faq h2 {
+  font-weight: 700;
+  font-size: clamp(32px, 3.6vw, 48px);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.hwm .hw-walk-head {
+  margin-bottom: 40px;
+}
+
+.hwm .hw-walk-toggle {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--kh-line-2);
+  border-radius: 9px;
+  background: var(--kh-surface);
+  color: var(--kh-ink);
+  font-weight: 500;
+}
+
+.hwm .hw-walk-toggle:hover {
+  border-color: var(--kh-ink);
+}
+
+/* Step tabs */
+.hwm .hw-steps {
+  gap: 12px;
+}
+
+.hwm .hw-step {
+  padding: 20px;
+  border: 1px solid var(--kh-line);
+  border-radius: 14px;
+  background: var(--kh-surface);
+  box-shadow: none;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.hwm .hw-step:hover {
+  border-color: var(--kh-line-2);
+}
+
+.hwm .hw-step.is-active {
+  border-color: var(--kh-ink);
+  background: var(--kh-surface);
+  box-shadow: none;
+  transform: translateX(4px);
+}
+
+.hwm .hw-step-num {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--kh-sand);
+  color: var(--kh-ink);
+  box-shadow: none;
+}
+
+.hwm .hw-step.is-active .hw-step-num {
+  background: var(--kh-accent);
+  color: #fff;
+}
+
+.hwm .hw-step.is-done .hw-step-num {
+  background: color-mix(in srgb, var(--kh-accent) 12%, var(--kh-surface));
+  color: var(--kh-accent);
+}
+
+.hwm .hw-step-kicker {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--kh-muted);
+}
+
+.hwm .hw-step-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--kh-ink);
+}
+
+.hwm .hw-step-text {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--kh-ink-2);
+}
+
+.hwm .hw-step-progress {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--kh-line);
+}
+
+.hwm .hw-step-progress > span {
+  background: var(--kh-accent);
+}
+
+/* Demo window */
+.hwm .hw-stage-window {
+  overflow: hidden;
+  border: 1px solid var(--kh-line);
+  border-radius: 16px;
+  background: var(--kh-surface);
+  box-shadow: none;
+}
+
+.hwm .hw-stage-bar {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--kh-line-soft);
+  background: color-mix(in srgb, var(--kh-sand) 50%, var(--kh-surface));
+}
+
+.hwm .hw-stage-bar span {
+  background: var(--kh-line-2);
+}
+
+.hwm .hw-demo-search {
+  border: 1px solid var(--kh-ink);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.hwm .hw-demo-chip,
+.hwm .hw-demo-slot,
+.hwm .hw-demo-day,
+.hwm .hw-demo-expert {
+  border-color: var(--kh-line-2);
+  box-shadow: none;
+}
+
+.hwm .hw-demo-chip.is-picked,
+.hwm .hw-demo-slot.is-picked,
+.hwm .hw-demo-day.is-picked {
+  border-color: var(--kh-accent);
+  background: var(--kh-accent);
+  color: #fff;
+}
+
+.hwm .hw-demo-expert.is-best {
+  border-color: var(--kh-accent);
+}
+
+.hwm .hw-demo-meter > span {
+  background: var(--kh-accent);
+}
+
+.hwm .hw-points li {
+  font-size: 15px;
+  color: var(--kh-ink-2);
+}
+
+.hwm .hw-points svg {
+  color: var(--kh-accent);
+}
+
+/* Reassurance: inverted band ---------------------------------------------- */
+.hwm .hw-reassure {
+  padding: 96px 0;
+  background: var(--kh-ink);
+}
+
+.hwm .hw-reassure h2 {
+  margin-bottom: 48px;
+  color: var(--kh-bg);
+  text-align: left;
+}
+
+.hwm .hw-reassure-grid {
+  gap: 0;
+  border-top: 1px solid color-mix(in srgb, var(--kh-bg) 22%, var(--kh-ink));
+}
+
+.hwm .hw-reassure-card {
+  padding: 32px 28px 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.hwm .hw-reassure-card + .hw-reassure-card {
+  padding-left: 28px;
+  border-left: 1px solid color-mix(in srgb, var(--kh-bg) 22%, var(--kh-ink));
+}
+
+.hwm .hw-reassure-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--kh-bg) 12%, var(--kh-ink));
+  color: var(--kh-bg);
+}
+
+.hwm .hw-reassure-card h3 {
+  margin-top: 20px;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--kh-bg);
+}
+
+.hwm .hw-reassure-card p {
+  color: color-mix(in srgb, var(--kh-bg) 72%, var(--kh-ink));
+}
+
+/* FAQ ---------------------------------------------------------------------- */
+.hwm .hw-faq {
+  padding: 96px 0;
+  background: transparent;
+}
+
+.hwm .hw-faq-list {
+  gap: 10px;
+}
+
+.hwm .hw-faq-item {
+  overflow: hidden;
+  border: 1px solid var(--kh-line);
+  border-radius: 12px;
+  background: var(--kh-surface);
+  box-shadow: none;
+  transition: border-color 0.15s ease;
+}
+
+.hwm .hw-faq-item:hover,
+.hwm .hw-faq-item[open] {
+  border-color: var(--kh-ink);
+}
+
+.hwm .hw-faq-item summary {
+  min-height: 60px;
+  padding: 0 20px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--kh-ink);
+}
+
+.hwm .hw-faq-item summary svg {
+  color: var(--kh-ink);
+}
+
+.hwm .hw-faq-item p {
+  padding: 0 20px 20px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--kh-ink-2);
+}
+
+/* Final call to action: blue band ----------------------------------------- */
+.hwm .hw-final {
+  padding: 0 0 96px;
+  background: transparent;
+}
+
+.hwm .hw-final-card {
+  padding: clamp(36px, 5vw, 64px);
+  border: 0;
+  border-radius: 16px;
+  background: var(--kh-accent);
+  box-shadow: none;
+  text-align: left;
+  color: #fff;
+}
+
+.hwm .hw-final-card h2 {
+  max-width: 18ch;
+  margin: 0;
+  font-weight: 700;
+  font-size: clamp(30px, 3.6vw, 48px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+
+.hwm .hw-final-card p {
+  max-width: 56ch;
+  margin: 16px 0 0;
+  font-size: 18px;
+  color: #dde5fa;
+}
+
+.hwm .hw-actions {
+  justify-content: flex-start;
+  gap: 10px;
+  margin-top: 32px;
+}
+
+.hwm .hw-btn {
+  min-height: 52px;
+  padding: 0 22px;
+  border-radius: 10px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.hwm .hw-btn-primary {
+  border: 0;
+  background: #fff;
+  color: var(--kh-ink);
+}
+
+.hwm .hw-btn-primary:hover {
+  background: var(--kh-sand);
+  color: var(--kh-ink);
+}
+
+.hwm .hw-btn-ghost {
+  border: 1px solid rgb(255 255 255 / 55%);
+  background: transparent;
+  color: #fff;
+}
+
+.hwm .hw-btn-ghost:hover {
+  border-color: #fff;
+  background: rgb(255 255 255 / 10%);
+  color: #fff;
+}
+
+/* Mobile ------------------------------------------------------------------- */
+@media (max-width: 760px) {
+  .hwm .hw-hero {
+    padding: 48px 0 48px;
+  }
+
+  .hwm .hw-lead {
+    font-size: 17px;
+  }
+
+  .hwm .hw-hero-path {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .hwm .hw-hero-path li + li {
+    margin-left: 0;
+  }
+
+  .hwm .hw-hero-path li + li::before {
+    left: 27px;
+    top: -13px;
+    width: 1px;
+    height: 12px;
+  }
+
+  .hwm .hw-walk,
+  .hwm .hw-reassure,
+  .hwm .hw-faq {
+    padding: 64px 0;
+  }
+
+  .hwm .hw-step.is-active {
+    transform: none;
+  }
+
+  .hwm .hw-reassure-card,
+  .hwm .hw-reassure-card + .hw-reassure-card {
+    padding: 28px 0 8px;
+    border-left: 0;
+  }
+
+  .hwm .hw-reassure-card + .hw-reassure-card {
+    border-top: 1px solid color-mix(in srgb, var(--kh-bg) 22%, var(--kh-ink));
+  }
+
+  .hwm .hw-final {
+    padding-bottom: 64px;
+  }
+
+  .hwm .hw-actions .hw-btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hwm .hw-step,
+  .hwm .hw-faq-item {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   keshillohu-subpages.css forces several of these with !important; this page
+   needs its own look, so the decisive properties are repeated with !important.
+   ========================================================================== */
+.hwm .hw-hero-inner {
+  align-items: flex-start;
+}
+
+.hwm .hw-hero {
+  background: var(--kh-sand) !important;
+  padding: 88px 0 72px !important;
+  border-bottom: 1px solid var(--kh-line-2);
+}
+
+.hwm .hw-title {
+  margin: 0 0 24px !important;
+  text-align: left;
+}
+
+.hwm .hw-title-em {
+  color: var(--kh-accent) !important;
+}
+
+.hwm .hw-lead {
+  margin: 0 !important;
+  text-align: left;
+}
+
+.hwm .hw-kicker {
+  margin-bottom: 24px !important;
+  color: var(--kh-ink-2) !important;
+  font-weight: 500 !important;
+}
+
+.hwm .hw-step,
+.hwm .hw-stage-window {
+  border-radius: 14px !important;
+}
+
+.hwm .hw-step.is-active {
+  border-color: var(--kh-ink) !important;
+}
+
+.hwm .hw-reassure-card {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.hwm .hw-reassure-card + .hw-reassure-card {
+  border-left: 1px solid color-mix(in srgb, var(--kh-bg) 22%, var(--kh-ink)) !important;
+}
+
+.hwm .hw-final-card {
+  border: 0 !important;
+  border-radius: 16px !important;
+  background: var(--kh-accent) !important;
+}
+
+.hwm .hw-final-card h2 {
+  color: #fff !important;
+}
+
+.hwm .hw-final-card p {
+  color: #dde5fa !important;
+}
+
+.hwm .hw-btn {
+  border-radius: 10px !important;
+}
+
+.hwm .hw-final-card .hw-btn-primary {
+  border: 0 !important;
+  background: #fff !important;
+  color: var(--kh-ink) !important;
+}
+
+.hwm .hw-final-card .hw-btn-primary:hover {
+  background: var(--kh-sand) !important;
+  color: var(--kh-ink) !important;
+}
+
+.hwm .hw-final-card .hw-btn-ghost {
+  border: 1px solid rgb(255 255 255 / 55%) !important;
+  background: transparent !important;
+  color: #fff !important;
+}
+
+.hwm .hw-final-card .hw-btn-ghost:hover {
+  border-color: #fff !important;
+  background: rgb(255 255 255 / 10%) !important;
+  color: #fff !important;
+}
+
+@media (max-width: 760px) {
+  .hwm .hw-hero {
+    padding: 48px 0 !important;
+  }
+
+  .hwm .hw-reassure-card + .hw-reassure-card {
+    border-left: 0 !important;
+    border-top: 1px solid color-mix(in srgb, var(--kh-bg) 22%, var(--kh-ink)) !important;
+  }
+}
+
+/* The <main class="hw"> wrapper paints white: let the sand page show through. */
+.hwm .hw {
+  background: transparent;
+}
+
+/* Hero text centred. */
+.hwm .hw-hero-inner {
+  align-items: center;
+  text-align: center;
+}
+
+.hwm .hw-title,
+.hwm .hw-lead {
+  margin-left: auto !important;
+  margin-right: auto !important;
+  text-align: center;
+}
+
+.hwm .hw-hero-path {
+  justify-content: center;
+}
+
+.hwm .hw-hero::after {
+  -webkit-mask-image: radial-gradient(ellipse 70% 90% at 50% 0%, #000 10%, transparent 72%);
+  mask-image: radial-gradient(ellipse 70% 90% at 50% 0%, #000 10%, transparent 72%);
+}
+
+@media (max-width: 760px) {
+  .hwm .hw-hero-path {
+    align-items: center;
+  }
+
+  .hwm .hw-hero-path li {
+    width: 100%;
+    max-width: 320px;
+    box-sizing: border-box;
+  }
+
+  .hwm .hw-hero-path li + li::before {
+    left: 50%;
+  }
+}
+
+/* "Nga pyetja te eksperti," on one line, "në tre hapa." under it. */
+.hwm .hw-title {
+  max-width: none;
+}
+
+.hwm .hw-title-em {
+  display: block;
+}
+
+@media (min-width: 761px) {
+  .hwm .hw-title {
+    white-space: nowrap;
+    font-size: clamp(40px, 5.2vw, 80px);
+  }
+}

@@ -1,0 +1,1356 @@
+/* ==========================================================================
+   Offers page (Ofertat) restyled after the homepage (Dec 2026):
+   sand page, dotted head band, big calm headline, white search bar like the
+   hero, segmented tabs, white filter chips, white cards on sand.
+   Loaded after OffersPage.css and keshillohu-listing.css; scoped to .ofm.
+   ========================================================================== */
+
+.ofm.kh-page,
+.ofm .of-page,
+.ofm .of-body {
+  background: var(--kh-sand);
+}
+
+.ofm .kh-header:not(.is-scrolled) {
+  background: var(--kh-sand);
+}
+
+/* Head band ---------------------------------------------------------------- */
+.ofm .of-head.kh-l-head {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 40px 0 32px;
+  border-bottom: 1px solid var(--kh-line-2);
+  background: var(--kh-sand);
+  color: var(--kh-ink);
+}
+
+.ofm .of-head.kh-l-head::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(color-mix(in srgb, var(--kh-accent) 28%, var(--kh-line-2)) 1.4px, transparent 1.4px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 60% 90% at 88% 10%, #000 10%, transparent 72%);
+  mask-image: radial-gradient(ellipse 60% 90% at 88% 10%, #000 10%, transparent 72%);
+}
+
+.ofm .of-head .kh-crumbs,
+.ofm .of-head .kh-crumbs a {
+  font-size: 14px;
+  color: var(--kh-muted);
+}
+
+.ofm .of-head .kh-crumbs a:hover {
+  color: var(--kh-ink);
+}
+
+.ofm .of-head h1 {
+  margin: 20px 0 12px;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(38px, 4.6vw, 64px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: var(--kh-ink);
+}
+
+.ofm .of-head .kh-l-intro {
+  max-width: 640px;
+  margin-bottom: 32px;
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--kh-ink-2);
+}
+
+/* Controls: tabs + search on one row ------------------------------------- */
+.ofm .of-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+}
+
+/* Tabs as a segmented control */
+.ofm .of-tabs-bar {
+  flex: none;
+  padding: 4px;
+  border: 1px solid var(--kh-line-2);
+  border-radius: 12px;
+  background: var(--kh-surface);
+}
+
+.ofm .of-tabs-bar .tabs__list {
+  gap: 4px;
+}
+
+.ofm .of-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font: 500 15px/1 var(--font-body);
+  color: var(--kh-ink-2);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.ofm .of-tab:hover {
+  background: var(--kh-sand);
+  color: var(--kh-ink);
+}
+
+.ofm .of-tab[data-selected='true'] {
+  background: var(--kh-ink);
+  color: var(--kh-bg);
+  font-weight: 600;
+}
+
+.ofm .of-tab .of-tab-indicator {
+  display: none;
+}
+
+.ofm .of-tab-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--kh-sand);
+  color: var(--kh-ink);
+  font: 600 12px/1 var(--font-body);
+}
+
+.ofm .of-tab[data-selected='true'] .of-tab-count {
+  background: rgb(255 255 255 / 18%);
+  color: var(--kh-bg);
+}
+
+/* Search bar: same look as the homepage hero search */
+.ofm .of-search {
+  flex: 1 1 520px;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  padding: 6px;
+  border: 1px solid var(--kh-line-2);
+  border-radius: 12px;
+  background: var(--kh-surface);
+  outline: 4px solid transparent;
+  transition:
+    border-color 0.15s ease,
+    outline-color 0.15s ease;
+}
+
+.ofm .of-search:focus-within {
+  border-color: var(--kh-ink);
+  outline-color: color-mix(in srgb, var(--kh-ink) 8%, transparent);
+}
+
+.ofm .of-search-field {
+  flex: 2 1 260px;
+  min-width: 0;
+}
+
+.ofm .of-search-field .search-field__group {
+  height: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ofm .of-search-field .search-field__group:hover {
+  background: color-mix(in srgb, var(--kh-accent) 4%, var(--kh-surface));
+}
+
+.ofm .of-search-field .search-field__input {
+  font: 400 16px var(--font-body);
+  color: var(--kh-ink);
+}
+
+.ofm .of-search-field .search-field__input:focus-visible {
+  outline: 0;
+}
+
+.ofm .of-search-location {
+  position: relative;
+  flex: 1 1 200px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+}
+
+.ofm .of-search-location::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 1px;
+  background: var(--kh-line);
+}
+
+.ofm .of-search-location .tt-location-trigger {
+  min-height: 52px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font: 400 16px var(--font-body);
+  color: var(--kh-ink);
+}
+
+.ofm .of-filter-btn {
+  flex: none;
+  min-height: 52px;
+  margin-left: 6px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--kh-accent);
+  color: #fff;
+  font: 600 15px var(--font-body);
+}
+
+.ofm .of-filter-btn:hover {
+  background: var(--kh-accent-hover);
+  color: #fff;
+}
+
+.ofm .of-filter-btn .of-badge {
+  background: #fff;
+  color: var(--kh-accent);
+}
+
+/* Quick filters: white chips on sand */
+.ofm .kh-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.ofm .kh-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--kh-line-2);
+  border-radius: 10px;
+  background: var(--kh-surface);
+}
+
+.ofm .kh-seg button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font: 500 14px var(--font-body);
+  color: var(--kh-ink-2);
+  cursor: pointer;
+}
+
+.ofm .kh-seg button:hover {
+  color: var(--kh-ink);
+}
+
+.ofm .kh-seg button[aria-pressed='true'] {
+  background: var(--kh-ink);
+  color: var(--kh-bg);
+  font-weight: 600;
+}
+
+.ofm .kh-sel,
+.ofm .kh-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--kh-line-2);
+  border-radius: 10px;
+  background: var(--kh-surface);
+  font-size: 14px;
+  color: var(--kh-ink);
+  transition: border-color 0.15s ease;
+}
+
+.ofm .kh-sel:hover,
+.ofm .kh-chk:hover {
+  border-color: var(--kh-ink);
+}
+
+.ofm .kh-sel > span {
+  color: var(--kh-muted);
+}
+
+.ofm .kh-sel select {
+  border: 0;
+  background: transparent;
+  font: 600 14px var(--font-body);
+  color: var(--kh-ink);
+  cursor: pointer;
+}
+
+.ofm .kh-chk input {
+  accent-color: var(--kh-ink);
+}
+
+/* Results ------------------------------------------------------------------ */
+.ofm .of-body {
+  padding-top: 32px;
+  padding-bottom: 80px;
+}
+
+.ofm .of-results-head {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--kh-line-2);
+}
+
+.ofm .of-count strong {
+  font-family: var(--font-display);
+  font-size: 17px;
+}
+
+.ofm .of-active-chip {
+  border: 1px solid var(--kh-ink);
+  border-radius: 999px;
+  background: var(--kh-surface);
+  color: var(--kh-ink);
+}
+
+/* Empty / error state: white card, no glow */
+.ofm .of-state {
+  border: 1px solid var(--kh-line);
+  border-radius: var(--kh-radius);
+  background: var(--kh-surface);
+  box-shadow: none;
+}
+
+.ofm .of-state::before,
+.ofm .of-state::after {
+  content: none;
+}
+
+.ofm .of-state-icon {
+  border-radius: 12px;
+  background: var(--kh-sand);
+  color: var(--kh-ink);
+  box-shadow: none;
+}
+
+.ofm .of-state.is-danger .of-state-icon {
+  background: color-mix(in srgb, #b42318 10%, var(--kh-surface));
+  color: #b42318;
+}
+
+/* FAQ as one white card */
+.ofm .kh-faq {
+  margin-top: 56px;
+  padding: 28px 32px 12px;
+  border: 1px solid var(--kh-line);
+  border-radius: var(--kh-radius);
+  background: var(--kh-surface);
+}
+
+.ofm .kh-faq h2 {
+  font-family: var(--font-display);
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+
+.ofm .kh-faq details:last-child {
+  border-bottom: 0;
+}
+
+.ofm .kh-near .kh-tag {
+  border-radius: 999px;
+}
+
+/* Sidebar cards */
+.ofm .kh-aside-card,
+.ofm .kh-aside-card.is-sand {
+  border: 1px solid var(--kh-line);
+  border-radius: var(--kh-radius);
+  background: var(--kh-surface);
+}
+
+.ofm .kh-aside-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.ofm .kh-aside-row {
+  border-radius: var(--kh-radius-sm);
+  transition: background-color 0.15s ease;
+}
+
+.ofm .kh-aside-row:hover {
+  background: var(--kh-sand);
+  text-decoration: none;
+}
+
+.ofm .kh-aside-card .kh-btn-dark {
+  background: var(--kh-accent);
+  color: #fff;
+}
+
+.ofm .kh-aside-card .kh-btn-dark:hover {
+  background: var(--kh-accent-hover);
+  color: #fff;
+}
+
+/* Mobile ------------------------------------------------------------------- */
+@media (max-width: 760px) {
+  .ofm .of-head.kh-l-head {
+    padding: 24px 0 24px;
+  }
+
+  .ofm .of-head .kh-l-intro {
+    margin-bottom: 24px;
+    font-size: 17px;
+  }
+
+  .ofm .of-tabs-bar {
+    flex: 1 1 100%;
+  }
+
+  .ofm .of-tab {
+    flex: 1 1 0;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 10px;
+    font-size: 14px;
+  }
+
+  .ofm .of-tab > svg {
+    display: none;
+  }
+
+  .ofm .of-search {
+    flex-wrap: wrap;
+  }
+
+  .ofm .of-search-field {
+    flex: 1 1 100%;
+  }
+
+  .ofm .of-search-location {
+    flex: 1 1 0;
+    padding: 0;
+  }
+
+  .ofm .of-search-location::before {
+    left: 10px;
+    right: 10px;
+    top: 0;
+    bottom: auto;
+    width: auto;
+    height: 1px;
+  }
+
+  .ofm .of-filter-btn {
+    margin: 6px 0 0 6px;
+    min-height: 48px;
+  }
+
+  .ofm .kh-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-right: calc(var(--kh-gutter) * -1);
+    padding-right: var(--kh-gutter);
+    scrollbar-width: none;
+  }
+
+  .ofm .kh-filters > * {
+    flex: none;
+  }
+
+  .ofm .kh-faq {
+    padding: 20px 20px 4px;
+  }
+}
+
+/* Fixes: no glow on the state icon, no tab scroll arrows, one-row mobile search. */
+.ofm .of-state-icon,
+.ofm .of-state-icon::before,
+.ofm .of-state-icon::after {
+  box-shadow: none !important;
+  filter: none !important;
+  animation: none !important;
+}
+
+.ofm .of-state-icon::before,
+.ofm .of-state-icon::after {
+  content: none !important;
+}
+
+.ofm .tabs__list-container__scroll-prev,
+.ofm .tabs__list-container__scroll-next {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .ofm .of-search {
+    flex-wrap: nowrap;
+  }
+
+  .ofm .of-search-field {
+    flex: 1 1 auto;
+  }
+
+  .ofm .of-filter-btn {
+    margin: 0 0 0 6px;
+    min-height: 52px;
+  }
+}
+
+@media (max-width: 760px) {
+  .ofm .of-search-location::before {
+    content: none;
+  }
+}
+
+/* ==========================================================================
+   Result cards as a modern grid: vertical cards, big photo on top, price and
+   actions at the bottom. Overrides the horizontal list layout on this page.
+   ========================================================================== */
+html .ofm .of-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 20px;
+}
+
+html .ofm .of-list > :not(.pc-card) {
+  grid-column: 1 / -1;
+}
+
+html .ofm .pc-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--kh-line);
+  border-radius: 14px;
+  background: var(--kh-surface);
+  box-shadow: none;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+html .ofm .pc-card::after {
+  content: none;
+}
+
+html .ofm .pc-card.is-clickable:hover {
+  border-color: var(--kh-ink);
+  box-shadow: none;
+  transform: translateY(-3px);
+}
+
+html .ofm .pc-row {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+
+html .ofm .pc-main,
+html .ofm .pc-main.no-media {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex: 1 1 auto;
+  gap: 0;
+  padding: 0;
+}
+
+/* Photo: full width on top */
+html .ofm .pc-media.is-photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html .ofm .pc-card.is-clickable:hover .pc-media.is-photo img {
+  transform: scale(1.04);
+}
+
+/* People and companies: avatar on top-left */
+html .ofm .pc-media.is-person,
+html .ofm .pc-media.is-company {
+  width: 64px;
+  height: 64px;
+  margin: 20px 20px 0;
+  box-shadow: none;
+}
+
+html .ofm .pc-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 10px;
+  padding: 18px 20px 16px;
+}
+
+html .ofm .pc-name {
+  font-size: 19px;
+  line-height: 1.25;
+}
+
+html .ofm .pc-name a {
+  color: var(--kh-ink);
+}
+
+html .ofm .pc-subtitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--kh-accent);
+}
+
+html .ofm .pc-card .pc-meta {
+  gap: 6px 16px;
+}
+
+html .ofm .pc-card .pc-meta li {
+  font-size: 13.5px;
+}
+
+html .ofm .pc-card .pc-meta li.is-strong {
+  color: var(--kh-ink);
+  font-weight: 600;
+}
+
+/* Provider row sits at the bottom of the body */
+html .ofm .pc-sub {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--kh-line-soft);
+}
+
+/* Footer: price + next slot, then actions */
+html .ofm .pc-aside {
+  padding: 14px 20px 18px;
+  border: 0;
+  border-top: 1px solid var(--kh-line-soft);
+  background: color-mix(in srgb, var(--kh-sand) 45%, var(--kh-surface));
+}
+
+html .ofm .pc-card .kh-pc-act {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'from from next'
+    'primary profile icons';
+  align-items: center;
+  gap: 10px 8px;
+}
+
+html .ofm .pc-card .kh-pc-from {
+  grid-area: from;
+  font-size: 13px;
+  color: var(--kh-muted);
+}
+
+html .ofm .pc-card .kh-pc-from strong {
+  margin-left: 4px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--kh-ink);
+}
+
+html .ofm .pc-card .kh-pc-from strong.is-quote {
+  margin-left: 0;
+  font-size: 15px;
+}
+
+html .ofm .pc-card .kh-pc-next {
+  grid-area: next;
+  justify-self: end;
+  font-size: 12.5px;
+  color: var(--kh-muted);
+  text-align: right;
+}
+
+html .ofm .pc-card .kh-pc-primary {
+  grid-area: primary;
+  min-width: 0;
+}
+
+html .ofm .pc-card .kh-pc-primary .send-request-cta,
+html .ofm .pc-card .kh-pc-primary > .kh-btn {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 8px;
+}
+
+html .ofm .pc-card .pc-profile-link {
+  grid-area: profile;
+  min-height: 44px;
+  padding: 0 14px;
+  border-color: var(--kh-line-2);
+  border-radius: 8px;
+  background: var(--kh-surface);
+  font-size: 14px;
+}
+
+html .ofm .pc-card .pc-profile-link:hover {
+  border-color: var(--kh-ink);
+  background: var(--kh-ink);
+  color: var(--kh-bg);
+}
+
+html .ofm .pc-card .kh-pc-icons {
+  grid-area: icons;
+  display: flex;
+  gap: 6px;
+  margin: 0;
+}
+
+html .ofm .pc-card .kh-pc-icons .tt-dir-action.is-icon,
+html .ofm .pc-card .kh-pc-icons .chat-start-btn {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  border: 1px solid var(--kh-line-2);
+  border-radius: 8px;
+  background: var(--kh-surface);
+}
+
+/* The price is shown big in the card footer: don't repeat it in the meta row. */
+html .ofm .pc-card .pc-meta li.is-strong {
+  display: none;
+}
+
+/* Narrow cards (phones): primary action gets its own full row. */
+@container (max-width: 440px) {
+  html .ofm .pc-card .kh-pc-act {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'from next'
+      'primary primary'
+      'profile icons';
+  }
+
+  html .ofm .pc-card .pc-profile-link {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   Filters v2: one white toolbar, segmented delivery switch, select pills with
+   their own chevron, a real toggle for "verified only", sort pinned right.
+   ========================================================================== */
+html .ofm .kh-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 6px;
+  border: 1px solid var(--kh-line-2);
+  border-radius: 12px;
+  background: var(--kh-surface);
+}
+
+/* Delivery: segmented on a sand track */
+html .ofm .kh-filters .kh-seg {
+  padding: 3px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--kh-sand);
+}
+
+html .ofm .kh-filters .kh-seg button {
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 7px;
+  font-size: 14px;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+html .ofm .kh-filters .kh-seg button[aria-pressed='true'] {
+  background: var(--kh-surface);
+  color: var(--kh-ink);
+  font-weight: 600;
+  outline: 1px solid var(--kh-line-2);
+}
+
+/* Thin divider after the delivery switch */
+html .ofm .kh-filters .kh-seg::after {
+  content: none;
+}
+
+html .ofm .kh-filters .kh-seg + * {
+  margin-left: 6px;
+}
+
+/* Select pills */
+html .ofm .kh-filters .kh-sel {
+  position: relative;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 34px 0 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+html .ofm .kh-filters .kh-sel:hover {
+  border-color: transparent;
+  background: var(--kh-sand);
+}
+
+html .ofm .kh-filters .kh-sel:focus-within {
+  border-color: var(--kh-ink);
+  background: var(--kh-surface);
+}
+
+html .ofm .kh-filters .kh-sel > span {
+  font-size: 13px;
+  color: var(--kh-muted);
+}
+
+html .ofm .kh-filters .kh-sel select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: 600 14px var(--font-body);
+  color: var(--kh-ink);
+  cursor: pointer;
+}
+
+/* Our own chevron (the native one is hidden) */
+html .ofm .kh-filters .kh-sel::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-right: 1.6px solid var(--kh-ink);
+  border-bottom: 1.6px solid var(--kh-ink);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+/* Verified only: toggle switch */
+html .ofm .kh-filters .kh-chk {
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+html .ofm .kh-filters .kh-chk:hover {
+  border-color: transparent;
+  background: var(--kh-sand);
+}
+
+html .ofm .kh-filters .kh-chk input {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--kh-line-2);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+html .ofm .kh-filters .kh-chk input::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s ease;
+}
+
+html .ofm .kh-filters .kh-chk input:checked {
+  background: var(--kh-accent);
+}
+
+html .ofm .kh-filters .kh-chk input:checked::before {
+  transform: translateX(16px);
+}
+
+html .ofm .kh-filters .kh-chk input:focus-visible {
+  outline: 3px solid var(--kh-accent);
+  outline-offset: 2px;
+}
+
+/* Sort: pinned right, separated by a thin line */
+html .ofm .kh-filters .kh-sel-sort {
+  margin-left: auto;
+  border-left: 1px solid var(--kh-line);
+  border-radius: 0 9px 9px 0;
+}
+
+html .ofm .kh-filters .kh-sel-sort:hover {
+  border-left-color: var(--kh-line);
+}
+
+/* Active filter chips under the toolbar */
+html .ofm .of-active-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+}
+
+html .ofm .of-active-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--kh-ink);
+  color: var(--kh-bg);
+  font: 500 13px var(--font-body);
+  cursor: pointer;
+}
+
+html .ofm .of-active-chip:hover {
+  background: #000;
+  color: #fff;
+}
+
+@media (max-width: 760px) {
+  html .ofm .kh-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-right: 0;
+    padding-right: 6px;
+    scrollbar-width: none;
+  }
+
+  html .ofm .kh-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  html .ofm .kh-filters .kh-sel-sort {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html .ofm .kh-filters .kh-chk input,
+  html .ofm .kh-filters .kh-chk input::before {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Tabs v2 (Shërbime / Kompani / Ekspertë): equal pills, no separators.
+   ========================================================================== */
+html .ofm .of-tabs-bar {
+  padding: 5px;
+  border-radius: 14px;
+}
+
+html .ofm .of-tabs-bar .tabs__list {
+  gap: 4px;
+  border: 0;
+  background: transparent;
+}
+
+html .ofm .of-tab,
+html .ofm .of-tab + .of-tab {
+  border: 0;
+  border-left: 0;
+  box-shadow: none;
+}
+
+html .ofm .of-tab::before,
+html .ofm .of-tab::after {
+  content: none;
+}
+
+html .ofm .of-tab {
+  min-height: 54px;
+  padding: 0 18px;
+  border-radius: 10px;
+  gap: 10px;
+  font-size: 15px;
+}
+
+html .ofm .of-tab > svg {
+  color: var(--kh-muted);
+}
+
+html .ofm .of-tab[data-selected='true'] > svg {
+  color: var(--kh-bg);
+}
+
+html .ofm .of-tab-count {
+  min-width: 26px;
+  height: 24px;
+  border-radius: 7px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Search v2: one bar, big field, location with its own label, clear button.
+   ========================================================================== */
+html .ofm .of-search {
+  padding: 5px;
+  border-radius: 14px;
+}
+
+html .ofm .of-search-field .search-field__group {
+  gap: 12px;
+  min-height: 54px;
+  padding: 0 16px;
+  border-radius: 10px;
+}
+
+html .ofm .of-search-field .search-field__group > svg {
+  width: 20px;
+  height: 20px;
+  color: var(--kh-ink);
+}
+
+html .ofm .of-search-field .search-field__input {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+html .ofm .of-search-field .search-field__input::placeholder {
+  font-weight: 400;
+  color: var(--kh-muted);
+}
+
+html .ofm .of-search-field .search-field__clear-button {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--kh-sand);
+  color: var(--kh-ink);
+}
+
+html .ofm .of-search-location {
+  padding: 0 4px 0 6px;
+}
+
+html .ofm .of-search-location .tt-location-trigger {
+  gap: 10px;
+  min-height: 54px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-weight: 500;
+  transition: background-color 0.15s ease;
+}
+
+html .ofm .of-search-location .tt-location-trigger:hover {
+  background: color-mix(in srgb, var(--kh-accent) 4%, var(--kh-surface));
+}
+
+html .ofm .of-search-location .tt-location-trigger > svg:first-child {
+  color: var(--kh-ink);
+}
+
+html .ofm .of-search-location .autocomplete__value[data-placeholder='true'] {
+  font-weight: 400;
+  color: var(--kh-muted);
+}
+
+/* ==========================================================================
+   Filter select pills (FilterSelect) — trigger lives in the toolbar.
+   ========================================================================== */
+.kh-fsel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px 0 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  font: inherit;
+  white-space: nowrap;
+  color: var(--kh-ink);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.kh-fsel:hover {
+  background: var(--kh-sand);
+}
+
+.kh-fsel[aria-expanded='true'] {
+  border-color: var(--kh-ink);
+  background: var(--kh-surface);
+}
+
+.kh-fsel-label {
+  font-size: 13px;
+  color: var(--kh-muted);
+}
+
+.kh-fsel-value {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.kh-fsel-caret {
+  margin-left: 2px;
+  color: var(--kh-ink);
+  transition: transform 0.15s ease;
+}
+
+.kh-fsel[aria-expanded='true'] .kh-fsel-caret {
+  transform: rotate(180deg);
+}
+
+html .ofm .kh-filters .kh-fsel-sort {
+  margin-left: auto;
+}
+
+/* Menu */
+.kh-fsel-popover {
+  min-width: 220px;
+  max-height: min(360px, 60vh);
+  overflow-y: auto;
+  padding: 0;
+  border: 1px solid var(--kh-line);
+  border-radius: 12px;
+  background: var(--kh-surface);
+  box-shadow: 0 16px 40px -18px rgb(23 32 43 / 28%);
+}
+
+.kh-fsel-list {
+  padding: 6px;
+}
+
+.kh-fsel-list [role='menuitem'] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font: 500 14px/1.3 var(--font-body);
+  color: var(--kh-ink-2);
+  cursor: pointer;
+}
+
+.kh-fsel-list [role='menuitem'][data-hovered],
+.kh-fsel-list [role='menuitem'][data-focused] {
+  background: var(--kh-sand);
+  color: var(--kh-ink);
+}
+
+.kh-fsel-list [role='menuitem'].is-current {
+  color: var(--kh-ink);
+  font-weight: 600;
+}
+
+.kh-fsel-check {
+  flex: none;
+  color: var(--kh-accent);
+}
+
+/* ==========================================================================
+   City list (LocationSelector popover) — same look as the filter menus.
+   ========================================================================== */
+.tt-location-popover {
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--kh-line);
+  border-radius: 12px;
+  background: var(--kh-surface);
+  box-shadow: 0 16px 40px -18px rgb(23 32 43 / 28%);
+}
+
+.tt-location-popover .search-field__group {
+  min-height: 44px;
+  margin: 8px;
+  border: 1px solid var(--kh-line-2);
+  border-radius: 9px;
+  background: var(--kh-surface);
+  box-shadow: none;
+}
+
+.tt-location-list {
+  max-height: min(320px, 50vh);
+  overflow-y: auto;
+  padding: 0 6px 6px;
+}
+
+.tt-location-list [role='option'] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font: 500 14px/1.3 var(--font-body);
+  color: var(--kh-ink-2);
+  cursor: pointer;
+}
+
+.tt-location-list [role='option'][data-hovered],
+.tt-location-list [role='option'][data-focused] {
+  background: var(--kh-sand);
+  color: var(--kh-ink);
+}
+
+.tt-location-list [role='option'][data-selected] {
+  color: var(--kh-ink);
+  font-weight: 600;
+}
+
+.tt-location-status {
+  padding: 14px 16px;
+  font-size: 14px;
+  color: var(--kh-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kh-fsel-caret {
+    transition: none;
+  }
+}
+
+/* Tabs: win over the listing stylesheet's square, separated tabs. */
+.ofm.kh-listing .of-tabs .of-tabs-bar .of-tab,
+.ofm.kh-listing .of-tabs .of-tabs-bar .of-tab + .of-tab {
+  height: auto;
+  min-height: 54px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  font: 500 15px var(--font-body);
+}
+
+.ofm.kh-listing .of-tabs .of-tabs-bar .of-tab:hover {
+  background: var(--kh-sand);
+  color: var(--kh-ink);
+}
+
+.ofm.kh-listing .of-tabs .of-tabs-bar .of-tab[data-selected='true'],
+.ofm.kh-listing .of-tabs .of-tabs-bar [role='tablist'] .of-tab[data-selected='true']:hover {
+  background: var(--kh-ink);
+  color: var(--kh-bg);
+}
+
+.ofm.kh-listing .of-tabs .of-tabs-bar,
+.ofm.kh-listing .of-tabs .of-tabs-bar [role='tablist'] {
+  border-radius: 14px;
+}
+
+.ofm.kh-listing .of-tabs .of-tabs-bar [role='tablist'] {
+  gap: 4px;
+  border: 0;
+  background: transparent;
+}
+
+@media (max-width: 760px) {
+  .ofm.kh-listing .of-tabs .of-tabs-bar .of-tab,
+  .ofm.kh-listing .of-tabs .of-tabs-bar .of-tab + .of-tab {
+    flex: 1 1 0;
+    justify-content: center;
+    gap: 6px;
+    min-height: 46px;
+    padding: 0 6px;
+    font-size: 14px;
+  }
+
+  .ofm.kh-listing .of-tabs .of-tabs-bar [role='tablist'] {
+    width: 100%;
+  }
+
+  html .ofm .of-tab-count {
+    min-width: 22px;
+    height: 20px;
+    padding: 0 5px;
+    font-size: 11px;
+  }
+}
+
+/* Phones: three tabs fit only without the counts. */
+@media (max-width: 420px) {
+  html .ofm .of-tab-count {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Blue buttons: selected tab, selected delivery option, active filter chips.
+   ========================================================================== */
+.ofm.kh-listing .of-tabs .of-tabs-bar .of-tab[data-selected='true'],
+.ofm.kh-listing .of-tabs .of-tabs-bar [role='tablist'] .of-tab[data-selected='true']:hover {
+  background: var(--kh-accent);
+  color: #fff;
+}
+
+html .ofm .of-tab[data-selected='true'] > svg {
+  color: #fff;
+}
+
+html .ofm .of-tab[data-selected='true'] .of-tab-count {
+  background: rgb(255 255 255 / 22%);
+  color: #fff;
+}
+
+html .ofm .kh-filters .kh-seg button[aria-pressed='true'] {
+  background: var(--kh-accent);
+  color: #fff;
+  outline: 0;
+}
+
+html .ofm .of-active-chip {
+  background: var(--kh-accent);
+  color: #fff;
+}
+
+html .ofm .of-active-chip:hover {
+  background: var(--kh-accent-hover);
+  color: #fff;
+}

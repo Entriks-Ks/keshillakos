@@ -1,0 +1,708 @@
+/* ==========================================================================
+   Komuniteti restyled after the homepage (Dec 2026): sand page, centred
+   dotted hero, white cards, one-line toolbar, calmer question cards with a
+   quiet left rail, blue accents for actions. Scoped to .kcm; some rules in
+   keshillohu-subpages.css use !important, so those are repeated here.
+   ========================================================================== */
+
+.kcm {
+  overflow-x: clip;
+  background: var(--kh-sand);
+  color: var(--kh-ink);
+  font-family: var(--font-body);
+}
+
+.kcm .kh-header:not(.is-scrolled) {
+  background: var(--kh-sand);
+}
+
+.kcm h1,
+.kcm h2,
+.kcm h3 {
+  font-family: var(--font-display);
+}
+
+/* Hero ---------------------------------------------------------------------- */
+.kcm .kk-comm-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 88px 0 64px !important;
+  border-bottom: 1px solid var(--kh-line-2);
+  background: var(--kh-sand) !important;
+  text-align: center;
+}
+
+.kcm .kk-comm-hero-bg {
+  display: none;
+}
+
+.kcm .kk-comm-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(color-mix(in srgb, var(--kh-accent) 28%, var(--kh-line-2)) 1.4px, transparent 1.4px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 90% at 50% 0%, #000 10%, transparent 72%);
+  mask-image: radial-gradient(ellipse 70% 90% at 50% 0%, #000 10%, transparent 72%);
+}
+
+.kcm .kk-comm-hero-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.kcm .kk-comm-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  margin: 0 0 24px;
+  padding: 0 14px;
+  border: 1px solid var(--kh-line-2);
+  border-radius: 999px;
+  background: var(--kh-surface);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--kh-ink-2);
+}
+
+.kcm .kk-comm-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--kh-verified);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--kh-verified) 18%, transparent);
+}
+
+.kcm .kk-comm-hero-title {
+  margin: 0 0 20px;
+  font-weight: 700;
+  font-size: clamp(42px, 5.6vw, 80px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.kcm .kk-comm-hero-title-accent {
+  display: block;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--kh-accent);
+}
+
+.kcm .kk-comm-hero-subtitle {
+  max-width: 640px;
+  margin: 0 auto;
+  font-size: 19px;
+  line-height: 1.55;
+}
+
+.kcm .kk-comm-hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 32px;
+}
+
+.kcm .kk-comm-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 22px;
+  border-radius: 10px !important;
+  font: 600 16px var(--font-body);
+}
+
+.kcm .kk-comm-hero-cta:hover {
+  background: var(--kh-accent-hover) !important;
+}
+
+.kcm .kk-comm-hero-cta--ghost {
+  border-color: var(--kh-line-2) !important;
+  background: var(--kh-surface) !important;
+}
+
+.kcm .kk-comm-hero-cta--ghost:hover {
+  border-color: var(--kh-ink) !important;
+  background: var(--kh-surface) !important;
+}
+
+.kcm .kk-comm-hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 24px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kcm .kk-comm-hero-badges li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.kcm .kk-comm-hero-badges svg {
+  color: var(--kh-accent);
+}
+
+/* Layout -------------------------------------------------------------------- */
+.kcm .kk-comm-container {
+  padding-top: 40px;
+  padding-bottom: 96px;
+}
+
+/* Composer / guest card */
+.kcm .kk-comm-composer {
+  padding: 20px;
+  border-radius: 14px !important;
+  background: var(--kh-surface);
+  box-shadow: none;
+}
+
+.kcm .kk-comm-guest-card {
+  gap: 16px;
+}
+
+.kcm .kk-comm-guest-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--kh-accent) 10%, var(--kh-surface));
+  color: var(--kh-accent);
+  box-shadow: none;
+}
+
+.kcm .kk-comm-btn-login,
+.kcm .kk-comm-btn-register {
+  min-height: 44px;
+  border-radius: 10px;
+  box-shadow: none;
+  font-weight: 600;
+}
+
+.kcm .kk-comm-btn-login {
+  border: 1px solid var(--kh-line-2);
+  background: var(--kh-surface);
+  color: var(--kh-ink);
+}
+
+.kcm .kk-comm-btn-register {
+  background: var(--kh-accent);
+  color: #fff;
+}
+
+.kcm .kk-comm-fake-input {
+  border: 1px solid var(--kh-line-2);
+  border-radius: 12px;
+  background: var(--kh-surface);
+}
+
+.kcm .kk-comm-submit-btn {
+  border-radius: 10px;
+  background: var(--kh-accent);
+  box-shadow: none;
+}
+
+/* Toolbar: categories, search, sort ---------------------------------------- */
+.kcm .kk-comm-toolbar {
+  margin-top: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.kcm .kk-comm-category-tabs {
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid var(--kh-line-2);
+  border-radius: 14px;
+  background: var(--kh-surface);
+  scrollbar-width: none;
+}
+
+.kcm .kk-comm-category-tab {
+  min-height: 42px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  font: 500 14px var(--font-body);
+  color: var(--kh-ink-2);
+  white-space: nowrap;
+}
+
+.kcm .kk-comm-category-tab:hover {
+  background: var(--kh-sand);
+  color: var(--kh-ink);
+}
+
+.kcm .kk-comm-category-tab.is-active {
+  background: var(--kh-accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.kcm .kk-comm-category-tab-icon {
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+}
+
+.kcm .kk-comm-subfilters {
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.kcm .kk-comm-search-box,
+.kcm .kk-comm-city-select {
+  min-height: 52px;
+  border: 1px solid var(--kh-line-2);
+  border-radius: 12px;
+  background: var(--kh-surface);
+  box-shadow: none;
+  transition: border-color 0.15s ease;
+}
+
+.kcm .kk-comm-search-box:focus-within,
+.kcm .kk-comm-city-select:focus-within {
+  border-color: var(--kh-ink);
+}
+
+.kcm .kk-comm-search-icon {
+  color: var(--kh-ink);
+}
+
+.kcm .kk-comm-search-input {
+  font-size: 15px;
+}
+
+.kcm .kk-comm-search-input:focus-visible,
+.kcm .kk-comm-city-select select:focus-visible {
+  outline: 0;
+}
+
+.kcm .kk-comm-city-select svg {
+  color: var(--kh-ink);
+}
+
+.kcm .kk-comm-city-select select {
+  font: 500 15px var(--font-body);
+  color: var(--kh-ink);
+}
+
+.kcm .kk-comm-feed-head {
+  margin-top: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--kh-line-2);
+}
+
+.kcm .kk-comm-feed-count strong {
+  font-family: var(--font-display);
+  font-size: 17px;
+}
+
+.kcm .kk-comm-sort {
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--kh-line-2);
+  border-radius: 10px;
+  background: var(--kh-surface);
+}
+
+.kcm .kk-comm-sort-btn {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  box-shadow: none;
+  font: 500 13px var(--font-body);
+  color: var(--kh-ink-2);
+}
+
+.kcm .kk-comm-sort-btn:hover {
+  color: var(--kh-ink);
+}
+
+.kcm .kk-comm-sort-btn.is-active {
+  background: var(--kh-accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Question cards ----------------------------------------------------------- */
+.kcm .kk-comm-posts-stream {
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.kcm .kk-comm-post {
+  overflow: hidden;
+  border-radius: 14px !important;
+  background: var(--kh-surface);
+  box-shadow: none;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.kcm .kk-comm-post::before,
+.kcm .kk-comm-post::after {
+  content: none;
+}
+
+.kcm .kk-comm-post:hover {
+  border-color: var(--kh-ink) !important;
+  transform: translateY(-2px);
+}
+
+.kcm .kk-comm-post.is-open {
+  border-color: var(--kh-ink) !important;
+  transform: none;
+}
+
+.kcm .kk-comm-post-rail {
+  gap: 8px;
+  padding: 20px 14px;
+  border-right: 1px solid var(--kh-line-soft);
+  background: color-mix(in srgb, var(--kh-sand) 45%, var(--kh-surface));
+}
+
+.kcm .kk-comm-rail-like,
+.kcm .kk-comm-rail-answers {
+  min-width: 64px;
+  padding: 10px 6px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--kh-ink-2);
+}
+
+.kcm .kk-comm-rail-like:hover,
+.kcm .kk-comm-rail-answers:hover {
+  border-color: var(--kh-line-2);
+  background: var(--kh-surface);
+}
+
+.kcm .kk-comm-rail-like strong,
+.kcm .kk-comm-rail-answers strong {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--kh-ink);
+}
+
+.kcm .kk-comm-rail-like span,
+.kcm .kk-comm-rail-answers span {
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--kh-muted);
+}
+
+.kcm .kk-comm-rail-like.is-liked {
+  color: #d92d20;
+}
+
+.kcm .kk-comm-rail-answers.has-answers {
+  border-color: color-mix(in srgb, var(--kh-accent) 25%, var(--kh-surface));
+  background: color-mix(in srgb, var(--kh-accent) 8%, var(--kh-surface));
+  color: var(--kh-accent);
+}
+
+.kcm .kk-comm-rail-answers.is-resolved {
+  border-color: transparent;
+  background: var(--kh-verified);
+  color: #fff;
+}
+
+.kcm .kk-comm-rail-answers.is-resolved strong,
+.kcm .kk-comm-rail-answers.is-resolved span {
+  color: #fff;
+}
+
+.kcm .kk-comm-post-main {
+  padding: 20px 24px;
+}
+
+.kcm .kk-comm-cat-chip {
+  min-height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--kh-accent) 9%, var(--kh-surface));
+  color: var(--kh-accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.kcm .kk-comm-topline-meta {
+  font-size: 12.5px;
+  color: var(--kh-muted);
+}
+
+.kcm .kk-comm-status-resolved {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--kh-verified) 12%, var(--kh-surface));
+  color: var(--kh-verified);
+}
+
+.kcm .kk-comm-post-title {
+  margin: 12px 0 6px;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--kh-ink);
+}
+
+.kcm .kk-comm-post-text {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--kh-ink-2);
+}
+
+.kcm .kk-comm-budget-ticket {
+  border: 1px solid var(--kh-line-2);
+  border-radius: 999px;
+  background: var(--kh-surface);
+  color: var(--kh-ink-2);
+  box-shadow: none;
+}
+
+.kcm .kk-comm-budget-ticket strong {
+  color: var(--kh-ink);
+}
+
+.kcm .kk-comm-post-actions-bar {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--kh-line-soft);
+}
+
+.kcm .kk-comm-action-btn {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 9px;
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.kcm .kk-comm-action-btn--primary {
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--kh-accent) 9%, var(--kh-surface));
+  color: var(--kh-accent);
+}
+
+.kcm .kk-comm-action-btn--primary:hover,
+.kcm .kk-comm-action-btn--primary.is-active {
+  background: var(--kh-accent);
+  color: #fff;
+}
+
+.kcm .kk-comm-comment-send-btn {
+  border-radius: 10px;
+  background: var(--kh-accent);
+  box-shadow: none;
+}
+
+/* Empty state */
+.kcm .kk-comm-empty-state {
+  border: 1px solid var(--kh-line);
+  border-radius: 14px;
+  background: var(--kh-surface);
+  box-shadow: none;
+}
+
+/* Sidebar ------------------------------------------------------------------ */
+.kcm .kk-comm-side-card {
+  padding: 24px;
+  border: 1px solid var(--kh-line) !important;
+  border-radius: 14px !important;
+  background: var(--kh-surface);
+  box-shadow: none;
+}
+
+.kcm .kk-comm-widget-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--kh-ink);
+}
+
+.kcm .kk-comm-step-num {
+  border-radius: 9px;
+  background: var(--kh-accent);
+  color: #fff;
+  box-shadow: none;
+}
+
+.kcm .kk-comm-steps::before {
+  background: var(--kh-line-2);
+}
+
+.kcm .kk-comm-feature-card {
+  border-color: var(--kh-ink) !important;
+  background: var(--kh-ink);
+  color: var(--kh-bg);
+}
+
+.kcm .kk-comm-feature-card h3,
+.kcm .kk-comm-feature-card strong {
+  color: var(--kh-bg);
+}
+
+.kcm .kk-comm-feature-icon {
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--kh-bg) 12%, var(--kh-ink));
+  color: var(--kh-bg);
+  box-shadow: none;
+}
+
+.kcm .kk-comm-sidebar-action-btn {
+  border-radius: 10px;
+  background: var(--kh-surface);
+  color: var(--kh-ink);
+  box-shadow: none;
+}
+
+.kcm .kk-comm-sidebar-action-btn:hover {
+  background: var(--kh-sand);
+}
+
+.kcm .kk-comm-ai-widget {
+  border-color: var(--kh-accent) !important;
+  background: var(--kh-accent);
+  color: #fff;
+}
+
+.kcm .kk-comm-ai-widget h3,
+.kcm .kk-comm-ai-widget p,
+.kcm .kk-comm-ai-widget strong {
+  color: #fff;
+}
+
+.kcm .kk-comm-ai-badge {
+  border-radius: 999px;
+  background: rgb(255 255 255 / 18%);
+  color: #fff;
+}
+
+.kcm .kk-comm-ai-btn {
+  border-radius: 10px;
+  background: #fff;
+  color: var(--kh-ink);
+  box-shadow: none;
+}
+
+.kcm .kk-comm-ai-btn:hover {
+  background: var(--kh-sand);
+  color: var(--kh-ink);
+}
+
+/* Mobile ------------------------------------------------------------------- */
+@media (max-width: 760px) {
+  .kcm .kk-comm-hero {
+    padding: 48px 0 40px !important;
+  }
+
+  .kcm .kk-comm-hero-subtitle {
+    font-size: 17px;
+  }
+
+  .kcm .kk-comm-hero-cta {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .kcm .kk-comm-category-tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+
+  .kcm .kk-comm-post-main {
+    padding: 16px;
+  }
+
+  .kcm .kk-comm-post-title {
+    font-size: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kcm .kk-comm-post {
+    transition: none;
+  }
+
+  .kcm .kk-comm-post:hover {
+    transform: none;
+  }
+}
+
+/* Title on two lines: "Pyet komunitetin." / "Merr çmime reale." */
+.kcm .kk-comm-hero-title {
+  max-width: none !important;
+}
+
+@media (min-width: 761px) {
+  .kcm .kk-comm-hero-title {
+    white-space: nowrap;
+  }
+}
+
+/* City filter: FilterSelect inside the white field, label kept for screen readers only. */
+.kcm .kk-comm-city-select {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px 0 14px;
+}
+
+.kcm .kk-comm-city-select .kh-fsel {
+  flex: 1 1 auto;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 8px;
+}
+
+.kcm .kk-comm-city-select .kh-fsel:hover {
+  background: transparent;
+}
+
+.kcm .kk-comm-city-select .kh-fsel[aria-expanded='true'] {
+  border-color: transparent;
+}
+
+.kcm .kk-comm-city-select .kh-fsel-label {
+  display: none;
+}
+
+.kcm .kk-comm-city-select .kh-fsel-value {
+  font-weight: 500;
+  font-size: 15px;
+}
+
+/* The pin sits in the row, not on top of the value. */
+.kcm .kk-comm-city-select > svg {
+  position: static;
+  flex: none;
+  transform: none;
+  color: var(--kh-ink);
+}

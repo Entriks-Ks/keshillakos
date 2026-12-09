@@ -38,6 +38,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { dateLocale } from '../i18n'
 import { useAuth } from '../auth/AuthContext'
+import FilterSelect from '../components/FilterSelect'
 import ProfileAvatar from '../components/ProfileAvatar'
 import SiteNav from '../components/SiteNav'
 import SiteFooter from '../components/SiteFooter'
@@ -59,6 +60,7 @@ import {
 import { routePath } from '../routes/routeMap'
 import { providerPath } from '../utils/publicPaths'
 import './CommunityPage.css'
+import './CommunityModern.css'
 
 type CategoryItem = {
   id: CommunityCategory | 'all'
@@ -522,7 +524,7 @@ export default function CommunityPage() {
   const canBeAnonymous = !!user && (user.activeContext || user.role || 'user') === 'user'
 
   return (
-    <div className="kk-community-page">
+    <div className="kk-community-page kcm">
       <SiteNav />
 
       {/* ================= Hero ================= */}
@@ -864,17 +866,13 @@ export default function CommunityPage() {
 
                 <div className="kk-comm-city-select">
                   <MapPin size={15} aria-hidden />
-                  <select
+                  <FilterSelect
+                    label={t('community.toolbar.cityAria')}
                     value={selectedCity}
-                    onChange={(e) => setSelectedCity(e.target.value)}
-                    aria-label={t('community.toolbar.cityAria')}
-                  >
-                    {CITIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c || t('community.allKosovo')}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setSelectedCity}
+                    options={CITIES.map((c) => ({ value: c, label: c || t('community.allKosovo') }))}
+                    className="kk-comm-city-fsel"
+                  />
                 </div>
               </div>
 

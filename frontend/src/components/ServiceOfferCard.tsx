@@ -52,6 +52,8 @@ export default function ServiceOfferCard({ service, provider }: Props) {
     publicPhone: listed.publicPhone || owner?.publicPhone,
     publicEmail: listed.publicEmail || owner?.publicEmail,
     website: listed.website || owner?.website,
+    // The card footer shows the provider's "from" price: fall back to this service's own price.
+    priceFrom: listed.priceFrom ?? service.priceFrom ?? service.pricing?.amountFrom,
   }
   const profilePath = providerPath(contact)
   const photo = provider?.photoUrl || owner?.profilePhoto

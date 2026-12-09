@@ -46,6 +46,7 @@ import { FormattedAiMessage } from '../components/ai/FormattedAiMessage'
 import { AiRecommendedCard } from '../components/ai/AiRecommendedCard'
 import { routePath } from '../routes/routeMap'
 import './AiChatPage.css'
+import './AiChatModern.css'
 
 interface ChatMessageItem {
   id: string
@@ -184,7 +185,10 @@ function TypewriterHint({ phrases }: { phrases: string[] }) {
 export default function AiChatPage() {
   const { t, i18n } = useTranslation()
   const typewriterHints = useMemo(() => TYPEWRITER_HINT_KEYS.map((key) => t(key)), [t])
-  const [inputValue, setInputValue] = useState('')
+  // A question typed on the homepage arrives as ?q= and pre-fills the input.
+  const [inputValue, setInputValue] = useState(() =>
+    typeof window === 'undefined' ? '' : (new URLSearchParams(window.location.search).get('q') ?? ''),
+  )
   const [loading, setLoading] = useState(false)
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [copiedFullChat, setCopiedFullChat] = useState(false)
@@ -352,7 +356,7 @@ export default function AiChatPage() {
   }
 
   return (
-    <div className="tt-shell of-marketplace kk-aipage-root">
+    <div className="tt-shell of-marketplace kk-aipage-root kam">
       <SiteNav />
 
       {/* ================= Hero ================= */}

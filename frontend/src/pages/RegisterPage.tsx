@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Button, FieldError, Input, Label, TextField, toast } from '@heroui/react'
-import { ArrowRight, Building2, Eye, EyeOff, Scale, UserRound } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Building2, Eye, EyeOff, Scale, UserRound } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { useAuth } from '../auth/AuthContext'
@@ -100,6 +100,10 @@ export default function RegisterPage() {
 
   return (
     <div className="auth-shell">
+      <Link to={routePath('home')} className="auth-back">
+        <ArrowLeft size={16} aria-hidden="true" />
+        {t('kh.listing.home')}
+      </Link>
       <div className="login-split">
         <AuthShowcase />
         <div className="auth-panel">

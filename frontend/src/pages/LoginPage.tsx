@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, FieldError, Input, InputGroup, Label, TextField, toast } from '@heroui/react'
-import { Eye, EyeOff } from 'lucide-react'
+import { Button, FieldError, InputGroup, Label, TextField, toast } from '@heroui/react'
+import { ArrowLeft, Eye, EyeOff, Lock, Mail } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { useAuth } from '../auth/AuthContext'
@@ -61,6 +61,10 @@ export default function LoginPage() {
 
   return (
     <div className="auth-shell">
+      <Link to={routePath('home')} className="auth-back">
+        <ArrowLeft size={16} aria-hidden="true" />
+        {t('kh.listing.home')}
+      </Link>
       <div className="login-split">
         <AuthShowcase />
         <div className="auth-panel">
@@ -74,20 +78,28 @@ export default function LoginPage() {
         <form onSubmit={onSubmit} className="auth-form login-form" noValidate>
           <TextField isInvalid={Boolean(fieldErrors.email)} validationBehavior="aria" fullWidth>
             <Label>{t('req.email')}</Label>
-            <Input
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value)
-                setFieldErrors((current) => ({ ...current, email: undefined }))
-              }}
-            />
+            <InputGroup fullWidth>
+              <InputGroup.Prefix>
+                <Mail size={18} aria-hidden="true" />
+              </InputGroup.Prefix>
+              <InputGroup.Input
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value)
+                  setFieldErrors((current) => ({ ...current, email: undefined }))
+                }}
+              />
+            </InputGroup>
             <FieldError>{fieldErrors.email ? t(fieldErrors.email) : null}</FieldError>
           </TextField>
           <TextField isInvalid={Boolean(fieldErrors.password)} validationBehavior="aria" fullWidth>
             <Label>{t('auth.password')}</Label>
             <InputGroup fullWidth>
+              <InputGroup.Prefix>
+                <Lock size={18} aria-hidden="true" />
+              </InputGroup.Prefix>
               <InputGroup.Input
                 type={passwordVisible ? 'text' : 'password'}
                 autoComplete="current-password"

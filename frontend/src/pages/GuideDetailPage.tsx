@@ -12,6 +12,7 @@ import { localeOfPath, routePath, type Locale } from '../routes/routeMap'
 import { formatEuro } from '../utils/khFormat'
 import { providerPath } from '../utils/publicPaths'
 import '../styles/keshillohu-guide.css'
+import './GuidesModern.css'
 
 export default function GuideDetailPage() {
   const { t, i18n } = useTranslation()
@@ -96,7 +97,7 @@ export default function GuideDetailPage() {
 
   if (!guide) {
     return (
-      <div className="kh-page">
+      <div className="kh-page kgm">
         <SiteNav />
         <main className="kh-container kh-section">
           <div className="kh-card" style={{ padding: 36, maxWidth: 640 }}>
@@ -113,7 +114,7 @@ export default function GuideDetailPage() {
   }
 
   return (
-    <div className="kh-page">
+    <div className="kh-page kgm">
       <SiteNav />
       <main>
         <header className="kh-g-head">

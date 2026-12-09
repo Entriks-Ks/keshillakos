@@ -3217,7 +3217,11 @@ const en = {
       "compare": "Compare",
       "main": "Main navigation",
       "language": "Language",
-      "more": "More"
+      "more": "More",
+      "menu": "Menu",
+      "close": "Close menu",
+      "communityDesc": "Ask and get answers from experts",
+      "guidesDesc": "Practical answers for Kosovo"
     },
     "footer": {
       "about": "About us",
@@ -3307,9 +3311,24 @@ const en = {
       "cta1Btn": "Ask a question",
       "cta2Title": "Do you advise professionally?",
       "cta2Text": "Lawyer, tax advisor or nutritionist: create a profile and receive requests from Kosovo and the diaspora.",
-      "cta2Btn": "Create a profile"
+      "cta2Btn": "Create a profile",
+      "kicker": "Verified professionals · in Kosovo and online",
+      "howLead": "You make the first contact. Nobody calls you unasked.",
+      "trustTitle": "Why people trust us.",
+      "ctaLabel": "Next steps",
+      "heroPre": "Find the right",
+      "heroWords": "lawyer|notary|accountant|advisor|nutritionist",
+      "heroPost": ".",
+      "howBig": "Three steps.|No unexpected calls.",
+      "trustBig": "Verified. Clear prices.",
+      "trustBigMuted": "Wherever you are.",
+      "askLabel": "Your question",
+      "askPlaceholder": "e.g. Which documents do I need for an inheritance?",
+      "askBtn": "Ask the assistant"
     }
+    
   },
+  
 }
 
 export default en
