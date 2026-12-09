@@ -51,6 +51,7 @@ const RegisterPage = lazy(() => import('./pages/RegisterPage'))
 const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage'))
 const ServiceDetailPage = lazy(() => import('./pages/ServiceDetailPage'))
 const ProviderProfilePage = lazy(() => import('./pages/ProviderProfilePage'))
+const DirectoryLawyerPage = lazy(() => import('./pages/DirectoryLawyerPage'))
 const AiChatPage = lazy(() => import('./pages/AiChatPage'))
 const CompareLawyersPage = lazy(() => import('./pages/CompareLawyersPage'))
 const CommunityPage = lazy(() => import('./pages/CommunityPage'))
@@ -132,6 +133,7 @@ export default function App() {
             {localizedRoutes('aiAssistant', <AiChatPage />)}
             {localizedRoutes('serviceDetail', <ServiceDetailPage />)}
             {localizedRoutes('provider', <ProviderProfilePage />)}
+            {localizedRoutes('lawyer', <DirectoryLawyerPage />)}
 
             <Route element={<PublicOnlyRoute />}>
               {localizedRoutes('login', <LoginPage />)}

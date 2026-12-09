@@ -192,6 +192,14 @@ export type DirectoryExpert = {
   sourceUrl: string
 }
 
+export type DirectoryLawyerProfile = DirectoryExpert & { collectedAt: string }
+
+/** One lawyer listed from the OAK register (not a registered provider). */
+export async function fetchDirectoryLawyer(id: string, signal?: AbortSignal) {
+  const { data } = await api.get<{ lawyer: DirectoryLawyerProfile }>(`/api/lawyer-directory/${encodeURIComponent(id)}`, { signal })
+  return data.lawyer
+}
+
 export type ExpertResult = DirectoryExpert | { kind: 'registered'; id: string }
 
 export async function fetchMarketplaceProviders(params: { cityId?: string; page?: number; limit?: number; tab?: string; q?: string; categoryId?: string; subcategoryId?: string; delivery?: string; language?: string; minRating?: string; verification?: string; sort?: string; countsOnly?: boolean; includeDirectory?: boolean } = {}, signal?: AbortSignal) {
