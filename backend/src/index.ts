@@ -13,6 +13,7 @@ import catalogRoutes from './routes/catalog.routes'
 import expertRoutes from './routes/expert.routes'
 import businessRoutes from './routes/business.routes'
 import providerProfileRoutes from './routes/providerProfile.routes'
+import lawyerDirectoryRoutes from './routes/lawyerDirectory.routes'
 import matchRoutes from './routes/match.routes'
 import ratingRoutes from './routes/rating.routes'
 import requestRoutes from './routes/request.routes'
@@ -77,6 +78,7 @@ app.use('/api/service-offers', serviceOfferRoutes)
 app.use('/api/experts', expertRoutes)
 app.use('/api/businesses', businessRoutes)
 app.use('/api/providers', providerProfileRoutes)
+app.use('/api/lawyer-directory', lawyerDirectoryRoutes)
 app.use('/api/providers', providerRoutes)
 app.use('/api/match', matchRoutes)
 app.use('/api/ratings', ratingRoutes)

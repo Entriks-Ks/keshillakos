@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
+import { routePath } from '../routes/routeMap'
 import { Award, Building2, Check, MapPin, Scale, Video } from 'lucide-react'
 import type { DirectoryExpert, MarketplaceProvider } from '../api/providerProfiles'
 import { useCompareLawyers } from '../hooks/useCompareLawyers'
@@ -16,13 +18,16 @@ type Props = {
 
 export function DirectoryExpertCard({ expert }: { expert: DirectoryExpert }) {
   const { t } = useTranslation()
+  const profilePath = routePath('lawyer', { params: { slug: expert.id } })
   const location = expert.municipality === expert.region ? expert.municipality : `${expert.municipality} · ${expert.region}`
   return (
     <CardShell
+      href={profilePath}
+      label={expert.fullName}
       media={<ProfileAvatar seed={expert.id} size="fill" />}
-      footer={<a className="pc-read-more" href={expert.sourceUrl}>{t('lawyerDirectory.source')}</a>}
+      footer={<Link className="pc-read-more" to={profilePath}>{t('lawyerDirectory.profile')}</Link>}
     >
-      <CardTitle>{expert.fullName}</CardTitle>
+      <CardTitle to={profilePath}>{expert.fullName}</CardTitle>
       <p className="pc-subtitle">{t('lawyerDirectory.lawyer')} · {t('lawyerDirectory.listed')}</p>
       <CardMeta>
         <li><MapPin size={14} aria-hidden />{location}</li>

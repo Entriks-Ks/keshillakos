@@ -26,6 +26,7 @@ export type RouteKey =
   | 'guideDetail'
   | 'serviceDetail'
   | 'provider'
+  | 'lawyer'
   | 'compare'
   | 'community'
   | 'aiAssistant'
@@ -65,6 +66,7 @@ export const ROUTES: Record<RouteKey, RouteDefinition> = {
   guideDetail: { paths: { sq: '/udhezues/:slug', en: '/guides/:slug', de: '/ratgeber/:slug' }, seo: 'translated' },
   serviceDetail: { paths: { sq: '/sherbime/:slug', en: '/services/:slug', de: '/dienstleistungen/:slug' }, seo: 'sq-content' },
   provider: { paths: { sq: '/ofrues/:slug', en: '/providers/:slug', de: '/anbieter/:slug' }, seo: 'sq-content' },
+  lawyer: { paths: { sq: '/avokatet/:slug', en: '/lawyers/:slug', de: '/anwaelte/:slug' }, seo: 'sq-content' },
   compare: { paths: { sq: '/krahaso', en: '/compare', de: '/vergleich' }, seo: 'translated' },
   community: { paths: { sq: '/komuniteti', en: '/community', de: '/community' }, seo: 'translated' },
   aiAssistant: { paths: { sq: '/ai-asistenti', en: '/ai-assistant', de: '/ki-assistent' }, seo: 'translated' },

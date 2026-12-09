@@ -136,3 +136,32 @@ export async function lawyerDirectoryUnion(query: Record<string, unknown>): Prom
     } },
   ] } }
 }
+
+export type DirectoryLawyerProfile = DirectoryExpertCard & { collectedAt: string }
+
+/**
+ * One public directory lawyer for the profile page, or null when the directory is not public or the id is unknown.
+ * Contact fields follow the same LAWYER_DIRECTORY_PUBLIC_CONTACTS switch as the marketplace cards.
+ */
+export async function getDirectoryLawyer(id: string): Promise<DirectoryLawyerProfile | null> {
+  if (process.env.LAWYER_DIRECTORY_PUBLIC !== 'true' || !/^oak-[a-f0-9]{64}$/u.test(id)) return null
+  const entry = await LawyerDirectoryEntry.findOne({ _id: id, source: 'oak' }).lean()
+  if (!entry) return null
+  const contacts = process.env.LAWYER_DIRECTORY_PUBLIC_CONTACTS === 'true' ? {
+    officeAddress: entry.officeAddress ?? null,
+    professionalPhones: entry.professionalPhones ?? [],
+    professionalEmails: entry.professionalEmails ?? [],
+  } : {}
+  return {
+    kind: 'directory',
+    id: entry._id,
+    fullName: entry.fullName,
+    municipality: entry.municipality,
+    region: entry.region as DirectoryLawyerProfile['region'],
+    sourceUrl: entry.sourceUrl,
+    licenseNumber: entry.licenseNumber ?? null,
+    registrationStatus: entry.registrationStatus ?? null,
+    ...contacts,
+    collectedAt: new Date(entry.collectedAt).toISOString(),
+  }
+}

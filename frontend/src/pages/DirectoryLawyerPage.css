@@ -1,0 +1,393 @@
+/* Directory lawyer profile (lawyers listed from the OAK register). Scoped to .kdl. */
+.kdl {
+  background: var(--kh-sand);
+}
+
+.kdl main {
+  position: relative;
+  isolation: isolate;
+}
+
+.kdl main::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 360px;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(color-mix(in srgb, var(--kh-ink) 16%, transparent) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 60% 100% at 70% 0%, #000 10%, transparent 75%);
+  mask-image: radial-gradient(ellipse 60% 100% at 70% 0%, #000 10%, transparent 75%);
+}
+
+.kdl-wrap {
+  max-width: 1200px;
+  padding-top: 28px;
+  padding-bottom: 80px;
+}
+
+.kdl-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--kh-ink-2);
+  text-decoration: none;
+}
+
+.kdl-back:hover {
+  color: var(--kh-ink);
+  text-decoration: none;
+}
+
+.kdl-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 20px;
+  align-items: start;
+}
+
+.kdl-main,
+.kdl-side {
+  display: grid;
+  gap: 16px;
+}
+
+.kdl-side {
+  position: sticky;
+  top: 88px;
+}
+
+.kdl-card {
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--kh-line);
+  border-radius: 16px;
+  background: var(--kh-surface);
+}
+
+.kdl-card h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--kh-ink);
+}
+
+.kdl-card > p {
+  margin: 0 0 18px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--kh-ink-2);
+}
+
+/* Hero */
+.kdl-hero {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.kdl-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 20px;
+  background: var(--kh-ink);
+  color: #fff;
+  font: 700 34px/1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.kdl-hero-copy {
+  min-width: 0;
+}
+
+.kdl-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--kh-muted);
+}
+
+.kdl-hero h1 {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  color: var(--kh-ink);
+}
+
+.kdl-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kdl-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--kh-line);
+  border-radius: 999px;
+  background: var(--kh-bg);
+  font-size: 13.5px;
+  color: var(--kh-ink-2);
+}
+
+/* Notice */
+.kdl-notice {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--kh-accent) 25%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--kh-accent) 6%, var(--kh-surface));
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--kh-ink-2);
+}
+
+.kdl-notice svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--kh-accent);
+}
+
+/* Details */
+.kdl-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+  margin: 12px 0 0;
+}
+
+.kdl-details > div {
+  padding: 14px 0;
+  border-top: 1px solid var(--kh-line-soft, var(--kh-line));
+}
+
+.kdl-details dt {
+  margin-bottom: 4px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--kh-muted);
+}
+
+.kdl-details dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--kh-ink);
+  overflow-wrap: anywhere;
+}
+
+.kdl-links {
+  display: grid;
+  gap: 6px;
+}
+
+.kdl-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--kh-accent);
+  text-decoration: none;
+}
+
+.kdl-links a:hover {
+  text-decoration: underline;
+}
+
+.kdl-muted {
+  margin: 8px 0 0 !important;
+  font-size: 14px !important;
+  color: var(--kh-muted) !important;
+}
+
+.kdl-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--kh-line);
+  font-size: 13.5px;
+  color: var(--kh-muted);
+}
+
+.kdl-source a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--kh-accent);
+  text-decoration: none;
+}
+
+/* Side */
+.kdl-claim {
+  border-color: var(--kh-ink);
+  background: var(--kh-ink);
+}
+
+.kdl-claim h2 {
+  color: #fff;
+}
+
+.kdl-claim > p {
+  color: #b9c3d1;
+}
+
+.kdl-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.kdl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font: 600 15px var(--font-body);
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.kdl-btn:hover {
+  text-decoration: none;
+}
+
+.kdl-claim .kdl-btn,
+.kdl-missing .kdl-btn {
+  width: 100%;
+}
+
+.kdl-btn-primary {
+  background: var(--kh-accent);
+  color: #fff;
+}
+
+.kdl-btn-primary:hover {
+  background: var(--kh-accent-hover);
+  color: #fff;
+}
+
+.kdl-btn-dark {
+  background: var(--kh-ink);
+  color: var(--kh-bg);
+}
+
+.kdl-btn-dark:hover {
+  background: var(--kh-ink-2);
+  color: var(--kh-bg);
+}
+
+.kdl-btn-ghost {
+  border-color: var(--kh-line-2, var(--kh-line));
+  color: var(--kh-ink);
+}
+
+.kdl-btn-ghost:hover {
+  border-color: var(--kh-ink);
+  color: var(--kh-ink);
+}
+
+/* Loading / missing */
+.kdl-skeleton {
+  display: grid;
+  gap: 16px;
+}
+
+.kdl-skeleton span {
+  height: 140px;
+  border-radius: 16px;
+  background: var(--kh-surface);
+  animation: kdl-pulse 1.2s ease-in-out infinite alternate;
+}
+
+.kdl-skeleton span:nth-child(2) {
+  height: 64px;
+}
+
+.kdl-skeleton span:nth-child(3) {
+  height: 240px;
+}
+
+@keyframes kdl-pulse {
+  to {
+    opacity: 0.55;
+  }
+}
+
+.kdl-missing {
+  max-width: 560px;
+  margin: 40px auto;
+  text-align: center;
+}
+
+.kdl-missing h1 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 28px;
+  color: var(--kh-ink);
+}
+
+@media (max-width: 960px) {
+  .kdl-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .kdl-side {
+    position: static;
+  }
+}
+
+@media (max-width: 600px) {
+  .kdl-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .kdl-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 16px;
+    font-size: 26px;
+  }
+
+  .kdl-details {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kdl-skeleton span {
+    animation: none;
+  }
+}
