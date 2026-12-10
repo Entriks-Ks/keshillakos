@@ -39,10 +39,14 @@ export default function DirectoryLawyerPage() {
     return () => controller.abort()
   }, [slug])
 
+  const arbk = lawyer?.source === 'arbk'
+  const professionLabel = t(`lawyerDirectory.professions.${lawyer?.profession ?? 'lawyer'}`)
   const place = lawyer ? (lawyer.municipality === lawyer.region ? lawyer.municipality : `${lawyer.municipality}, ${lawyer.region}`) : ''
   usePageMeta(lawyer ? {
-    title: `${lawyer.fullName} · ${t('lawyerDirectory.lawyer')}`,
-    description: t('lawyerDirectory.metaDescription', { name: lawyer.fullName, place }),
+    title: `${lawyer.fullName} · ${professionLabel}`,
+    description: arbk
+      ? t('lawyerDirectory.metaDescriptionArbk', { name: lawyer.fullName, profession: professionLabel, place })
+      : t('lawyerDirectory.metaDescription', { name: lawyer.fullName, place }),
   } : null)
 
   const findLawyers = routePath('experts', { search: 'categoryId=law' })
@@ -87,7 +91,7 @@ export default function DirectoryLawyerPage() {
                   <div className="kdl-hero-copy">
                     <p className="kdl-kicker">
                       <Scale size={15} aria-hidden />
-                      {t('lawyerDirectory.lawyer')} · {t('lawyerDirectory.listed')}
+                      {professionLabel} · {t(arbk ? 'lawyerDirectory.listedArbk' : 'lawyerDirectory.listed')}
                     </p>
                     <h1>{lawyer.fullName}</h1>
                     <ul className="kdl-chips">
@@ -108,12 +112,24 @@ export default function DirectoryLawyerPage() {
 
                 <p className="kdl-notice">
                   <Info size={18} aria-hidden />
-                  <span>{t('lawyerDirectory.notice')}</span>
+                  <span>{t(arbk ? 'lawyerDirectory.noticeArbk' : 'lawyerDirectory.notice')}</span>
                 </p>
 
                 <section className="kdl-card">
                   <h2>{t('lawyerDirectory.detailsTitle')}</h2>
                   <dl className="kdl-details">
+                    {lawyer.legalName && lawyer.legalName !== lawyer.fullName ? (
+                      <div>
+                        <dt>{t('lawyerDirectory.legalNameLabel')}</dt>
+                        <dd>{lawyer.legalName}</dd>
+                      </div>
+                    ) : null}
+                    {lawyer.nui ? (
+                      <div>
+                        <dt>{t('lawyerDirectory.nuiLabel')}</dt>
+                        <dd>{lawyer.nui}</dd>
+                      </div>
+                    ) : null}
                     {lawyer.licenseNumber ? (
                       <div>
                         <dt>{t('lawyerDirectory.licenseLabel')}</dt>
@@ -122,7 +138,7 @@ export default function DirectoryLawyerPage() {
                     ) : null}
                     {lawyer.registrationStatus ? (
                       <div>
-                        <dt>{t('lawyerDirectory.statusLabel')}</dt>
+                        <dt>{t(arbk ? 'lawyerDirectory.statusLabelArbk' : 'lawyerDirectory.statusLabel')}</dt>
                         <dd>{lawyer.registrationStatus}</dd>
                       </div>
                     ) : null}
@@ -167,13 +183,13 @@ export default function DirectoryLawyerPage() {
                       </div>
                     ) : null}
                   </dl>
-                  {!contactsPublic && !hasContacts ? <p className="kdl-muted">{t('lawyerDirectory.contactsHidden')}</p> : null}
+                  {!contactsPublic && !hasContacts ? <p className="kdl-muted">{t(arbk ? 'lawyerDirectory.contactsHiddenArbk' : 'lawyerDirectory.contactsHidden')}</p> : null}
                   <div className="kdl-source">
                     <span>
                       {t('lawyerDirectory.collected')} {collected}
                     </span>
                     <a href={lawyer.sourceUrl} target="_blank" rel="noopener noreferrer">
-                      {t('lawyerDirectory.sourceLink')}
+                      {t(arbk ? 'lawyerDirectory.sourceLinkArbk' : 'lawyerDirectory.sourceLink')}
                       <ExternalLink size={14} aria-hidden />
                     </a>
                   </div>

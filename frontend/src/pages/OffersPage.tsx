@@ -637,6 +637,14 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
       }
       return filteredExperts.map((provider) => <ExpertCard key={provider.id} provider={provider} />)
     }
+    if (expertOrder) {
+      const byId = new Map(filteredCompanies.map(provider => [provider.id, provider]))
+      return expertOrder.map(item => {
+        if (item.kind === 'directory') return <DirectoryExpertCard key={item.id} expert={item} />
+        const provider = byId.get(item.id)
+        return provider ? <CompanyCard key={item.id} provider={provider} /> : null
+      })
+    }
     return filteredCompanies.map((provider) => <CompanyCard key={provider.id} provider={provider} />)
   }
 

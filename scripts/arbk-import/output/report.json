@@ -1,0 +1,978 @@
+{
+ "source": "ARBK_6910_Aktivitete_Juridike.xlsx",
+ "rows": 320,
+ "import": {
+  "law_firm": 97,
+  "lawyer": 52,
+  "notary": 10
+ },
+ "skipped": 161,
+ "skippedRows": [
+  {
+   "nui": "812094118",
+   "name": "AVOKATE FATIME MUSTAFA",
+   "person": "Fatime Mustafa",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810174376",
+   "name": "Avokat DRITA SHABANHAGJAJ B.I.",
+   "person": "Drita Shabanhagjaj",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810166810",
+   "name": "AVOKAT ADEM NIKQI B.I.",
+   "person": "Adem Nikqi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810150988",
+   "name": "Avokat FESTIM SHALA B.I.",
+   "person": "Festim Shala",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810146119",
+   "name": "Avokat BESIM PARDUZI B.I.",
+   "person": "Besim Parduzi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810140666",
+   "name": "Avokat Ali Rexha B.I.",
+   "person": "Ali Rexha",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810137522",
+   "name": "AVOKAT Selmon Sadiku B.I.",
+   "person": "Selmon Sadiku",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810076192",
+   "name": "Avokate Teuta Beka-Bunjaku B.I.",
+   "person": "Teuta Beka Bunjaku",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810065244",
+   "name": "AVOKAT ZIJADIN SPAHIU B.I.",
+   "person": "Zijadin Spahiu",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810024050",
+   "name": "AVOKAT FAIK JASHARI B.I.",
+   "person": "Faik Jashari",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810017443",
+   "name": "Avokat Besart Kadriu B.I.",
+   "person": "Besart Kadriu",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810571837",
+   "name": "Avokat VALON MEHMETI B.I.",
+   "person": "Valon Mehmeti",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "811338492",
+   "name": "AVOKAT LULZIM CANAJ B.I.",
+   "person": "Lulzim Canaj",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810570855",
+   "name": "AVOKAT UVEJS GASHI B.I.",
+   "person": "Uvejs Gashi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810570805",
+   "name": "Avokat SAFET VOCA B.I.",
+   "person": "Safet Voca",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810212118",
+   "name": "AVOKAT RINARD PULAJ",
+   "person": "Rinard Pulaj",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810334962",
+   "name": "AVOKAT Enver Ajvazi B.I.",
+   "person": "Enver Ajvazi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810568701",
+   "name": "Avokat Gazmend Ismajli",
+   "person": "Gazmend Ismajli",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810723553",
+   "name": "AVOKAT AFRIM TASHOLLI",
+   "person": "Afrim Tasholli",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810566804",
+   "name": "Avokat SABIT PLLANA",
+   "person": "Sabit Pllana",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810566705",
+   "name": "Avokat ZEHRA VËRBOVCI",
+   "person": "Zehra Vërbovci",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810564147",
+   "name": "Avokat JETULLAH BERISHA",
+   "person": "Jetullah Berisha",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810563371",
+   "name": "Avokat Elvir Imeri B.I.",
+   "person": "Elvir Imeri",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810719958",
+   "name": "AVOKAT VALON SADIKU",
+   "person": "Valon Sadiku",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810562084",
+   "name": "Avokat FARUK KORENICA",
+   "person": "Faruk Korenica",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810922767",
+   "name": "Avokat Bajram Sherifi",
+   "person": "Bajram Sherifi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810719065",
+   "name": "Avokat Shpetim Sadiku",
+   "person": "Shpetim Sadiku",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810560426",
+   "name": "Avokat ISA HYSENI",
+   "person": "Isa Hyseni",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810912396",
+   "name": "Avokat Ali Latifi",
+   "person": "Ali Latifi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "811135773",
+   "name": "Avokat Ndrecë Dodaj",
+   "person": "Ndrecë Dodaj",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810557308",
+   "name": "Avokat GANI REXHA",
+   "person": "Gani Rexha",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810556946",
+   "name": "AVOKAT HALIL DERGUTI",
+   "person": "Halil Derguti",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810716558",
+   "name": "Avokat Rrahman Retkoceri",
+   "person": "Rrahman Retkoceri",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "811311208",
+   "name": "AVOKAT NEBIH TROSHUPA B.I.",
+   "person": "Nebih Troshupa",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810328890",
+   "name": "AVOKAT REFIK BASHA",
+   "person": "Refik Basha",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810552887",
+   "name": "Avokat Vehbi Beqiri",
+   "person": "Vehbi Beqiri",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810552390",
+   "name": "Avokat Kadri Osaj",
+   "person": "Kadri Osaj",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "811108291",
+   "name": "Avokat Ruzhdi Maloku",
+   "person": "Ruzhdi Maloku",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810614546",
+   "name": "Avokat Osman Haliti",
+   "person": "Osman Haliti",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810541301",
+   "name": "Avokat - Teuta Beka",
+   "person": "Teuta Beka",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810254392",
+   "name": "Avokat Hafir Bytyçi",
+   "person": "Hafir Bytyqi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810541111",
+   "name": "Avokat Virtyt Ibrahimaga",
+   "person": "Virtyt Ibrahimaga",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810540593",
+   "name": "Avokaturë Visar Vehapi",
+   "person": "Visar Vehapi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810539992",
+   "name": "Avokat Bahtir Troshupa",
+   "person": "Bahtir Troshupa",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810635724",
+   "name": "Avokat Sehad Haliti",
+   "person": "Sehad Haliti",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810681826",
+   "name": "Avokate - Sadbere Maliqi",
+   "person": "Sadbere Maliqi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810396459",
+   "name": "Avokat Gazmend Sharku",
+   "person": "Gazmend Sharku",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810539116",
+   "name": "Avokat - Asdren Hoxha",
+   "person": "Asdren Hoxha",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810424705",
+   "name": "Avokat Arianit Nikçi",
+   "person": "Arianit Nikçi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810538762",
+   "name": "Avokat Muhamet Humolli",
+   "person": "Muhamet Humolli",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810695728",
+   "name": "Avokat Abit Asllani",
+   "person": "Abit Asllani",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810537219",
+   "name": "Avokat - Ahmet Gjinovci",
+   "person": "Ahmet Gjinovci",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810604282",
+   "name": "Avokat-Besim Morina",
+   "person": "Besim Morina",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810233669",
+   "name": "Avokat Idriz Daci",
+   "person": "Idriz Daci",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810285983",
+   "name": "Avokat Elmi Qerimi",
+   "person": "Elmi Qerimi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810245226",
+   "name": "Avokat Agim Haraçia",
+   "person": "Agim Haraçia",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810244822",
+   "name": "Avokat Qemajl Juniku",
+   "person": "Qemajl Juniku",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810536592",
+   "name": "Avokat Hasim Loshi",
+   "person": "Hasim Loshi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810613936",
+   "name": "Avokat Esat Gutaj",
+   "person": "Esat Gutaj",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810547755",
+   "name": "Avokat Shpend Krasniqi",
+   "person": "Shpend Krasniqi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810536708",
+   "name": "Avokat- Adem Ademi",
+   "person": "Adem Ademi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810536005",
+   "name": "Avokat Hasan Rexha",
+   "person": "Hasan Rexha",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810543894",
+   "name": "Avokat Ali Beka",
+   "person": "Ali Beka",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810604026",
+   "name": "Avokat - Fatmir Jelliqi",
+   "person": "Fatmir Jelliqi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810285941",
+   "name": "Avokat Enver Halili",
+   "person": "Enver Halili",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810276669",
+   "name": "Avokat Faruk Brestovci",
+   "person": "Faruk Brestovci",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810535734",
+   "name": "Avokat Hasan Jashari",
+   "person": "Hasan Jashari",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810535619",
+   "name": "Avokat - Enver Maxhuni",
+   "person": "Enver Maxhuni",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810610958",
+   "name": "Avokat Osman Zajmi",
+   "person": "Osman Zajmi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810278920",
+   "name": "Avokatur Lumnije Azemi",
+   "person": "Lumnije Azemi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810610114",
+   "name": "Avokat Brahim Sopa",
+   "person": "Brahim Sopa",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810535239",
+   "name": "Avokat Mentor Neziri",
+   "person": "Mentor Neziri",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810535198",
+   "name": "Avokat Demë Keka",
+   "person": "Demë Keka",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810605743",
+   "name": "Avokat Agim Kabashi",
+   "person": "Agim Kabashi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810534752",
+   "name": "Avokat Ahmet Hasolli",
+   "person": "Ahmet Hasolli",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810534744",
+   "name": "Avokat Gazmend Nushi",
+   "person": "Gazmend Nushi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810610891",
+   "name": "Avokate Hana Canaj",
+   "person": "Hana Canaj",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810366072",
+   "name": "Avokaturë - Bedri Miftari",
+   "person": "Bedri Miftari",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810364779",
+   "name": "Avokat - Lawyer Xhelal Hasani",
+   "person": "Xhelal Hasani",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810244567",
+   "name": "Avokat - Ergjyment Barbullushi",
+   "person": "Ergjyment Barbullushi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810244559",
+   "name": "Avokat Prenk Pepaj",
+   "person": "Prenk Pepaj",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810357667",
+   "name": "Avokat Agim Lushta",
+   "person": "Agim Lushta",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810690059",
+   "name": "Avokat Nexhat Beqiri",
+   "person": "Nexhat Beqiri",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810356180",
+   "name": "Avokat-Bashkim Mehana",
+   "person": "Bashkim Mehana",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810279382",
+   "name": "Avokat Ramadan Leka",
+   "person": "Ramadan Leka",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810663543",
+   "name": "Avokat - Zekrija Gashi",
+   "person": "Zekrija Gashi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810610487",
+   "name": "Avokat Bahrie Besimi",
+   "person": "Bahrie Besimi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810533605",
+   "name": "AVOKAT SHPRESA RAMA",
+   "person": "Shpresa Rama",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810527989",
+   "name": "Avokat - Arianit Koci",
+   "person": "Arianit Koci",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810441303",
+   "name": "Avokat Hasan Përvetica",
+   "person": "Hasan Përvetica",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810528797",
+   "name": "Avokat Nexhmedin Sherifi",
+   "person": "Nexhmedin Sherifi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810422337",
+   "name": "Avokat Bajram Mujaj",
+   "person": "Bajram Mujaj",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810306234",
+   "name": "Avokat Daut Rudi",
+   "person": "Daut Rudi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810422197",
+   "name": "Avokat Sadullah Zeqiri",
+   "person": "Sadullah Zeqiri",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810272435",
+   "name": "Avokat Halit Azemi",
+   "person": "Halit Azemi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810254847",
+   "name": "Avokat Halim Kuliqi",
+   "person": "Halim Kuliqi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810315988",
+   "name": "Avokat Hil Prenaj",
+   "person": "Hil Prenaj",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810521634",
+   "name": "Avokat Halil Palaj",
+   "person": "Halil Palaj",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810315946",
+   "name": "Avokat - Gani Morina",
+   "person": "Gani Morina",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810218025",
+   "name": "Avokat Isa Osdautaj",
+   "person": "Isa Osdautaj",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810521642",
+   "name": "Avokat Ramë Dreshaj",
+   "person": "Ramë Dreshaj",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810242503",
+   "name": "Avokat Hasan Pruthi",
+   "person": "Hasan Pruthi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810378788",
+   "name": "Avokat Sabri Kryeziu",
+   "person": "Sabri Kryeziu",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810241258",
+   "name": "AVOKAT Sokol Dobruna",
+   "person": "Sokol Dobruna",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810494998",
+   "name": "Avokat Xhafer Maliqi B.I.",
+   "person": "Xhafer Maliqi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810513095",
+   "name": "Avokat Halim Mujku",
+   "person": "Halim Mujku",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810608995",
+   "name": "Avokat Iskender Muzbeg",
+   "person": "Iskender Muzbeg",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810380832",
+   "name": "Avokat Naser Gashi",
+   "person": "Naser Gashi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810314451",
+   "name": "Avokat Cenë Gashi",
+   "person": "Cenë Gashi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810502931",
+   "name": "Avokat Ali Ajeti",
+   "person": "Ali Ajeti",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810358417",
+   "name": "Avokat Muharrem Ramadani",
+   "person": "Muharrem Ramadani",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810709280",
+   "name": "Avokat Haki Kryeziu",
+   "person": "Haki Kryeziu",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810396798",
+   "name": "AVOKAT ZYBER ZEKA B I",
+   "person": "Zyber Zeka",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810280355",
+   "name": "Avokat Abdylaziz Sadiku",
+   "person": "Abdylaziz Sadiku",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810365777",
+   "name": "Avokat Zenel N. Ademi",
+   "person": "Zenel Ademi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810597619",
+   "name": "AVOKAT",
+   "person": "Faik Miftari",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810219693",
+   "name": "AVOKAT Qerim Ferizi",
+   "person": "Qerim Ferizi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810653726",
+   "name": "AVOKAT XHAVIT TOPALLI B.I.",
+   "person": "Xhavit Topalli",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810483248",
+   "name": "Avokat Murat Demolli",
+   "person": "Murat Demolli",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "811296187",
+   "name": "AVOKAT BEGZAD HAJRULLAHU",
+   "person": "Begzad Hajrullahu",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810435372",
+   "name": "Avokat - Mahmut Hoti",
+   "person": "Mahmut Hoti",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810412346",
+   "name": "Avokat Osman Lajçi",
+   "person": "Osman Lajçi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810650681",
+   "name": "AVOKAT ARDIAN JASHARI",
+   "person": "Ardian Jashari",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810312554",
+   "name": "Avokat Zef Marleku",
+   "person": "Zef Marleku",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810676299",
+   "name": "Avokat Idriz Syla",
+   "person": "Idriz Syla",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "811432616",
+   "name": "Veprimtaria juridike-avokat-Ramiz Krasniqi",
+   "person": "Ramiz Krasniqi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810409038",
+   "name": "Avokat Selim Berisha",
+   "person": "Selim Berisha",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810588072",
+   "name": "Avokat Adem Jetishi",
+   "person": "Adem Jetishi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810229105",
+   "name": "Avokat Rexhep Gjikolli",
+   "person": "Rexhep Gjikolli",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810312033",
+   "name": "Avokat Xhafer Maloku",
+   "person": "Xhafer Maloku",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810228529",
+   "name": "Avokat Bajram Morina",
+   "person": "Bajram Morina",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810407967",
+   "name": "Avokat Mustafa Radoniqi",
+   "person": "Mustafa Radoniqi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810470310",
+   "name": "Avokat Qazim Qerimi B.I.",
+   "person": "Qazim Qerimi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810227662",
+   "name": "Avokat Xhevdet Kendusi",
+   "person": "Xhevdet Kendusi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810319542",
+   "name": "Avokat Januz Murati",
+   "person": "Januz Murati",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810467557",
+   "name": "AVOKAT MEXHID SYLA",
+   "person": "Mexhid Syla",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810674996",
+   "name": "Avokat Halit Sinani",
+   "person": "Halit Sinani",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810584905",
+   "name": "Avokat - Hazër Susuri",
+   "person": "Hazër Susuri",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810406505",
+   "name": "Avokat - Jakup Qeku",
+   "person": "Jakup Çeku",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810406480",
+   "name": "Avokat Vllaznim Shehu",
+   "person": "Vllaznim Shehu",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810226599",
+   "name": "Avokat Teki Bokshi",
+   "person": "Teki Bokshi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810464545",
+   "name": "Avokat Zaim Istrefi",
+   "person": "Zaim Istrefi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810464371",
+   "name": "Avokat Ahmet Ahmeti",
+   "person": "Ahmet Ahmeti",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810464321",
+   "name": "Avokat Shemsi Uka",
+   "person": "Shemsi Uka",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "811382902",
+   "name": "AVOKAT XHELADIN OSMANI B.I.",
+   "person": "Xheladin Osmani",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810463836",
+   "name": "Avokat Meliha Gashi",
+   "person": "Meliha Gashi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810349416",
+   "name": "Avokat Adem Vokshi",
+   "person": "Adem Vokshi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810463282",
+   "name": "Avokat Avdi Ahmeti",
+   "person": "Avdi Ahmeti",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810462763",
+   "name": "Avokat Xhavit Krasniqi",
+   "person": "Xhavit Krasniqi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810462747",
+   "name": "Avokat Sadije Mjekiqi",
+   "person": "Sadije Mjekiqi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810462713",
+   "name": "Avokat Florin Vërtopi",
+   "person": "Florin Vërtopi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810261925",
+   "name": "Avokat Mustafë Musa",
+   "person": "Mustafë Musa",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810455007",
+   "name": "Avokat Tomë Gashi",
+   "person": "Tomë Gashi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810457409",
+   "name": "Avokat Naim Haliti",
+   "person": "Naim Haliti",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810458184",
+   "name": "Avokat Fehmi Shala",
+   "person": "Fehmi Shala",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810644220",
+   "name": "Avokat Avni Hysiqi B.I.",
+   "person": "Avni Hysiqi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810403642",
+   "name": "AVOKAT HAXHË NIKÇI",
+   "person": "Haxhë Nikçi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810293556",
+   "name": "AVOKAT ZEQIR BUJUPAJ B.I.",
+   "person": "Zeqir Bujupaj",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810249020",
+   "name": "AVOKAT IBRAHIM DOBRUNA",
+   "person": "Ibrahim Dobruna",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810615106",
+   "name": "Avokat Shefqet Ibrahimi",
+   "person": "Shefqet Ibrahimi",
+   "reason": "already listed from OAK"
+  },
+  {
+   "nui": "810448581",
+   "name": "AVOKATURA KADRI BEGOLLI",
+   "person": "Kadri Begolli",
+   "reason": "already listed from OAK"
+  }
+ ]
+}

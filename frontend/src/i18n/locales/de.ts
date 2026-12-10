@@ -1,5 +1,14 @@
 const de = {
   lawyerDirectory: {
+    professions: { lawyer: 'Anwalt', notary: 'Notar', law_firm: 'Kanzlei' },
+    listedArbk: 'Eintrag aus dem ARBK-Register',
+    noticeArbk: 'Dieses Profil stammt aus dem öffentlichen Unternehmensregister des Kosovo (ARBK). Es ist noch nicht bei Keshillohu registriert, daher gibt es hier keine Leistungen, Preise oder Bewertungen.',
+    statusLabelArbk: 'Status bei ARBK',
+    legalNameLabel: 'Firmenname',
+    nuiLabel: 'Eindeutige Identifikationsnummer (NUI)',
+    contactsHiddenArbk: 'Kontakte werden nicht öffentlich angezeigt. Sie finden sie auf der ARBK-Website.',
+    sourceLinkArbk: 'Auf der ARBK-Website ansehen',
+    metaDescriptionArbk: '{{name}}, {{profession}} in {{place}}. Angaben aus dem kosovarischen Unternehmensregister (ARBK).',
     lawyer: 'Rechtsanwalt',
     listed: 'Eintrag im OAK-Verzeichnis',
     source: 'Rechtsanwaltskammer des Kosovo',

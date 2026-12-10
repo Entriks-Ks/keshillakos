@@ -28,7 +28,9 @@ export function DirectoryExpertCard({ expert }: { expert: DirectoryExpert }) {
       footer={<Link className="pc-read-more" to={profilePath}>{t('lawyerDirectory.profile')}</Link>}
     >
       <CardTitle to={profilePath}>{expert.fullName}</CardTitle>
-      <p className="pc-subtitle">{t('lawyerDirectory.lawyer')} · {t('lawyerDirectory.listed')}</p>
+      <p className="pc-subtitle">
+        {t(`lawyerDirectory.professions.${expert.profession ?? 'lawyer'}`)} · {t(expert.source === 'arbk' ? 'lawyerDirectory.listedArbk' : 'lawyerDirectory.listed')}
+      </p>
       <CardMeta>
         <li><MapPin size={14} aria-hidden />{location}</li>
         {expert.licenseNumber ? <li>{t('lawyerDirectory.license', { value: expert.licenseNumber })}</li> : null}
