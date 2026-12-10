@@ -687,7 +687,6 @@ export default function CallRoomModal() {
               ) : (
                 <span className="call-indicator is-connecting">
                   <Radio size={13} className="animate-spin" /> {t('calls.connecting')}
-<<<<<<< Updated upstream
                 </span>
               )}
               {isScreenSharing && (
@@ -708,8 +707,6 @@ export default function CallRoomModal() {
               {isRecording && (
                 <span className="call-badge is-rec" role="status">
                   <span className="call-rec-dot" /> REC {formatTime(recordingSeconds)}
-=======
->>>>>>> Stashed changes
                 </span>
               )}
             </div>
@@ -755,7 +752,6 @@ export default function CallRoomModal() {
         <div className="call-banner is-warning" role="alert">
           <Radio size={18} className="animate-spin" />
           <span>{t('calls.room.peerDisconnected')}</span>
-<<<<<<< Updated upstream
         </div>
       )}
 
@@ -763,8 +759,6 @@ export default function CallRoomModal() {
         <div className="call-banner is-recording" role="status">
           <span className="call-rec-dot" />
           <span>{t('calls.room.peerRecording', { name: activeCall.peer.name })}</span>
-=======
->>>>>>> Stashed changes
         </div>
       )}
 
@@ -961,7 +955,6 @@ export default function CallRoomModal() {
           >
             <SwitchCamera size={22} />
             <span>{t('calls.room.camera')}</span>
-<<<<<<< Updated upstream
           </button>
         )}
 
@@ -978,8 +971,6 @@ export default function CallRoomModal() {
           >
             {isRecording ? <Square size={22} /> : <Circle size={22} />}
             <span>{isRecording ? t('calls.room.stopRecording') : t('calls.room.record')}</span>
-=======
->>>>>>> Stashed changes
           </button>
         )}
 

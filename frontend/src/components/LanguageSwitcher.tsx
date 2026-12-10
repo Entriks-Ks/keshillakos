@@ -1,9 +1,6 @@
 import { useTranslation } from 'react-i18next'
-<<<<<<< Updated upstream
 import { Dropdown, Label } from '@heroui/react'
 import { Check, ChevronDown, Globe } from 'lucide-react'
-=======
->>>>>>> Stashed changes
 import { useLocation, useNavigate } from 'react-router-dom'
 import { applyLanguage, LANGUAGES, type AppLanguage } from '../i18n'
 import { KEEP_SCROLL_STATE, switchLocaleUrl } from '../routes/routeMap'
@@ -34,7 +31,6 @@ export default function LanguageSwitcher({
     }
   }
 
-<<<<<<< Updated upstream
   if (variant === 'text') {
     return (
       <span className={`kh-lang ${className}`.trim()} role="group" aria-label={t('lang.label')}>
@@ -102,8 +98,6 @@ export default function LanguageSwitcher({
     )
   }
 
-=======
->>>>>>> Stashed changes
   return (
     <div className={`kk-lang ${className}`.trim()} role="group" aria-label={t('lang.label')}>
       {LANGUAGES.map((language) => (

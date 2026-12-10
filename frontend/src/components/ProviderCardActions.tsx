@@ -6,10 +6,7 @@ import type { MarketplaceProvider } from '../api/providerProfiles'
 import { useAuth } from '../auth/AuthContext'
 import SendRequestButton from './SendRequestButton'
 import StartChatButton from './StartChatButton'
-<<<<<<< Updated upstream
 import { formatEuro, formatSlot } from '../utils/khFormat'
-=======
->>>>>>> Stashed changes
 
 type Props = {
   provider: MarketplaceProvider
@@ -45,7 +42,6 @@ export default function ProviderCardActions({ provider, profilePath, need }: Pro
       </span>
       <span className="kh-pc-next">{nextSlot ? t('kh.card.next', { when: nextSlot }) : t('kh.card.noSlot')}</span>
 
-<<<<<<< Updated upstream
       <div className="kh-pc-primary" onClick={(e) => e.stopPropagation()}>
         {isOwn ? (
           <span className="kh-btn kh-btn-primary is-disabled" aria-disabled="true" title={t('cards.ownProfile')}>
@@ -64,39 +60,6 @@ export default function ProviderCardActions({ provider, profilePath, need }: Pro
           />
         )}
       </div>
-=======
-      <div className="tt-dir-actions-secondary">
-        <div className="tt-dir-action-slot" onClick={(e) => e.stopPropagation()}>
-          {email ? (
-            <a className="tt-dir-action is-icon" href={`mailto:${email}`} aria-label={t('card.contact')}>
-              <Mail size={18} aria-hidden />
-              <span className="tt-dir-action-text">{t('card.contact')}</span>
-            </a>
-          ) : isOwn ? (
-            <span className="tt-dir-action is-icon" aria-disabled="true" aria-label={t('card.contact')} title={t('cards.ownProfile')}>
-              <Mail size={18} aria-hidden />
-              <span className="tt-dir-action-text">{t('card.contact')}</span>
-            </span>
-          ) : (
-            <SendRequestButton
-              providerUid={provider.uid}
-              providerId={provider.id}
-              providerName={provider.name}
-              categoryId={provider.categories[0]}
-              compact
-              ctaLabel={t('card.contact')}
-              ctaIcon="mail"
-              intake={{
-                need,
-                location: provider.location || '',
-                language: toMatchLanguage(provider.languages[0]),
-                urgency: 'flexible',
-                contact: 'chat',
-              }}
-            />
-          )}
-        </div>
->>>>>>> Stashed changes
 
       <Link className="kh-btn kh-btn-outline pc-profile-link" to={profilePath} onClick={(e) => e.stopPropagation()}>
         {t('kh.card.profile')}
@@ -124,7 +87,6 @@ export default function ProviderCardActions({ provider, profilePath, need }: Pro
             aria-label={t('cards.website')}
             onClick={(e) => e.stopPropagation()}
           >
-<<<<<<< Updated upstream
             <Globe size={17} aria-hidden />
             <span className="tt-dir-action-text">{t('cards.website')}</span>
           </a>
@@ -133,27 +95,6 @@ export default function ProviderCardActions({ provider, profilePath, need }: Pro
           {isOwn ? (
             <span className="tt-dir-action is-icon" aria-disabled="true" aria-label={t('cards.liveChat')} title={t('cards.ownProfile')}>
               <MessageCircle size={17} aria-hidden />
-=======
-            <Globe size={18} aria-hidden />
-            <span className="tt-dir-action-text">{t('cards.website')}</span>
-          </a>
-        ) : (
-          <Link
-            className="tt-dir-action is-icon"
-            to={profilePath}
-            aria-label={t('cards.website')}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <Globe size={18} aria-hidden />
-            <span className="tt-dir-action-text">{t('cards.website')}</span>
-          </Link>
-        )}
-
-        <div className="tt-dir-action-slot" onClick={(e) => e.stopPropagation()}>
-          {isOwn ? (
-            <span className="tt-dir-action is-icon" aria-disabled="true" aria-label={t('cards.liveChat')} title={t('cards.ownProfile')}>
-              <MessageCircle size={18} aria-hidden />
->>>>>>> Stashed changes
               <span className="tt-dir-action-text">{t('cards.liveChat')}</span>
             </span>
           ) : (

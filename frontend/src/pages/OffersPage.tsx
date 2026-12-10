@@ -39,15 +39,10 @@ import { useSavedLocation } from '../hooks/useSavedLocation'
 import { catalogLanguage } from '../i18n'
 import { getErrorMessage } from '../utils/errors'
 import { withCategoryLabels } from '../utils/marketplaceProvider'
-<<<<<<< Updated upstream
 import { GUIDES } from '../data/guides'
 import { KEEP_SCROLL_STATE, localeOfPath, localizedPath, routePath, type Locale } from '../routes/routeMap'
 import { absoluteUrl, breadcrumbList, useJsonLd } from '../routes/jsonLd'
 import { providerPath } from '../utils/publicPaths'
-=======
-import { providerPath, servicePath } from '../utils/publicPaths'
-import { KEEP_SCROLL_STATE, localeOfPath, localizedPath, routePath } from '../routes/routeMap'
->>>>>>> Stashed changes
 import {
   type DeliveryFilter,
   type MarketplaceFilters,
@@ -136,10 +131,7 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
   const namesLang = catalogLanguage(i18n.language)
   const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
-<<<<<<< Updated upstream
   const locale: Locale = localeOfPath(location.pathname) ?? (i18n.language === 'en' || i18n.language === 'de' ? i18n.language : 'sq')
-=======
->>>>>>> Stashed changes
   const navigate = useNavigate()
   const { languages } = useCatalogOptions()
   const [providers, setProviders] = useState<MarketplaceProvider[]>([])
@@ -656,7 +648,6 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
     return filteredCompanies.map((provider) => <CompanyCard key={provider.id} provider={provider} />)
   }
 
-<<<<<<< Updated upstream
 
   useJsonLd('breadcrumbs', breadcrumbList([
     { name: t('kh.listing.home'), path: routePath('home') },
@@ -679,23 +670,6 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
       })),
     },
   } : null)
-=======
-  const sortSelect = (
-    <label className="of-sort">
-      <ArrowUpDown size={15} aria-hidden />
-      <select
-        value={sort}
-        onChange={(e) => setSort(e.target.value as MarketplaceSort)}
-        aria-label={t('offers.sort')}
-      >
-        {SORT_OPTIONS.map((item) => (
-          <option key={item.id} value={item.id}>{t(item.label)}</option>
-        ))}
-      </select>
-      <ChevronDown size={15} aria-hidden className="of-sort-caret" />
-    </label>
-  )
->>>>>>> Stashed changes
 
   return (
     <div className="tt-shell of-marketplace kh-page kh-listing ofm">
@@ -703,7 +677,6 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
 
       <main className="of-page">
         <Tabs selectedKey={tab} onSelectionChange={onTabChange} className="of-tabs">
-<<<<<<< Updated upstream
           <header className="of-head kh-l-head">
             <div className="kh-container">
               <nav className="kh-crumbs" aria-label={t('kh.listing.crumbs')}>
@@ -723,56 +696,6 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
                 {selectedCategory ? catalogLabel(selectedCategory, namesLang) : t('offers.title')}
               </h1>
               <p className="kh-l-intro">{t('offers.lead')}</p>
-=======
-          <header className="of-head">
-            {/* Background layers are clipped here so the command bar itself can overhang the edge */}
-            <div className="of-head-bg" aria-hidden>
-              <span className="of-head-orb of-head-orb--a" />
-              <span className="of-head-orb of-head-orb--b" />
-            </div>
-            <div className="of-inner of-head-inner">
-              <div className="of-head-top">
-                <div className="of-head-copy">
-                  <span className="of-kicker">
-                    <Tag size={14} aria-hidden />
-                    {t('offers.kicker')}
-                  </span>
-                  <h1 id="offers-heading">{t('offers.title')}</h1>
-                  <p className="of-lead">{t('offers.lead')}</p>
-                  {categories.length > 0 ? (
-                    <div className="of-head-cats" role="group" aria-label={t('offers.category')}>
-                      {categories.slice(0, 6).map((category) => {
-                        const active = selectedCategory?._id === category._id
-                        return (
-                          <button
-                            key={category._id}
-                            type="button"
-                            className={`of-head-cat${active ? ' is-active' : ''}`}
-                            aria-pressed={active}
-                            onClick={() => selectCategory(active ? 'all' : category._id)}
-                          >
-                            <span className="of-head-cat-dot" aria-hidden />
-                            {catalogLabel(category, namesLang)}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  ) : null}
-                </div>
-                <Link to={routePath('compare')} className="of-compare-card">
-                  <span className="of-compare-icon" aria-hidden>
-                    <Scale size={18} />
-                  </span>
-                  <span className="of-compare-copy">
-                    <span>{t('offers.compareKicker')}</span>
-                    <strong>{t('offers.compareCta')}</strong>
-                  </span>
-                  <ArrowRight size={18} aria-hidden className="of-compare-arrow" />
-                </Link>
-                <OfferDeck items={deckItems} />
-              </div>
-
->>>>>>> Stashed changes
               <div className="of-controls">
                 <Tabs.ListContainer className="of-tabs-bar">
                   <Tabs.List aria-label={t('offers.kinds')}>

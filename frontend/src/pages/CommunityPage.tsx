@@ -69,7 +69,6 @@ type CategoryItem = {
 }
 
 const CATEGORY_ITEMS: CategoryItem[] = [
-<<<<<<< Updated upstream
   // Keep category UI on the same palette as the homepage; meaning comes from
   // the icon and label, rather than introducing a second colour system.
   { id: 'all', icon: LayoutGrid, color: 'var(--kh-accent)' },
@@ -79,15 +78,6 @@ const CATEGORY_ITEMS: CategoryItem[] = [
   { id: 'biznes', icon: Building2, color: 'var(--kh-accent)' },
   { id: 'patundshmeri', icon: Home, color: 'var(--kh-accent)' },
   { id: 'tjeter', icon: HelpCircle, color: 'var(--kh-muted)' },
-=======
-  { id: 'all', icon: LayoutGrid, color: '#2563eb' },
-  { id: 'avokat', icon: Scale, color: '#2563eb' },
-  { id: 'kontabilitet', icon: Calculator, color: '#2563eb' },
-  { id: 'noter', icon: FileCheck, color: '#2563eb' },
-  { id: 'biznes', icon: Building2, color: '#2563eb' },
-  { id: 'patundshmeri', icon: Home, color: '#2563eb' },
-  { id: 'tjeter', icon: HelpCircle, color: '#64748b' },
->>>>>>> Stashed changes
 ]
 
 /** Full category label in the active language (e.g. "Lawyers & Justice"). */
@@ -225,66 +215,6 @@ function RoleBadge({ role }: { role?: string }) {
   )
 }
 
-<<<<<<< Updated upstream
-=======
-/** Decorative hero illustration: question → expert answer with price → resolved. */
-function HeroConversation() {
-  const { t } = useTranslation()
-  return (
-    <div className="kk-comm-hero-visual" aria-hidden>
-      <div className="kk-comm-hero-orbit" />
-      <span className="kk-comm-hero-caption">{t('community.demo.caption')}</span>
-
-      <div className="kk-comm-bubble kk-comm-bubble--question">
-        <div className="kk-comm-bubble-head">
-          <span className="kk-comm-bubble-avatar">A</span>
-          <div>
-            <strong>{t('community.demo.newQuestion')}</strong>
-            <span>Prishtinë · {t('community.time.justNow')}</span>
-          </div>
-          <span className="kk-comm-bubble-chip">
-            <Home size={11} /> {categoryShort(t, 'patundshmeri')}
-          </span>
-        </div>
-        <p>{t('community.demo.question')}</p>
-        <div className="kk-comm-bubble-foot">
-          <span className="kk-comm-bubble-budget">
-            <Coins size={11} /> {t('community.demo.budget')}
-          </span>
-        </div>
-      </div>
-
-      <div className="kk-comm-bubble kk-comm-bubble--answer">
-        <div className="kk-comm-bubble-head">
-          <span className="kk-comm-bubble-avatar is-expert">
-            <BadgeCheck size={14} />
-          </span>
-          <div>
-            <strong>{t('community.badge.verifiedExpert')}</strong>
-            <span>{t('community.demo.answeredAfter')}</span>
-          </div>
-        </div>
-        <p>{t('community.demo.answerIntro')}</p>
-        <div className="kk-comm-bubble-price">
-          <span>{t('community.indicativeFee')}</span>
-          <strong>80 – 120 €</strong>
-        </div>
-      </div>
-
-      <div className="kk-comm-bubble kk-comm-bubble--resolved">
-        <CheckCircle2 size={16} />
-        <span>{t('community.demo.resolved')}</span>
-      </div>
-
-      <div className="kk-comm-bubble kk-comm-bubble--likes">
-        <Heart size={13} fill="currentColor" />
-        <span>+24</span>
-      </div>
-    </div>
-  )
-}
-
->>>>>>> Stashed changes
 function PostSkeleton({ index }: { index: number }) {
   return (
     <div className="kk-comm-post kk-comm-skeleton" style={{ '--i': index } as CSSProperties}>
@@ -939,22 +869,10 @@ export default function CommunityPage() {
                   <FilterSelect
                     label={t('community.toolbar.cityAria')}
                     value={selectedCity}
-<<<<<<< Updated upstream
                     onChange={setSelectedCity}
                     options={CITIES.map((c) => ({ value: c, label: c || t('community.allKosovo') }))}
                     className="kk-comm-city-fsel"
                   />
-=======
-                    onChange={(e) => setSelectedCity(e.target.value)}
-                    aria-label={t('community.toolbar.cityAria')}
-                  >
-                    {CITIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c || t('community.allKosovo')}
-                      </option>
-                    ))}
-                  </select>
->>>>>>> Stashed changes
                 </div>
               </div>
 

@@ -48,10 +48,7 @@ test('localised paths for the main pages', () => {
     experts: ['/eksperte', '/en/experts', '/de/experten'],
     companies: ['/kompani', '/en/companies', '/de/unternehmen'],
     about: ['/rreth-nesh', '/en/about', '/de/ueber-uns'],
-<<<<<<< Updated upstream
     howItWorks: ['/si-funksionon', '/en/how-it-works', '/de/so-funktionierts'],
-=======
->>>>>>> Stashed changes
     login: ['/kycu', '/en/login', '/de/anmelden'],
     register: ['/regjistrohu', '/en/register', '/de/registrieren'],
     privacy: ['/privatesia', '/en/privacy', '/de/datenschutz'],

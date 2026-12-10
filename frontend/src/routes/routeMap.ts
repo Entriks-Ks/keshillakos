@@ -21,35 +21,24 @@ export type RouteKey =
   | 'services'
   | 'experts'
   | 'companies'
-<<<<<<< Updated upstream
   | 'professions'
   | 'guides'
   | 'guideDetail'
   | 'serviceDetail'
   | 'provider'
   | 'lawyer'
-=======
-  | 'serviceDetail'
-  | 'provider'
->>>>>>> Stashed changes
   | 'compare'
   | 'community'
   | 'aiAssistant'
   | 'plans'
   | 'about'
-<<<<<<< Updated upstream
   | 'howItWorks'
-=======
->>>>>>> Stashed changes
   | 'terms'
   | 'privacy'
   | 'cookies'
   | 'login'
   | 'register'
-<<<<<<< Updated upstream
   | 'verifyEmail'
-=======
->>>>>>> Stashed changes
 
 export type RouteParams = { slug?: string }
 
@@ -72,36 +61,25 @@ export const ROUTES: Record<RouteKey, RouteDefinition> = {
   services: { paths: { sq: '/sherbime', en: '/services', de: '/dienstleistungen' }, seo: 'translated', canonicalParams: ['page'] },
   experts: { paths: { sq: '/eksperte', en: '/experts', de: '/experten' }, seo: 'translated', canonicalParams: ['page'] },
   companies: { paths: { sq: '/kompani', en: '/companies', de: '/unternehmen' }, seo: 'translated', canonicalParams: ['page'] },
-<<<<<<< Updated upstream
   professions: { paths: { sq: '/profesionet', en: '/professions', de: '/berufe' }, seo: 'translated' },
   guides: { paths: { sq: '/udhezues', en: '/guides', de: '/ratgeber' }, seo: 'translated' },
   guideDetail: { paths: { sq: '/udhezues/:slug', en: '/guides/:slug', de: '/ratgeber/:slug' }, seo: 'translated' },
   serviceDetail: { paths: { sq: '/sherbime/:slug', en: '/services/:slug', de: '/dienstleistungen/:slug' }, seo: 'sq-content' },
   provider: { paths: { sq: '/ofrues/:slug', en: '/providers/:slug', de: '/anbieter/:slug' }, seo: 'sq-content' },
   lawyer: { paths: { sq: '/avokatet/:slug', en: '/lawyers/:slug', de: '/anwaelte/:slug' }, seo: 'sq-content' },
-=======
-  serviceDetail: { paths: { sq: '/sherbime/:slug', en: '/services/:slug', de: '/dienstleistungen/:slug' }, seo: 'sq-content' },
-  provider: { paths: { sq: '/ofrues/:slug', en: '/providers/:slug', de: '/anbieter/:slug' }, seo: 'sq-content' },
->>>>>>> Stashed changes
   compare: { paths: { sq: '/krahaso', en: '/compare', de: '/vergleich' }, seo: 'translated' },
   community: { paths: { sq: '/komuniteti', en: '/community', de: '/community' }, seo: 'translated' },
   aiAssistant: { paths: { sq: '/ai-asistenti', en: '/ai-assistant', de: '/ki-assistent' }, seo: 'translated' },
   plans: { paths: { sq: '/planet', en: '/plans', de: '/tarife' }, seo: 'translated' },
   about: { paths: { sq: '/rreth-nesh', en: '/about', de: '/ueber-uns' }, seo: 'translated' },
-<<<<<<< Updated upstream
   howItWorks: { paths: { sq: '/si-funksionon', en: '/how-it-works', de: '/so-funktionierts' }, seo: 'translated' },
-=======
->>>>>>> Stashed changes
   terms: { paths: { sq: '/kushtet', en: '/terms', de: '/agb' }, seo: 'translated' },
   privacy: { paths: { sq: '/privatesia', en: '/privacy', de: '/datenschutz' }, seo: 'translated' },
   cookies: { paths: { sq: '/cookies', en: '/cookies', de: '/cookies' }, seo: 'translated' },
   login: { paths: { sq: '/kycu', en: '/login', de: '/anmelden' }, seo: 'noindex' },
   register: { paths: { sq: '/regjistrohu', en: '/register', de: '/registrieren' }, seo: 'noindex' },
-<<<<<<< Updated upstream
   // Linked from the verification email (backend/src/services/emailTemplates/verificationCodeEmail.ts); keep in sync.
   verifyEmail: { paths: { sq: '/verifiko-emailin', en: '/verify-email', de: '/e-mail-bestaetigen' }, seo: 'noindex' },
-=======
->>>>>>> Stashed changes
 }
 
 export const ROUTE_KEYS = Object.keys(ROUTES) as RouteKey[]
@@ -368,7 +346,6 @@ export function sitemapXml(origin: string) {
   ].join('\n')
 }
 
-<<<<<<< Updated upstream
 /** AI assistants' crawlers are welcome (brief ch. 08.1); a named group replaces `*`, so it repeats the disallows. */
 const AI_CRAWLERS = [
   'GPTBot',
@@ -393,13 +370,6 @@ export function robotsTxt(origin: string | null) {
     ...AI_CRAWLERS.map((bot) => `User-agent: ${bot}`),
     'Allow: /',
     ...disallow,
-=======
-export function robotsTxt(origin: string | null) {
-  return [
-    'User-agent: *',
-    'Allow: /',
-    'Disallow: /dashboard',
->>>>>>> Stashed changes
     ...(origin ? ['', `Sitemap: ${origin}/sitemap.xml`] : []),
     '',
   ].join('\n')

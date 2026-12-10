@@ -6,10 +6,7 @@ exports.firebaseSignIn = firebaseSignIn;
 exports.firebaseVerifyIdToken = firebaseVerifyIdToken;
 exports.firebaseChangePassword = firebaseChangePassword;
 exports.firebaseUpdateDisplayName = firebaseUpdateDisplayName;
-<<<<<<< Updated upstream
 exports.firebaseDeleteAccount = firebaseDeleteAccount;
-=======
->>>>>>> Stashed changes
 // Read lazily so the key is picked up even if env loads after this module is imported.
 function firebaseApiKey() {
     return process.env.FIREBASE_API_KEY || process.env.VITE_FIREBASE_API_KEY;

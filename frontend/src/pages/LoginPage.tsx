@@ -78,7 +78,6 @@ export default function LoginPage() {
         <form onSubmit={onSubmit} className="auth-form login-form" noValidate>
           <TextField isInvalid={Boolean(fieldErrors.email)} validationBehavior="aria" fullWidth>
             <Label>{t('req.email')}</Label>
-<<<<<<< Updated upstream
             <InputGroup fullWidth>
               <InputGroup.Prefix>
                 <Mail size={18} aria-hidden="true" />
@@ -93,17 +92,6 @@ export default function LoginPage() {
                 }}
               />
             </InputGroup>
-=======
-            <Input
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value)
-                setFieldErrors((current) => ({ ...current, email: undefined }))
-              }}
-            />
->>>>>>> Stashed changes
             <FieldError>{fieldErrors.email ? t(fieldErrors.email) : null}</FieldError>
           </TextField>
           <TextField isInvalid={Boolean(fieldErrors.password)} validationBehavior="aria" fullWidth>

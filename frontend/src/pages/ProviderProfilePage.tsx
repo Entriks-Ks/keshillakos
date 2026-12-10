@@ -42,7 +42,6 @@ import type { MatchIntake } from '../api/match'
 import { SOCIAL_LINK_KEYS, SOCIAL_LINK_LABELS } from '../api/socialLinks'
 import BackButton from '../components/BackButton'
 import ProfileAvatar from '../components/ProfileAvatar'
-import ProfileCover from '../components/ProfileCover'
 import ProviderReviews from '../components/ProviderReviews'
 import SendRequestButton from '../components/SendRequestButton'
 import SiteFooter from '../components/SiteFooter'
@@ -64,10 +63,7 @@ import { AiTrustRecommendationsCard } from '../components/ai/AiTrustRecommendati
 import { useAuth } from '../auth/AuthContext'
 import { useCompareLawyers } from '../hooks/useCompareLawyers'
 import './PublicProfile.css'
-<<<<<<< Updated upstream
 import '../styles/keshillohu-profile.css'
-=======
->>>>>>> Stashed changes
 
 function modeLabel(mode: 'online' | 'on_site') {
   if (mode === 'on_site') return uiText('Në vend', 'On site', 'Vor Ort')
@@ -253,7 +249,6 @@ export default function ProviderProfilePage() {
 
   usePageMeta(provider && provider.uid === uid ? { title: provider.name, description: provider.headline || provider.bio } : null)
 
-<<<<<<< Updated upstream
   useEffect(() => {
     if (loading || !provider) return
     const ids = ['rreth', 'sherbimet', 'ekspertet', 'verifikimi', 'vleresimet', 'vendndodhja']
@@ -271,8 +266,6 @@ export default function ProviderProfilePage() {
     return () => observer.disconnect()
   }, [loading, provider])
 
-=======
->>>>>>> Stashed changes
   useEffect(() => {
     if (!provider?.uid) {
       setSchedule([])
@@ -444,7 +437,6 @@ export default function ProviderProfilePage() {
         ) : null}
 
           {!loading && provider ? (
-<<<<<<< Updated upstream
             <article className="kh-profile">
               <div className="kh-p-head">
                 <div className="kh-container">
@@ -465,29 +457,6 @@ export default function ProviderProfilePage() {
                       className={`kh-p-avatar${isCompany ? ' is-company' : ''}`}
                     />
                     <div className="kh-p-txt">
-=======
-            <article className="pp-layout">
-              <Card className="pp-card pp-hero">
-                {/* The account's own cover, or its own default design: never a shared image. */}
-                <ProfileCover src={cover} seed={provider.uid} className="pp-cover" />
-                <div className="pp-hero-body has-cover">
-                  <ProfileAvatar
-                    src={photo}
-                    seed={provider.uid}
-                    alt={name}
-                    size="fill"
-                    fit={isCompany ? 'contain' : 'cover'}
-                    className="pp-avatar"
-                  />
-                  <div className="pp-identity">
-                    <div className="pp-name">
-                      <h1>{name}</h1>
-                      {provider.plan === 'pro' ? (
-                        <Chip size="sm" variant="soft" color="accent">
-                          <Chip.Label>Pro</Chip.Label>
-                        </Chip>
-                      ) : null}
->>>>>>> Stashed changes
                       {verified ? (
                         <span className="kh-verified">
                           <BadgeCheck size={18} aria-hidden />

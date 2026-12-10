@@ -78,7 +78,6 @@ export const API_ERROR_KEYS: Readonly<Record<string, string>> = {
   'Fjalëkalimi u ndryshua me sukses': 'apiErrors.passwordChanged',
   'Ndryshimi i fjalëkalimit dështoi': 'apiErrors.passwordChangeFailed',
   'Nuk lejohet ndryshimi i fjalëkalimit': 'apiErrors.passwordChangeNotAllowed',
-<<<<<<< Updated upstream
   // Sign-up email verification (backend/src/services/emailVerificationService.ts, middleware/rateLimit.ts).
   'Verifiko adresën e email-it për të vazhduar': 'apiErrors.emailNotVerified',
   'Email-i është verifikuar tashmë': 'apiErrors.emailAlreadyVerified',
@@ -91,8 +90,6 @@ export const API_ERROR_KEYS: Readonly<Record<string, string>> = {
   'Email-i me kodin nuk u dërgua. Provo sërish pas pak': 'apiErrors.otpDeliveryFailed',
   'Verifikimi i email-it nuk është i disponueshëm për momentin. Provo sërish pas pak': 'apiErrors.verificationUnavailable',
   'Shumë kërkesa. Provo përsëri më vonë': 'apiErrors.tooManyRequests',
-=======
->>>>>>> Stashed changes
   'Shumë tentativa. Provo më vonë': 'apiErrors.tooManyAttempts',
   'Hyrja dështoi': 'apiErrors.loginFailed',
   'Hyrja me Google dështoi': 'apiErrors.googleLoginFailed',

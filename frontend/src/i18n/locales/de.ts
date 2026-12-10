@@ -971,11 +971,7 @@ const de = {
       closeConfirm: 'Deaktivieren',
     },
     feedback: {
-<<<<<<< Updated upstream
       lead: 'Nachrichten, die Besucher und Nutzer über den Seitenfuß an Keshillohu senden.',
-=======
-      lead: 'Nachrichten, die Besucher und Nutzer über den Seitenfuß an Këshillohu senden.',
->>>>>>> Stashed changes
       loadError: 'Feedback konnte nicht geladen werden',
       markedRead: 'Als gelesen markiert.',
       unread_one: '{{count}} ungelesen',
@@ -1052,7 +1048,6 @@ const de = {
       offerServicesText: 'Erstelle ein Expertenprofil, um Dienste zu veröffentlichen und Anfragen von Kunden zu erhalten.',
       becomeExpert: 'Experte werden',
       orRegisterCompany: 'oder registriere dein Unternehmen',
-<<<<<<< Updated upstream
       noServicesText: 'Veröffentlichte Dienste erscheinen in den Angeboten von Keshillohu.',
     },
     provider: {
@@ -1060,15 +1055,6 @@ const de = {
       activityTextNoServices: 'Anfragen von Kunden kommen, sobald du einen Dienst in den Angeboten von Keshillohu veröffentlichst.',
       viewPublicProfile: 'Öffentliches Profil ansehen',
       noServicesText: 'Erstelle deinen ersten Dienst. Aktive Dienste erscheinen in den Angeboten von Keshillohu, und Kunden können dir Anfragen senden.',
-=======
-      noServicesText: 'Veröffentlichte Dienste erscheinen in den Angeboten von Këshillohu.',
-    },
-    provider: {
-      activityTextServices: 'Anfragen und Unterhaltungen mit Kunden erscheinen hier, sobald sie eintreffen.',
-      activityTextNoServices: 'Anfragen von Kunden kommen, sobald du einen Dienst in den Angeboten von Këshillohu veröffentlichst.',
-      viewPublicProfile: 'Öffentliches Profil ansehen',
-      noServicesText: 'Erstelle deinen ersten Dienst. Aktive Dienste erscheinen in den Angeboten von Këshillohu, und Kunden können dir Anfragen senden.',
->>>>>>> Stashed changes
     },
     company: {
       verified: 'Verifiziert',
@@ -1076,27 +1062,16 @@ const de = {
       teamMembers_one: '{{count}} Experte im Team',
       teamMembers_other: '{{count}} Experten im Team',
       activityTextServices: 'Anfragen an das Unternehmen und Unterhaltungen mit Kunden erscheinen hier, sobald sie eintreffen.',
-<<<<<<< Updated upstream
       activityTextNoServices: 'Anfragen von Kunden kommen, sobald das Unternehmen einen Dienst in den Angeboten von Keshillohu veröffentlicht.',
       manage: 'Verwalten',
       noTeamTitle: 'Noch keine Experten im Team',
       noTeamText: 'Lade Experten, die auf Keshillohu sind, über ihre E-Mail-Adresse ein. Sobald sie die Einladung annehmen, sehen Kunden sie im Firmenprofil.',
-=======
-      activityTextNoServices: 'Anfragen von Kunden kommen, sobald das Unternehmen einen Dienst in den Angeboten von Këshillohu veröffentlicht.',
-      manage: 'Verwalten',
-      noTeamTitle: 'Noch keine Experten im Team',
-      noTeamText: 'Lade Experten, die auf Këshillohu sind, über ihre E-Mail-Adresse ein. Sobald sie die Einladung annehmen, sehen Kunden sie im Firmenprofil.',
->>>>>>> Stashed changes
       inviteExpert: 'Experten einladen',
       manager: 'Manager',
       invitesHint: 'Experten sehen die Einladungen in ihrem Profil.',
       services: 'Dienste des Unternehmens',
       noServicesTitle: 'Das Unternehmen hat noch keine Dienste veröffentlicht',
-<<<<<<< Updated upstream
       noServicesText: 'Aktive Dienste erscheinen in den Angeboten von Keshillohu, und Kunden können dem Unternehmen Anfragen senden.',
-=======
-      noServicesText: 'Aktive Dienste erscheinen in den Angeboten von Këshillohu, und Kunden können dem Unternehmen Anfragen senden.',
->>>>>>> Stashed changes
       addExpert: 'Experten hinzufügen',
       noCompanyTitle: 'Du hast noch kein Unternehmen',
       noCompanyText: 'Erstelle das Firmenprofil, um Experten einzuladen, Dienste zu veröffentlichen und Anfragen von Kunden zu erhalten.',
@@ -1139,11 +1114,7 @@ const de = {
       toastCopyFailed: 'Kopieren fehlgeschlagen.',
       toastCleared: 'Chat geleert.',
       you: 'Du',
-<<<<<<< Updated upstream
       transcriptTitle: 'Chat mit Këshilla AI (Keshillohu):',
-=======
-      transcriptTitle: 'Chat mit Këshilla AI (KeshillaKos):',
->>>>>>> Stashed changes
       thinking: 'Këshilla AI analysiert deine Anfrage …',
       thinkingAria: 'Der Assistent denkt nach …',
       onlineAria: 'Status: online',
@@ -1152,11 +1123,7 @@ const de = {
     page: {
       badge: 'Këshilla AI • Unterstützt von Gemini AI',
       title: 'Dein smarter Assistent für <hl>Kosovo</hl>',
-<<<<<<< Updated upstream
       lead: 'Erhalte sofort Antworten zu rechtlichen Schritten, zur Registrierung bei der ARBK und zu Steuern bei der ATK – und finde die passenden verifizierten Expertinnen und Experten auf Keshillohu.',
-=======
-      lead: 'Erhalte sofort Antworten zu rechtlichen Schritten, zur Registrierung bei der ARBK und zu Steuern bei der ATK – und finde die passenden verifizierten Expertinnen und Experten auf KeshillaKos.',
->>>>>>> Stashed changes
       free: 'Kostenlos',
       verifiedLink: 'Kontakt zu verifizierten Experten',
       chips: {
@@ -1196,25 +1163,15 @@ const de = {
         },
         plans: {
           badge: 'Plattform',
-<<<<<<< Updated upstream
           title: 'Pläne auf Keshillohu',
           desc: 'Standard- und Pro-Plan mit 0 % Provision für Anbieter',
           prompt: 'Welche Vorteile bietet der Pro-Plan auf Keshillohu und was kostet die Mitgliedschaft?',
-=======
-          title: 'Pläne auf KeshillaKos',
-          desc: 'Standard- und Pro-Plan mit 0 % Provision für Anbieter',
-          prompt: 'Welche Vorteile bietet der Pro-Plan auf KeshillaKos und was kostet die Mitgliedschaft?',
->>>>>>> Stashed changes
         },
         becomeExpert: {
           badge: 'Karriere',
           title: 'Als Experte registrieren',
           desc: 'Wie du professionelle Leistungen anbietest und Kunden gewinnst',
-<<<<<<< Updated upstream
           prompt: 'Wie kann ich mich als verifizierter Experte auf der Plattform Keshillohu registrieren?',
-=======
-          prompt: 'Wie kann ich mich als verifizierter Experte auf der Plattform KeshillaKos registrieren?',
->>>>>>> Stashed changes
         },
       },
       whyTitle: 'Warum Këshilla AI?',
@@ -1249,11 +1206,7 @@ const de = {
         plans: {
           badge: 'Experten',
           text: 'Pro-Plan und 0 % Provision',
-<<<<<<< Updated upstream
           prompt: 'Welche Vorteile bietet der Pro-Plan auf Keshillohu?',
-=======
-          prompt: 'Welche Vorteile bietet der Pro-Plan auf KeshillaKos?',
->>>>>>> Stashed changes
         },
       },
       ask: 'Fragen',
@@ -1267,11 +1220,7 @@ const de = {
       inputAria: 'Gib deine Frage zu Recht, Steuern, Verträgen, ARBK oder Dienstleistungen ein',
       send: 'Frage senden',
       keyHint: '<kbd>Enter</kbd> zum Senden · <kbd>Shift</kbd>+<kbd>Enter</kbd> für neue Zeile',
-<<<<<<< Updated upstream
       disclaimer: 'Die Antworten dienen nur zur Orientierung. Für offizielle Schritte wende dich an die zugelassenen Experten auf Keshillohu.',
-=======
-      disclaimer: 'Die Antworten dienen nur zur Orientierung. Für offizielle Schritte wende dich an die zugelassenen Experten auf KeshillaKos.',
->>>>>>> Stashed changes
       error: 'Beim Verbinden mit dem Assistenten ist ein Fehler aufgetreten. Bitte versuch es erneut oder wähle eine der vorgeschlagenen Fragen.',
     },
     widget: {
@@ -1301,42 +1250,26 @@ const de = {
         },
         plans: {
           title: 'Pläne & 0 % Provision',
-<<<<<<< Updated upstream
           prompt: 'Wie funktioniert die Plattform Keshillohu und welche Vorteile bietet der Pro-Plan für Anbieter?',
-=======
-          prompt: 'Wie funktioniert die Plattform KeshillaKos und welche Vorteile bietet der Pro-Plan für Anbieter?',
->>>>>>> Stashed changes
         },
       },
       pill: 'Hast du eine Frage? Frag die KI',
       openAria: 'Këshilla-AI-Assistenten öffnen',
       closeAria: 'Këshilla AI schließen',
       closeAssistant: 'Assistenten schließen',
-<<<<<<< Updated upstream
       subtitle: 'Virtueller Assistent von Keshillohu',
-=======
-      subtitle: 'Virtueller Assistent von KeshillaKos',
->>>>>>> Stashed changes
       fullPage: 'Als ganze Seite öffnen',
       minimize: 'Minimieren',
       minimizeAria: 'Fenster minimieren',
       confirmClear: 'Möchtest du den Chat leeren?',
-<<<<<<< Updated upstream
       officialBadge: 'Offizieller Assistent von Keshillohu',
-=======
-      officialBadge: 'Offizieller Assistent von KeshillaKos',
->>>>>>> Stashed changes
       welcomeTitle: 'Wie kann ich dir heute helfen?',
       welcomeDesc: 'Ich helfe dir bei Fragen zum kosovarischen Recht, zur Unternehmensregistrierung, zu Steuern und bei der Suche nach verifizierten Experten.',
       placeholder: 'Schreib deine Frage (Recht, Steuern, Verträge) …',
       sendTitle: 'Nachricht senden (Enter)',
       send: 'Nachricht senden',
       keyHint: 'Drücke <strong>Enter</strong> zum Senden',
-<<<<<<< Updated upstream
       disclaimer: 'Lass die Hinweise von zugelassenen Experten auf Keshillohu prüfen.',
-=======
-      disclaimer: 'Lass die Hinweise von zugelassenen Experten auf KeshillaKos prüfen.',
->>>>>>> Stashed changes
       error: 'Entschuldige, bei der Verarbeitung deiner Anfrage ist ein Fehler aufgetreten. Du kannst es erneut versuchen oder eine der vorgeschlagenen Fragen wählen.',
     },
     trust: {
@@ -1376,11 +1309,7 @@ const de = {
     recs: {
       loadError: 'Die KI-Analyse konnte nicht geladen werden.',
       maxTitle: 'Maximale Profilsicherheit ({{score}} %)',
-<<<<<<< Updated upstream
       maxDesc: 'Glückwunsch! Dein Profil erfüllt alle hohen Vertrauensstandards von Keshillohu.',
-=======
-      maxDesc: 'Glückwunsch! Dein Profil erfüllt alle hohen Vertrauensstandards von KëshillaKos.',
->>>>>>> Stashed changes
       eyebrow: 'KI-Optimierung • Vertrauen & Sicherheit',
       titleCompany: 'Këshilla AI für dein Unternehmen',
       titleProvider: 'Këshilla AI für Anbieter',
@@ -1509,7 +1438,6 @@ const de = {
     passwordChanged: 'Passwort erfolgreich geändert',
     passwordChangeFailed: 'Passwortänderung fehlgeschlagen',
     passwordChangeNotAllowed: 'Das Ändern des Passworts ist nicht erlaubt',
-<<<<<<< Updated upstream
     emailNotVerified: 'Bestätige deine E-Mail-Adresse, um fortzufahren',
     emailAlreadyVerified: 'Diese E-Mail ist bereits bestätigt',
     otpFormat: 'Der Code muss 6 Ziffern haben',
@@ -1521,8 +1449,6 @@ const de = {
     otpDeliveryFailed: 'Die E-Mail mit dem Code konnte nicht gesendet werden. Versuche es gleich erneut',
     verificationUnavailable: 'Die E-Mail-Bestätigung ist gerade nicht verfügbar. Versuche es gleich erneut',
     tooManyRequests: 'Zu viele Anfragen. Versuche es später erneut',
-=======
->>>>>>> Stashed changes
     tooManyAttempts: 'Zu viele Versuche. Versuche es später erneut',
     loginFailed: 'Anmeldung fehlgeschlagen',
     googleLoginFailed: 'Anmeldung mit Google fehlgeschlagen',
@@ -1989,7 +1915,6 @@ const de = {
       voiceOnlyAction: 'Zu Nur-Audio wechseln',
       voiceOnly: 'Nur Audio',
       videoVoice: 'Video/Audio',
-<<<<<<< Updated upstream
       shareScreen: 'Bildschirm teilen',
       shareScreenAction: 'Deinen Bildschirm teilen',
       stopShare: 'Teilen beenden',
@@ -2015,8 +1940,6 @@ const de = {
       stopRecording: 'Stopp',
       stopRecordingAction: 'Aufnahme beenden und Video speichern',
       peerRecording: '{{name}} nimmt diesen Anruf auf',
-=======
->>>>>>> Stashed changes
       errors: {
         micDenied: 'Der Zugriff auf das Mikrofon wurde verweigert. Bitte erlaube das Mikrofon in den Einstellungen.',
         cameraInUse: 'Die Kamera wird von einem anderen Fenster oder einer anderen App verwendet. Der Anruf wird nur mit Audio fortgesetzt.',
@@ -2024,11 +1947,8 @@ const de = {
         cameraNotFound: 'Es wurde keine angeschlossene Kamera gefunden.',
         cameraFailed: 'Die Kamera konnte nicht eingeschaltet werden. Der Anruf wird mit Audio fortgesetzt.',
         connectFailed: 'Verbindung zum Anrufserver (LiveKit) fehlgeschlagen',
-<<<<<<< Updated upstream
         screenShareFailed: 'Die Bildschirmfreigabe konnte nicht gestartet werden.',
         recordingFailed: 'Die Aufnahme konnte nicht gestartet werden.',
-=======
->>>>>>> Stashed changes
       },
     },
   },
@@ -2265,7 +2185,6 @@ const de = {
       publishing: 'Wird veröffentlicht...',
       publish: 'Frage veröffentlichen',
     },
-<<<<<<< Updated upstream
     anon: {
       name: "Anonym",
       postLabel: "Anonym posten",
@@ -2275,8 +2194,6 @@ const de = {
       adminNote: "Anonym gepostet. Der Name ist nur für Administratoren sichtbar.",
       postAuthor: "Fragesteller",
     },
-=======
->>>>>>> Stashed changes
     guest: {
       title: 'Brauchst du einen Anwalt oder Experten?',
       text: 'Melde dich an, um Fragen zu stellen und Empfehlungen sowie Richtpreise zu erhalten — kostenlos.',
@@ -2787,13 +2704,8 @@ const de = {
     company: {
       loading: 'Firmenprofil wird geladen…',
       none: 'Du hast noch kein Unternehmen.',
-<<<<<<< Updated upstream
       lead: 'Verwalte die Unternehmensdaten, die auf Keshillohu angezeigt werden.',
       editLead: 'Aktualisiere die Unternehmensdaten, die auf Keshillohu angezeigt werden.',
-=======
-      lead: 'Verwalte die Unternehmensdaten, die auf Këshillohu angezeigt werden.',
-      editLead: 'Aktualisiere die Unternehmensdaten, die auf Këshillohu angezeigt werden.',
->>>>>>> Stashed changes
       logo: 'Firmenlogo',
       changeLogo: 'Logo ändern',
       uploadLogo: 'Logo hochladen',
@@ -2895,13 +2807,8 @@ const de = {
     },
   },
   team: {
-<<<<<<< Updated upstream
     lead: 'Lade Experten ein, die bereits auf Keshillohu sind. Sobald sie die Einladung annehmen, sehen Kunden sie im Firmenprofil, können ihnen schreiben und Termine buchen.',
     leadWithCompany: 'Das Team von {{company}}. Lade Experten ein, die bereits auf Keshillohu sind. Sobald sie die Einladung annehmen, sehen Kunden sie im Firmenprofil, können ihnen schreiben und Termine buchen.',
-=======
-    lead: 'Lade Experten ein, die bereits auf Këshillohu sind. Sobald sie die Einladung annehmen, sehen Kunden sie im Firmenprofil, können ihnen schreiben und Termine buchen.',
-    leadWithCompany: 'Das Team von {{company}}. Lade Experten ein, die bereits auf Këshillohu sind. Sobald sie die Einladung annehmen, sehen Kunden sie im Firmenprofil, können ihnen schreiben und Termine buchen.',
->>>>>>> Stashed changes
     invite: 'Experten einladen',
     inviteShort: 'Einladen',
     inviting: 'Wird eingeladen…',
@@ -2914,31 +2821,19 @@ const de = {
     members: 'Experten im Team',
     emptyTitle: 'Noch keine Experten im Unternehmen',
     emptyInvited: 'Eingeladene Experten erscheinen hier, sobald sie die Einladung in ihrem Profil annehmen.',
-<<<<<<< Updated upstream
     emptyText: 'Lade deinen ersten Experten über die E-Mail-Adresse ein, die er auf Keshillohu nutzt. Sobald er die Einladung annimmt, erscheint er hier und im Firmenprofil.',
-=======
-    emptyText: 'Lade deinen ersten Experten über die E-Mail-Adresse ein, die er auf Këshillohu nutzt. Sobald er die Einladung annimmt, erscheint er hier und im Firmenprofil.',
->>>>>>> Stashed changes
     inviteFirst: 'Ersten Experten einladen',
     manager: 'Manager',
     remove: 'Entfernen',
     removing: 'Wird entfernt…',
     pendingTitle: 'Ausstehende Einladungen',
     cancelling: 'Wird storniert…',
-<<<<<<< Updated upstream
     inviteHint: 'Gib die E-Mail-Adresse ein, mit der sich der Experte auf Keshillohu registriert hat. Der Experte nimmt die Einladung in seinem Profil an.',
-=======
-    inviteHint: 'Gib die E-Mail-Adresse ein, mit der sich der Experte auf Këshillohu registriert hat. Der Experte nimmt die Einladung in seinem Profil an.',
->>>>>>> Stashed changes
     emailLabel: 'E-Mail des Experten',
     emailPlaceholder: 'experte@email.com',
     checking: 'Wird geprüft…',
     lookup: {
-<<<<<<< Updated upstream
       missing: 'Diese E-Mail-Adresse ist auf Keshillohu nicht registriert.',
-=======
-      missing: 'Diese E-Mail-Adresse ist auf Këshillohu nicht registriert.',
->>>>>>> Stashed changes
       not_expert: 'Dieser Nutzer hat kein Expertenprofil. Er muss sich zuerst als Experte registrieren.',
       member: 'Dieser Experte ist bereits im Team.',
       invited: 'Die Einladung wurde gesendet. Es wird darauf gewartet, dass der Experte sie annimmt.',
@@ -3067,7 +2962,6 @@ const de = {
     submit: 'Konto erstellen',
     haveAccount: 'Du hast schon ein Konto?',
   },
-<<<<<<< Updated upstream
   verifyEmail: {
     title: 'E-Mail-Adresse bestätigen',
     lead: 'Wir haben einen {{count}}-stelligen Code gesendet an:',
@@ -3102,8 +2996,6 @@ const de = {
       RATE_LIMITED: 'Zu viele Anfragen. Warte kurz und versuche es erneut.',
     },
   },
-=======
->>>>>>> Stashed changes
   availability: {
     lead: 'Lege fest, wann du für Termine frei bist, z. B. Montag–Freitag 09:00–17:00. Kunden wählen eine dieser Zeiten, wenn sie eine Anfrage senden.',
     loadError: 'Zeitplan konnte nicht geladen werden',
@@ -3320,7 +3212,6 @@ const de = {
     },
   },
   seo: {
-<<<<<<< Updated upstream
     pageTitle: "{{title}} | Keshillohu",
     default: { title: "Keshillohu", description: "Finde Fachleute und Unternehmen im Kosovo für Recht, Buchhaltung, Beratung und mehr. Vergleiche Angebote und hol dir Rat an einem Ort." },
     home: { title: "Beratung finden: Anwälte, Notare, Steuern | Keshillohu", description: "Geprüfte Anwälte, Notare, Steuer-, Finanz- und Unternehmensberater im Kosovo – vor Ort oder online. Honorare vorab sichtbar." },
@@ -3468,26 +3359,6 @@ const de = {
       "askPlaceholder": "z. B. Welche Unterlagen brauche ich für eine Erbschaft?",
       "askBtn": "Assistent fragen"
     }
-=======
-    pageTitle: "{{title}} | KeshillaKos",
-    default: { title: "KeshillaKos", description: "Finde Fachleute und Unternehmen im Kosovo für Recht, Buchhaltung, Beratung und mehr. Vergleiche Angebote und hol dir Rat an einem Ort." },
-    home: { title: "KeshillaKos — Fragen. Lernen. Lösung finden.", description: "Finde Fachleute und Unternehmen im Kosovo für Recht, Buchhaltung, Beratung und mehr. Vergleiche Angebote und hol dir Rat an einem Ort." },
-    services: { title: "Professionelle Dienstleistungen | KeshillaKos", description: "Entdecke Dienstleistungen von Fachleuten und Unternehmen: Recht, Buchhaltung, Beratung, IT und mehr. Filtere nach Kategorie, Stadt und Bewertung." },
-    experts: { title: "Expertinnen und Experten | KeshillaKos", description: "Finde Fachleute nach Fachgebiet, Sprache und Kundenbewertungen und sende ihnen direkt eine Anfrage." },
-    companies: { title: "Unternehmen und Kanzleien | KeshillaKos", description: "Sieh dir Unternehmen und Kanzleien an, ihre Teams und die Dienstleistungen, die sie anbieten." },
-    serviceDetail: { title: "Dienstleistung | KeshillaKos", description: "Details zur Dienstleistung: Preis, Verfügbarkeit und Anbieter." },
-    provider: { title: "Anbieterprofil | KeshillaKos", description: "Profil, Dienstleistungen und Bewertungen des Anbieters." },
-    compare: { title: "Anwälte vergleichen | KeshillaKos", description: "Vergleiche Anwälte nebeneinander: Erfahrung, Fachgebiete, Preise und Bewertungen – damit du sicher wählst." },
-    community: { title: "Community | KeshillaKos", description: "Stelle Fragen, lies Antworten von Fachleuten und teile deine Erfahrung mit der Community." },
-    aiAssistant: { title: "KI-Assistent | KeshillaKos", description: "Beschreibe dein Anliegen und der KI-Assistent führt dich zu den passenden Dienstleistungen und Fachleuten." },
-    plans: { title: "Tarife Basic und Pro | KeshillaKos", description: "Vergleiche die Tarife Basic und Pro für Fachleute und Unternehmen. Basic bleibt kostenlos." },
-    about: { title: "Über uns | KeshillaKos — Jede Frage verdient eine gute Antwort", description: "Wer wir sind, wie KeshillaKos funktioniert und wie es Menschen mit den richtigen Fachleuten verbindet." },
-    terms: { title: "Nutzungsbedingungen | KeshillaKos", description: "Die Bedingungen, die gelten, wenn du KeshillaKos nutzt, um Dienstleistungen zu finden oder zu veröffentlichen." },
-    privacy: { title: "Datenschutzerklärung | KeshillaKos", description: "Welche Daten wir erheben, warum wir sie nutzen und wer sie sieht." },
-    cookies: { title: "Cookies | KeshillaKos", description: "Was wir in deinem Browser speichern und warum wir keine Marketing-Cookies nutzen." },
-    login: { title: "Anmelden | KeshillaKos", description: "Melde dich bei deinem KeshillaKos-Konto an." },
-    register: { title: "Registrieren | KeshillaKos", description: "Erstelle ein kostenloses Konto, um Anfragen zu senden oder deine eigenen Dienstleistungen anzubieten." },
->>>>>>> Stashed changes
   },
 }
 

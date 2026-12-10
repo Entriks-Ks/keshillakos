@@ -1,10 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-<<<<<<< Updated upstream
 import { Link } from 'react-router-dom'
 import { routePath } from '../routes/routeMap'
-=======
->>>>>>> Stashed changes
 import { Award, Building2, Check, MapPin, Scale, Video } from 'lucide-react'
 import type { DirectoryExpert, MarketplaceProvider } from '../api/providerProfiles'
 import { useCompareLawyers } from '../hooks/useCompareLawyers'
