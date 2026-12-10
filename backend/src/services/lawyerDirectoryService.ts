@@ -78,9 +78,66 @@ export function prepareDirectoryImport(input: unknown) {
   return { entries: [...entries.values()], duplicateRows: input.length - entries.size }
 }
 
+const DIRECTORY_SOURCES = ['oak', 'arbk'] as const
+const regions = ['Prishtinë', 'Prizren', 'Pejë', 'Gjakovë', 'Gjilan', 'Ferizaj', 'Mitrovicë'] as const
+const arbkRowSchema = z.object({
+  profession: z.enum(['lawyer', 'notary', 'law_firm']),
+  fullName: z.string().trim().min(1).max(200),
+  legalName: z.string().trim().min(1).max(300),
+  legalForm: textOrNull,
+  nui: z.string().regex(/^\d{6,12}$/u),
+  region: z.enum(regions),
+  municipality: z.string().refine(value => cities.has(value)),
+  sourceCity: textOrNull,
+  officeAddress: textOrNull,
+  professionalPhones: z.array(z.string().regex(/^\+[1-9]\d{7,14}$/u)),
+  professionalEmails: z.array(z.string().min(3).max(254).regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/u)),
+  registrationStatus: textOrNull,
+  registeredAt: textOrNull,
+  sourceUrl: z.url().refine(value => {
+    const url = new URL(value)
+    return url.origin === 'https://arbk.org' && url.pathname.startsWith('/biz/') && !url.username && !url.password
+  }),
+  collectedAt: z.iso.datetime(),
+})
+
+export type ArbkEntry = Omit<z.infer<typeof arbkRowSchema>, 'collectedAt'> & {
+  _id: string
+  source: 'arbk'
+  citySlug: string
+  nameKey: string
+  searchText: string
+  collectedAt: Date
+}
+
+/** ARBK business-register rows (lawyers, notaries, law firms). One record per NUI; repeated NUIs collapse. */
+export function prepareArbkImport(input: unknown) {
+  if (!Array.isArray(input) || input.length === 0) throw new Error('Expected a nonempty ARBK export')
+  const entries = new Map<string, ArbkEntry>()
+  for (const [index, raw] of input.entries()) {
+    const result = arbkRowSchema.safeParse(raw)
+    if (!result.success) {
+      throw new Error(`Invalid ARBK row ${index + 1}: ${result.error.issues.map(issue => issue.path.join('.')).join(', ')}`)
+    }
+    const row = result.data
+    const slug = cities.get(row.municipality)!
+    const nameKey = directorySearchKey(row.fullName)
+    if (!nameKey) throw new Error(`Invalid name at ARBK row ${index + 1}`)
+    const _id = `arbk-${createHash('sha256').update(JSON.stringify(['nui', row.nui])).digest('hex')}`
+    const professionWords = { lawyer: 'avokat lawyer', notary: 'noter notary', law_firm: 'zyre ligjore law firm' }[row.profession]
+    entries.set(_id, {
+      ...row, _id, nameKey, citySlug: slug, collectedAt: new Date(row.collectedAt), source: 'arbk',
+      searchText: directorySearchKey([row.fullName, row.legalName, professionWords, row.region, row.municipality, slug].join(' ')),
+    })
+  }
+  return { entries: [...entries.values()], duplicateRows: input.length - entries.size }
+}
+
+export type DirectoryProfession = 'lawyer' | 'notary' | 'law_firm'
+
 export type DirectoryExpertCard = Pick<Entry, 'fullName' | 'municipality' | 'region' | 'sourceUrl' |
   'licenseNumber' | 'registrationStatus'> & Partial<Pick<Entry, 'officeAddress' | 'professionalPhones' | 'professionalEmails'>> &
-  { kind: 'directory'; id: string }
+  { kind: 'directory'; id: string; profession: DirectoryProfession; source: 'oak' | 'arbk'; legalName?: string | null }
 
 export async function lawyerDirectoryUnion(query: Record<string, unknown>): Promise<PipelineStage.UnionWith | null> {
   if (query.includeDirectory !== 'true' || process.env.LAWYER_DIRECTORY_PUBLIC !== 'true') return null
@@ -97,7 +154,7 @@ export async function lawyerDirectoryUnion(query: Record<string, unknown>): Prom
     })) return null
   }
 
-  const match: Record<string, unknown> = { source: 'oak' }
+  const match: Record<string, unknown> = { source: { $in: [...DIRECTORY_SOURCES] } }
   if (query.cityId !== undefined) {
     if (typeof query.cityId !== 'string' || !Types.ObjectId.isValid(query.cityId)) return null
     const country = await Country.findOne({ slug: 'kosovo', isActive: true }).select('_id').lean()
@@ -112,7 +169,9 @@ export async function lawyerDirectoryUnion(query: Record<string, unknown>): Prom
   const terms = normalized.split(' ').filter(Boolean)
   const professionTerms = new Set(['lawyer', 'lawyers', 'attorney', 'attorneys', 'legal', 'law',
     'avokat', 'avokate', 'avokatet', 'juridik', 'juridike', 'anwalt', 'anwalte', 'rechtsanwalt', 'rechtsanwalte', 'recht'])
-  const searchTerms = terms.filter(term => !professionTerms.has(term))
+  const notaryTerms = new Set(['noter', 'noteri', 'noteret', 'notar', 'notare', 'notary', 'notaries'])
+  const searchTerms = terms.filter(term => !professionTerms.has(term) && !notaryTerms.has(term))
+  if (terms.some(term => notaryTerms.has(term))) match.profession = 'notary'
   if (searchTerms.length) match.$and = searchTerms.map(term => ({ searchText: { $regex: term } }))
 
   const contacts = process.env.LAWYER_DIRECTORY_PUBLIC_CONTACTS === 'true' ? {
@@ -121,7 +180,7 @@ export async function lawyerDirectoryUnion(query: Record<string, unknown>): Prom
   return { $unionWith: { coll: LawyerDirectoryEntry.collection.name, pipeline: [
     { $match: match },
     { $project: {
-      providerType: { $literal: 'individual' },
+      providerType: { $cond: [{ $eq: ['$profession', 'law_firm'] }, 'business', 'individual'] },
       updatedAt: '$collectedAt',
       directorySortName: '$nameKey',
       relevance: terms.length ? { $switch: { branches: [
@@ -130,6 +189,7 @@ export async function lawyerDirectoryUnion(query: Record<string, unknown>): Prom
       ], default: 1 } } : { $literal: 0 },
       directory: {
         kind: { $literal: 'directory' }, id: '$_id', fullName: '$fullName', municipality: '$municipality',
+        profession: '$profession', source: '$source', legalName: { $ifNull: ['$legalName', null] },
         region: '$region', sourceUrl: '$sourceUrl', ...contacts,
         licenseNumber: '$licenseNumber', registrationStatus: '$registrationStatus',
       },
@@ -137,15 +197,15 @@ export async function lawyerDirectoryUnion(query: Record<string, unknown>): Prom
   ] } }
 }
 
-export type DirectoryLawyerProfile = DirectoryExpertCard & { collectedAt: string }
+export type DirectoryLawyerProfile = DirectoryExpertCard & { collectedAt: string; nui?: string | null; legalForm?: string | null }
 
 /**
  * One public directory lawyer for the profile page, or null when the directory is not public or the id is unknown.
  * Contact fields follow the same LAWYER_DIRECTORY_PUBLIC_CONTACTS switch as the marketplace cards.
  */
 export async function getDirectoryLawyer(id: string): Promise<DirectoryLawyerProfile | null> {
-  if (process.env.LAWYER_DIRECTORY_PUBLIC !== 'true' || !/^oak-[a-f0-9]{64}$/u.test(id)) return null
-  const entry = await LawyerDirectoryEntry.findOne({ _id: id, source: 'oak' }).lean()
+  if (process.env.LAWYER_DIRECTORY_PUBLIC !== 'true' || !/^(?:oak|arbk)-[a-f0-9]{64}$/u.test(id)) return null
+  const entry = await LawyerDirectoryEntry.findOne({ _id: id, source: id.startsWith('oak-') ? 'oak' : 'arbk' }).lean()
   if (!entry) return null
   const contacts = process.env.LAWYER_DIRECTORY_PUBLIC_CONTACTS === 'true' ? {
     officeAddress: entry.officeAddress ?? null,
@@ -155,6 +215,11 @@ export async function getDirectoryLawyer(id: string): Promise<DirectoryLawyerPro
   return {
     kind: 'directory',
     id: entry._id,
+    profession: entry.profession as DirectoryProfession,
+    source: entry.source as 'oak' | 'arbk',
+    legalName: entry.legalName ?? null,
+    legalForm: entry.legalForm ?? null,
+    nui: entry.nui ?? null,
     fullName: entry.fullName,
     municipality: entry.municipality,
     region: entry.region as DirectoryLawyerProfile['region'],

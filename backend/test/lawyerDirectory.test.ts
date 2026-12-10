@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import mongoose from 'mongoose'
-import { directorySearchKey, lawyerDirectoryUnion, prepareDirectoryImport } from '../src/services/lawyerDirectoryService'
+import { directorySearchKey, lawyerDirectoryUnion, prepareArbkImport, prepareDirectoryImport } from '../src/services/lawyerDirectoryService'
 import { marketplaceOrder, providerDirectoryPipeline } from '../src/services/marketplaceQuery'
 import { Country } from '../src/models/Country'
 import { City } from '../src/models/City'
@@ -51,6 +51,37 @@ test('rejects ambiguous identities, unknown municipalities, and non-OAK sources 
   assert.throws(() => prepareDirectoryImport([{ ...example, sourceUrl: 'https://example.test/avokatet' }]), /sourceUrl/)
 })
 
+const arbkExample = {
+  profession: 'notary', fullName: 'Hana Shembulli', legalName: 'NOTER Hana Shembulli', legalForm: 'B.I.', nui: '811000001',
+  region: 'Prishtinë', municipality: 'Lipjan', sourceCity: 'Lipjan', officeAddress: 'Rr. Shembull 1, Lipjan',
+  professionalPhones: ['+38344123456'], professionalEmails: ['noter@example.test'], registrationStatus: 'Regjistruar',
+  registeredAt: '2020-01-01', sourceUrl: 'https://arbk.org/biz/noter-hana-shembulli/', collectedAt: '2026-12-10T08:00:00.000Z',
+}
+
+test('ARBK rows key on NUI, collapse repeats and reject foreign sources', () => {
+  const { entries, duplicateRows } = prepareArbkImport([arbkExample, { ...arbkExample, collectedAt: '2026-12-11T08:00:00.000Z' }])
+  assert.equal(duplicateRows, 1)
+  assert.equal(entries[0].source, 'arbk')
+  assert.match(entries[0]._id, /^arbk-[a-f0-9]{64}$/)
+  assert.equal(entries[0].citySlug, 'lipjan')
+  assert.ok(entries[0].searchText.includes('noter'))
+  const firm = prepareArbkImport([{ ...arbkExample, profession: 'law_firm', nui: '811000002', fullName: 'Shembull Law SH.P.K.' }])
+  assert.notEqual(firm.entries[0]._id, entries[0]._id)
+  assert.throws(() => prepareArbkImport([{ ...arbkExample, sourceUrl: 'https://example.test/biz/x' }]), /sourceUrl/)
+  assert.throws(() => prepareArbkImport([{ ...arbkExample, profession: 'judge' }]), /profession/)
+})
+
+test('notary search terms filter the directory to notaries', async t => {
+  const flag = process.env.LAWYER_DIRECTORY_PUBLIC
+  process.env.LAWYER_DIRECTORY_PUBLIC = 'true'
+  t.after(() => { if (flag === undefined) delete process.env.LAWYER_DIRECTORY_PUBLIC; else process.env.LAWYER_DIRECTORY_PUBLIC = flag })
+  const stage = await lawyerDirectoryUnion({ includeDirectory: 'true', q: 'noter Lipjan' })
+  assert.ok(stage && typeof stage.$unionWith !== 'string')
+  assert.deepEqual(stage.$unionWith.pipeline?.[0], {
+    $match: { source: { $in: ['oak', 'arbk'] }, profession: 'notary', $and: [{ searchText: { $regex: 'lipjan' } }] },
+  })
+})
+
 test('directory inclusion is opt-in and limits filters and public fields to applicable information', async t => {
   const publicFlag = process.env.LAWYER_DIRECTORY_PUBLIC
   const contactsFlag = process.env.LAWYER_DIRECTORY_PUBLIC_CONTACTS
@@ -74,7 +105,7 @@ test('directory inclusion is opt-in and limits filters and public fields to appl
   assert.ok(stage && typeof stage.$unionWith !== 'string')
   assert.equal(stage.$unionWith.coll, 'lawyer_directory')
   assert.deepEqual(stage.$unionWith.pipeline?.[0], {
-    $match: { source: 'oak', $and: [{ searchText: { $regex: 'celiku' } }, { searchText: { $regex: 'peje' } }] },
+    $match: { source: { $in: ['oak', 'arbk'] }, $and: [{ searchText: { $regex: 'celiku' } }, { searchText: { $regex: 'peje' } }] },
   })
   assert.ok(!JSON.stringify(stage).includes('professionalEmails'))
   const countryId = new mongoose.Types.ObjectId()
@@ -84,7 +115,7 @@ test('directory inclusion is opt-in and limits filters and public fields to appl
   const cityStage = await lawyerDirectoryUnion({ ...query, cityId })
   assert.deepEqual(cityLookup.mock.calls[0].arguments[0], { _id: cityId, countryId, isActive: true })
   assert.ok(cityStage && typeof cityStage.$unionWith !== 'string')
-  assert.deepEqual(cityStage.$unionWith.pipeline?.[0], { $match: { source: 'oak', citySlug: 'peja' } })
+  assert.deepEqual(cityStage.$unionWith.pipeline?.[0], { $match: { source: { $in: ['oak', 'arbk'] }, citySlug: 'peja' } })
   process.env.LAWYER_DIRECTORY_PUBLIC_CONTACTS = 'true'
   assert.ok(JSON.stringify(await lawyerDirectoryUnion(query)).includes('professionalEmails'))
   assert.ok(!providerDirectoryPipeline(query, false).some(stage => '$sort' in stage))

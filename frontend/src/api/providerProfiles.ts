@@ -178,9 +178,15 @@ export type MarketplaceProvider = {
   createdAt?: string
 }
 
+export type DirectoryProfession = 'lawyer' | 'notary' | 'law_firm'
+
 export type DirectoryExpert = {
   kind: 'directory'
   id: string
+  /** Older API responses (OAK only) omit these: treat them as an OAK lawyer. */
+  profession?: DirectoryProfession
+  source?: 'oak' | 'arbk'
+  legalName?: string | null
   fullName: string
   municipality: string
   region: string
@@ -192,7 +198,7 @@ export type DirectoryExpert = {
   sourceUrl: string
 }
 
-export type DirectoryLawyerProfile = DirectoryExpert & { collectedAt: string }
+export type DirectoryLawyerProfile = DirectoryExpert & { collectedAt: string; nui?: string | null; legalForm?: string | null }
 
 /** One lawyer listed from the OAK register (not a registered provider). */
 export async function fetchDirectoryLawyer(id: string, signal?: AbortSignal) {

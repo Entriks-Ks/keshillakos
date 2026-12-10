@@ -1,5 +1,14 @@
 const sq = {
   lawyerDirectory: {
+    professions: { lawyer: 'Avokat', notary: 'Noter', law_firm: 'Zyrë ligjore' },
+    listedArbk: 'Listim nga regjistri i ARBK',
+    noticeArbk: 'Ky profil vjen nga regjistri publik i bizneseve të Kosovës (ARBK). Nuk është regjistruar ende në Keshillohu, prandaj këtu nuk ka shërbime, tarifa ose vlerësime.',
+    statusLabelArbk: 'Statusi në ARBK',
+    legalNameLabel: 'Emri i biznesit',
+    nuiLabel: 'Numri unik identifikues (NUI)',
+    contactsHiddenArbk: 'Kontaktet nuk shfaqen publikisht. I gjen në faqen e ARBK.',
+    sourceLinkArbk: 'Shiko në faqen e ARBK',
+    metaDescriptionArbk: '{{name}}, {{profession}} në {{place}}. Të dhëna nga regjistri i bizneseve të Kosovës (ARBK).',
     lawyer: 'Avokat',
     listed: 'Listim nga regjistri i OAK',
     source: 'Oda e Avokatëve të Kosovës',

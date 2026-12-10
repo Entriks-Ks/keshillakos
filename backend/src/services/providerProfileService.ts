@@ -256,7 +256,8 @@ export async function listMarketplaceProviderPage(query: Record<string, unknown>
   const companies = counts.find((item) => item._id === 'business')?.total ?? 0
   if (query.countsOnly === 'true') return { providers: [], pagination: paginationMeta(input, experts + companies), counts: { experts, companies } }
   const type = query.tab === 'companies' ? 'business' : query.tab === 'experts' ? 'individual' : undefined
-  const mixed = Boolean(directory && type !== 'business')
+  // Directory rows join both tabs: lawyers and notaries as experts, ARBK law firms as companies.
+  const mixed = Boolean(directory)
   const pipeline = mixed ? combined : registered
   const selected = type ? [...pipeline, { $match: { providerType: type } }] : pipeline
   const result = await queryPage(input, () => Promise.resolve(type === 'individual' ? experts : type === 'business' ? companies : experts + companies), (skip, limit) => ProviderProfile.aggregate<{

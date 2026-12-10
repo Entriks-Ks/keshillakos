@@ -28,6 +28,7 @@ const City_1 = require("../models/City");
 const Country_1 = require("../models/Country");
 const ProviderProfile_1 = require("../models/ProviderProfile");
 const ServiceOffer_1 = require("../models/ServiceOffer");
+const AvailabilitySlot_1 = require("../models/AvailabilitySlot");
 const Subcategory_1 = require("../models/Subcategory");
 const User_1 = require("../models/User");
 const socialLinks_1 = require("../models/socialLinks");
@@ -252,7 +253,8 @@ async function listMarketplaceProviderPage(query, input) {
     if (query.countsOnly === 'true')
         return { providers: [], pagination: (0, pagination_1.paginationMeta)(input, experts + companies), counts: { experts, companies } };
     const type = query.tab === 'companies' ? 'business' : query.tab === 'experts' ? 'individual' : undefined;
-    const mixed = Boolean(directory && type !== 'business');
+    // Directory rows join both tabs: lawyers and notaries as experts, ARBK law firms as companies.
+    const mixed = Boolean(directory);
     const pipeline = mixed ? combined : registered;
     const selected = type ? [...pipeline, { $match: { providerType: type } }] : pipeline;
     const result = await (0, pagination_1.queryPage)(input, () => Promise.resolve(type === 'individual' ? experts : type === 'business' ? companies : experts + companies), (skip, limit) => ProviderProfile_1.ProviderProfile.aggregate([...selected, (0, marketplaceQuery_1.marketplaceOrder)(query, true, mixed), { $skip: skip }, { $limit: limit },
@@ -374,7 +376,7 @@ async function serializeMarketplaceProviders(profiles, marketplaceRatings) {
                     'moderation.status': 'approved',
                 },
             },
-            { $group: { _id: '$providerProfile', count: { $sum: 1 }, subcategoryIds: { $addToSet: '$subcategoryId' } } },
+            { $group: { _id: '$providerProfile', count: { $sum: 1 }, subcategoryIds: { $addToSet: '$subcategoryId' }, priceFrom: { $min: '$price.amountFrom' } } },
         ]),
         Business_1.Business.find({
             status: 'active',
@@ -423,6 +425,15 @@ async function serializeMarketplaceProviders(profiles, marketplaceRatings) {
     ];
     const serviceCountByProfile = new Map(offerCounts.map((row) => [String(row._id), row.count]));
     const offerSubcategoriesByProfile = new Map(offerCounts.map((row) => [String(row._id), row.subcategoryIds ?? []]));
+    // Card facts: cheapest published price and the next open appointment slot.
+    const priceFromByProfile = new Map(offerCounts
+        .filter((row) => typeof row.priceFrom === 'number')
+        .map((row) => [String(row._id), row.priceFrom]));
+    const nextSlots = await AvailabilitySlot_1.AvailabilitySlot.aggregate([
+        { $match: { providerProfile: { $in: profiles.map((profile) => profile._id) }, status: 'open', startAt: { $gte: new Date() } } },
+        { $group: { _id: '$providerProfile', startAt: { $min: '$startAt' } } },
+    ]);
+    const nextSlotByProfile = new Map(nextSlots.map((row) => [String(row._id), row.startAt]));
     const companyByMember = new Map();
     for (const business of teamBusinesses) {
         for (const owner of business.owners ?? []) {
@@ -490,6 +501,8 @@ async function serializeMarketplaceProviders(profiles, marketplaceRatings) {
             ratingCount: rating?.count ?? 0,
             expertCount: isCompany ? (business?.members?.length ?? 0) : undefined,
             serviceCount: serviceCountByProfile.get(String(profile._id)) ?? 0,
+            priceFrom: priceFromByProfile.get(String(profile._id)),
+            nextSlotAt: nextSlotByProfile.get(String(profile._id))?.toISOString(),
             publicPhone: profile.publicProfile.publicPhone || business?.contactPhone || affiliation?.phone || '',
             publicEmail: profile.publicProfile.publicEmail || business?.contactEmail || '',
             website: business?.website || affiliation?.website || '',
