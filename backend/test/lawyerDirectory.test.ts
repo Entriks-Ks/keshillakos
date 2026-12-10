@@ -82,6 +82,22 @@ test('notary search terms filter the directory to notaries', async t => {
   })
 })
 
+test('the profession filter narrows experts but keeps law firms', async t => {
+  const flag = process.env.LAWYER_DIRECTORY_PUBLIC
+  process.env.LAWYER_DIRECTORY_PUBLIC = 'true'
+  t.after(() => { if (flag === undefined) delete process.env.LAWYER_DIRECTORY_PUBLIC; else process.env.LAWYER_DIRECTORY_PUBLIC = flag })
+  for (const profession of ['lawyer', 'notary']) {
+    const stage = await lawyerDirectoryUnion({ includeDirectory: 'true', profession })
+    assert.ok(stage && typeof stage.$unionWith !== 'string')
+    assert.deepEqual(stage.$unionWith.pipeline?.[0], {
+      $match: { source: { $in: ['oak', 'arbk'] }, profession: { $in: [profession, 'law_firm'] } },
+    })
+  }
+  const any = await lawyerDirectoryUnion({ includeDirectory: 'true', profession: 'judge' })
+  assert.ok(any && typeof any.$unionWith !== 'string')
+  assert.deepEqual(any.$unionWith.pipeline?.[0], { $match: { source: { $in: ['oak', 'arbk'] } } })
+})
+
 test('directory inclusion is opt-in and limits filters and public fields to applicable information', async t => {
   const publicFlag = process.env.LAWYER_DIRECTORY_PUBLIC
   const contactsFlag = process.env.LAWYER_DIRECTORY_PUBLIC_CONTACTS

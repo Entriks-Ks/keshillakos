@@ -1,5 +1,9 @@
 const en = {
   lawyerDirectory: {
+    professionFilter: 'Profession',
+    professionAll: 'All',
+    professionLawyers: 'Lawyers',
+    professionNotaries: 'Notaries',
     professions: { lawyer: 'Lawyer', notary: 'Notary', law_firm: 'Law firm' },
     listedArbk: 'ARBK register listing',
     noticeArbk: 'This profile comes from the public Kosovo Business Registration Agency (ARBK) register. It has not joined Keshillohu yet, so there are no services, fees or reviews here.',

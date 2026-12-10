@@ -172,6 +172,9 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
   const [language, setLanguage] = useState('all')
   const [minRating, setMinRating] = useState('')
   const [verification, setVerification] = useState<VerificationFilter>('all')
+  const [profession, setProfession] = useState<'all' | 'lawyer' | 'notary'>('all')
+  // Lawyers vs notaries applies to the Experts tab only; law firms stay under Companies.
+  const professionFilter = tab === 'experts' && profession !== 'all' ? profession : undefined
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [showAllCategories, setShowAllCategories] = useState(false)
   const { selectedLocation, changeLocation, locationLoading, locationSaving, locationError } = useSavedLocation()
@@ -222,7 +225,7 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
   const limit = Number.isSafeInteger(limitFromUrl) && limitFromUrl > 0 ? Math.min(limitFromUrl, 100) : 12
   const pageFromUrl = Number(searchParams.get('page') || 1)
   const requestedPage = Number.isSafeInteger(pageFromUrl) && pageFromUrl > 0 ? pageFromUrl : 1
-  const extraFiltersKey = JSON.stringify([delivery, language, minRating, verification, cityId, limit])
+  const extraFiltersKey = JSON.stringify([delivery, language, minRating, verification, professionFilter, cityId, limit])
   const previousExtraFilters = useRef(extraFiltersKey)
   const filtersChanged = previousExtraFilters.current !== extraFiltersKey
     || query.trim() !== (searchParams.get('q') ?? '')
@@ -282,7 +285,7 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
     const request = { cityId, page, limit, tab, q: query.trim() || undefined,
       categoryId: categoryFilterKey === 'all' ? undefined : categoryFilterKey,
       subcategoryId: subcategoryId === 'all' ? undefined : subcategoryId,
-      delivery, language, minRating, verification, sort }
+      delivery, language, minRating, verification, profession: professionFilter, sort }
     if (tab === 'services') { setServicesLoading(true); setServicesError('') }
     else { setProvidersLoading(true); setProvidersError('') }
     if (tab !== 'services') fetchMarketplaceProviders({ ...request, includeDirectory: true }, controller.signal)
@@ -322,7 +325,7 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
         if (!controller.signal.aborted) setServicesLoading(false)
       })
     return () => controller.abort()
-  }, [cityId, locationLoading, reloadKey, page, limit, filters, sort, tab, debouncedQuery])
+  }, [cityId, locationLoading, reloadKey, page, limit, filters, sort, tab, debouncedQuery, professionFilter])
 
   // Counts do not depend on page/limit/sort. Do not reload inactive rows on pagination.
   useEffect(() => {
@@ -331,7 +334,7 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
     const request = { cityId, q: debouncedQuery.trim() || undefined,
       categoryId: categoryFilterKey === 'all' ? undefined : categoryFilterKey,
       subcategoryId: subcategoryId === 'all' ? undefined : subcategoryId,
-      delivery, language, minRating, verification, countsOnly: true }
+      delivery, language, minRating, verification, profession: professionFilter, countsOnly: true }
     if (tab === 'services') {
       setProvidersLoading(true)
       void fetchMarketplaceProviders({ ...request, includeDirectory: true }, controller.signal)
@@ -346,7 +349,7 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
         .finally(() => { if (!controller.signal.aborted) setServicesLoading(false) })
     }
     return () => controller.abort()
-  }, [cityId, locationLoading, reloadKey, debouncedQuery, query, categoryFilterKey, subcategoryId, delivery, language, minRating, verification, tab])
+  }, [cityId, locationLoading, reloadKey, debouncedQuery, query, categoryFilterKey, subcategoryId, delivery, language, minRating, verification, tab, professionFilter])
 
   useEffect(() => {
     previousExtraFilters.current = extraFiltersKey
@@ -425,6 +428,13 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
     activeChips.push({ key: 'delivery', label: delivery === 'online' ? t('site.online') : t('offers.inPerson'), clear: () => setDelivery('all') })
   }
   if (language !== 'all') activeChips.push({ key: 'language', label: languageLabel, clear: () => setLanguage('all') })
+  if (professionFilter) {
+    activeChips.push({
+      key: 'profession',
+      label: t(professionFilter === 'notary' ? 'lawyerDirectory.professionNotaries' : 'lawyerDirectory.professionLawyers'),
+      clear: () => setProfession('all'),
+    })
+  }
   if (verification === 'verified') {
     activeChips.push({ key: 'verified', label: t('offers.verified'), clear: () => setVerification('all') })
   }
@@ -451,6 +461,7 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
     setLanguage('all')
     setMinRating('')
     setVerification('all')
+    setProfession('all')
     if (selectedLocation) void changeLocation(null)
   }
 
@@ -557,6 +568,23 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
                 onChange={(selected) => setLanguage(selected ? item.value : 'all')}
               >
                 {item.label}
+              </ToggleButton>
+            ))}
+          </div>
+        </FilterSection>
+      ) : null}
+
+      {tab === 'experts' ? (
+        <FilterSection title={t('lawyerDirectory.professionFilter')}>
+          <div className="of-chip-list">
+            {(['all', 'lawyer', 'notary'] as const).map((value) => (
+              <ToggleButton
+                key={value}
+                className="of-chip"
+                isSelected={profession === value}
+                onChange={() => setProfession(value)}
+              >
+                {t(value === 'all' ? 'lawyerDirectory.professionAll' : value === 'notary' ? 'lawyerDirectory.professionNotaries' : 'lawyerDirectory.professionLawyers')}
               </ToggleButton>
             ))}
           </div>
@@ -773,6 +801,18 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
                     options={[
                       { value: 'all', label: t('offers.all') },
                       ...subcategories.map((subcategory) => ({ value: subcategory._id, label: catalogLabel(subcategory, namesLang) })),
+                    ]}
+                  />
+                ) : null}
+                {tab === 'experts' ? (
+                  <FilterSelect
+                    label={t('lawyerDirectory.professionFilter')}
+                    value={profession}
+                    onChange={(value) => setProfession(value === 'lawyer' || value === 'notary' ? value : 'all')}
+                    options={[
+                      { value: 'all', label: t('lawyerDirectory.professionAll') },
+                      { value: 'lawyer', label: t('lawyerDirectory.professionLawyers') },
+                      { value: 'notary', label: t('lawyerDirectory.professionNotaries') },
                     ]}
                   />
                 ) : null}

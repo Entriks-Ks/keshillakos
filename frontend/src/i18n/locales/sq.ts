@@ -1,5 +1,9 @@
 const sq = {
   lawyerDirectory: {
+    professionFilter: 'Profesioni',
+    professionAll: 'Të gjithë',
+    professionLawyers: 'Avokatë',
+    professionNotaries: 'Noterë',
     professions: { lawyer: 'Avokat', notary: 'Noter', law_firm: 'Zyrë ligjore' },
     listedArbk: 'Listim nga regjistri i ARBK',
     noticeArbk: 'Ky profil vjen nga regjistri publik i bizneseve të Kosovës (ARBK). Nuk është regjistruar ende në Keshillohu, prandaj këtu nuk ka shërbime, tarifa ose vlerësime.',
