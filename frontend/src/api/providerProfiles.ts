@@ -208,7 +208,7 @@ export async function fetchDirectoryLawyer(id: string, signal?: AbortSignal) {
 
 export type ExpertResult = DirectoryExpert | { kind: 'registered'; id: string }
 
-export async function fetchMarketplaceProviders(params: { cityId?: string; page?: number; limit?: number; tab?: string; q?: string; categoryId?: string; subcategoryId?: string; delivery?: string; language?: string; minRating?: string; verification?: string; sort?: string; countsOnly?: boolean; includeDirectory?: boolean } = {}, signal?: AbortSignal) {
+export async function fetchMarketplaceProviders(params: { cityId?: string; page?: number; limit?: number; tab?: string; q?: string; categoryId?: string; subcategoryId?: string; delivery?: string; language?: string; minRating?: string; verification?: string; profession?: string; sort?: string; countsOnly?: boolean; includeDirectory?: boolean } = {}, signal?: AbortSignal) {
   const { data } = await api.get<{
     providers?: unknown
     expertOrder?: ExpertResult[]

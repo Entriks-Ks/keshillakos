@@ -244,7 +244,10 @@ async function listMarketplaceProviders(cityId) {
 }
 async function listMarketplaceProviderPage(query, input) {
     await (0, ratingService_1.backfillUnmoderatedPendingReviews)();
-    const registered = (0, marketplaceQuery_1.providerDirectoryPipeline)(query, false);
+    // Notaries are listed only from the register: the notary filter keeps registered companies but no registered experts.
+    const registered = query.profession === 'notary'
+        ? [...(0, marketplaceQuery_1.providerDirectoryPipeline)(query, false), { $match: { providerType: 'business' } }]
+        : (0, marketplaceQuery_1.providerDirectoryPipeline)(query, false);
     const directory = await (0, lawyerDirectoryService_1.lawyerDirectoryUnion)(query);
     const combined = directory ? [...registered, directory] : registered;
     const counts = await ProviderProfile_1.ProviderProfile.aggregate([...combined, { $group: { _id: '$providerType', total: { $sum: 1 } } }]);

@@ -248,7 +248,10 @@ export async function listMarketplaceProviders(cityId?: string) {
 
 export async function listMarketplaceProviderPage(query: Record<string, unknown>, input: PaginationInput) {
   await backfillUnmoderatedPendingReviews()
-  const registered = providerDirectoryPipeline(query, false)
+  // Notaries are listed only from the register: the notary filter keeps registered companies but no registered experts.
+  const registered = query.profession === 'notary'
+    ? [...providerDirectoryPipeline(query, false), { $match: { providerType: 'business' } }]
+    : providerDirectoryPipeline(query, false)
   const directory = await lawyerDirectoryUnion(query)
   const combined = directory ? [...registered, directory] : registered
   const counts = await ProviderProfile.aggregate<{ _id: string; total: number }>([...combined, { $group: { _id: '$providerType', total: { $sum: 1 } } }])

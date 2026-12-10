@@ -171,7 +171,10 @@ export async function lawyerDirectoryUnion(query: Record<string, unknown>): Prom
     'avokat', 'avokate', 'avokatet', 'juridik', 'juridike', 'anwalt', 'anwalte', 'rechtsanwalt', 'rechtsanwalte', 'recht'])
   const notaryTerms = new Set(['noter', 'noteri', 'noteret', 'notar', 'notare', 'notary', 'notaries'])
   const searchTerms = terms.filter(term => !professionTerms.has(term) && !notaryTerms.has(term))
+  // The experts filter (profession=lawyer|notary) never hides law firms, which belong to the companies tab.
+  const profession = query.profession === 'lawyer' || query.profession === 'notary' ? query.profession : undefined
   if (terms.some(term => notaryTerms.has(term))) match.profession = 'notary'
+  else if (profession) match.profession = { $in: [profession, 'law_firm'] }
   if (searchTerms.length) match.$and = searchTerms.map(term => ({ searchText: { $regex: term } }))
 
   const contacts = process.env.LAWYER_DIRECTORY_PUBLIC_CONTACTS === 'true' ? {
