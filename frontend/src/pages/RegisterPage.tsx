@@ -89,8 +89,13 @@ export default function RegisterPage() {
     setSubmitting(true)
     try {
       await register(result.data.firstName, result.data.lastName, result.data.email, result.data.password)
+<<<<<<< Updated upstream
       // The account stays inactive until the emailed code is confirmed.
       navigate(routePath('verifyEmail'), { replace: true })
+=======
+      toast.success(t('register.success'))
+      navigate('/dashboard', { replace: true })
+>>>>>>> Stashed changes
     } catch (err) {
       toast.danger(getErrorMessage(err))
     } finally {

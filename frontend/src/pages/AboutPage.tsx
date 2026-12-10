@@ -57,6 +57,25 @@ export default function AboutPage() {
                   <span>{t('about.ctaBecome')}</span>
                 </Link>
               </div>
+<<<<<<< Updated upstream
+=======
+
+              {/* Trust highlights under Hero CTAs */}
+              <div className="ab-hero-pills" aria-label={t('landing.about.highlightsLabel')}>
+                <div className="ab-hero-pill">
+                  <BadgeCheck size={16} className="ab-pill-icon" aria-hidden />
+                  <span>{t('about.pillVerified')}</span>
+                </div>
+                <div className="ab-hero-pill">
+                  <Globe size={16} className="ab-pill-icon" aria-hidden />
+                  <span>{t('about.pillDiaspora')}</span>
+                </div>
+                <div className="ab-hero-pill">
+                  <ShieldCheck size={16} className="ab-pill-icon" aria-hidden />
+                  <span>{t('about.pillCalm')}</span>
+                </div>
+              </div>
+>>>>>>> Stashed changes
             </div>
 
             <div className="kh-card" style={{ padding: 28 }}>

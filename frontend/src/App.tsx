@@ -117,7 +117,10 @@ export default function App() {
             {/* Public pages: one route per language, built from src/routes/routeMap.ts. */}
             {localizedRoutes('home', <HomePage />)}
             {localizedRoutes('about', <AboutPage />)}
+<<<<<<< Updated upstream
             {localizedRoutes('howItWorks', <HowItWorksPage />)}
+=======
+>>>>>>> Stashed changes
             {localizedRoutes('plans', <PlansPage />)}
             {localizedRoutes('terms', <LegalPage kind="terms" />)}
             {localizedRoutes('privacy', <LegalPage kind="privacy" />)}
@@ -125,25 +128,34 @@ export default function App() {
             {localizedRoutes('services', <OffersPage tab="services" />)}
             {localizedRoutes('experts', <OffersPage tab="experts" />)}
             {localizedRoutes('companies', <OffersPage tab="companies" />)}
+<<<<<<< Updated upstream
             {localizedRoutes('professions', <ProfessionsPage />)}
             {localizedRoutes('guides', <GuidesIndexPage />)}
             {localizedRoutes('guideDetail', <GuideDetailPage />)}
+=======
+>>>>>>> Stashed changes
             {localizedRoutes('compare', <CompareLawyersPage />)}
             {localizedRoutes('community', <CommunityPage />)}
             {localizedRoutes('aiAssistant', <AiChatPage />)}
             {localizedRoutes('serviceDetail', <ServiceDetailPage />)}
             {localizedRoutes('provider', <ProviderProfilePage />)}
+<<<<<<< Updated upstream
             {localizedRoutes('lawyer', <DirectoryLawyerPage />)}
+=======
+>>>>>>> Stashed changes
 
             <Route element={<PublicOnlyRoute />}>
               {localizedRoutes('login', <LoginPage />)}
               {localizedRoutes('register', <RegisterPage />)}
             </Route>
 
+<<<<<<< Updated upstream
             <Route element={<PendingVerificationRoute />}>
               {localizedRoutes('verifyEmail', <VerifyEmailPage />)}
             </Route>
 
+=======
+>>>>>>> Stashed changes
             {/* Dashboards stay language-neutral (private, noindex, linked from backend notifications). */}
             <Route element={<ProtectedRoute />}>
               <Route path="/dashboard" element={<DashboardRedirect />} />

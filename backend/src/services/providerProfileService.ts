@@ -1,7 +1,11 @@
 import { validatedLanguageSkills, validatedExperience, reconcileLanguageSkills, type LanguageSkill } from '../models/profileDetails'
 import { notifyUsers } from './notificationService'
+<<<<<<< Updated upstream
 import { marketplaceOrder, providerDirectoryPipeline } from './marketplaceQuery'
 import { lawyerDirectoryUnion, type DirectoryExpertCard } from './lawyerDirectoryService'
+=======
+import { providerDirectoryPipeline } from './marketplaceQuery'
+>>>>>>> Stashed changes
 import { paginationMeta, queryPage, type PaginationInput } from './pagination'
 import { Types } from 'mongoose'
 import { Business } from '../models/Business'

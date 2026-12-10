@@ -4,6 +4,7 @@ import type { UserRole } from '../api/auth'
 import { useAuth } from './AuthContext'
 import { getDashboardPath, resolveActiveContext } from '../utils/dashboardPath'
 import { routePath } from '../routes/routeMap'
+<<<<<<< Updated upstream
 
 function Loading() {
   const { t } = useTranslation()
@@ -16,6 +17,11 @@ function Loading() {
 
 export function ProtectedRoute() {
   const { user, pendingVerification, loading } = useAuth()
+=======
+
+export function ProtectedRoute() {
+  const { user, loading } = useAuth()
+>>>>>>> Stashed changes
   const { t } = useTranslation()
 
   if (loading) {
@@ -26,13 +32,20 @@ export function ProtectedRoute() {
     )
   }
 
+<<<<<<< Updated upstream
   if (pendingVerification) return <Navigate to={routePath('verifyEmail')} replace />
+=======
+>>>>>>> Stashed changes
   if (!user) return <Navigate to={routePath('login')} replace />
   return <Outlet />
 }
 
 export function RoleRoute({ roles }: { roles: UserRole[] }) {
+<<<<<<< Updated upstream
   const { user, pendingVerification, loading } = useAuth()
+=======
+  const { user, loading } = useAuth()
+>>>>>>> Stashed changes
   const { t } = useTranslation()
 
   if (loading) {
@@ -43,7 +56,10 @@ export function RoleRoute({ roles }: { roles: UserRole[] }) {
     )
   }
 
+<<<<<<< Updated upstream
   if (pendingVerification) return <Navigate to={routePath('verifyEmail')} replace />
+=======
+>>>>>>> Stashed changes
   if (!user) return <Navigate to={routePath('login')} replace />
   const userRoles = user.roles ?? ['user']
   if (!roles.some((role) => userRoles.includes(role))) {
@@ -53,7 +69,11 @@ export function RoleRoute({ roles }: { roles: UserRole[] }) {
 }
 
 export function PublicOnlyRoute() {
+<<<<<<< Updated upstream
   const { user, pendingVerification, loading } = useAuth()
+=======
+  const { user, loading } = useAuth()
+>>>>>>> Stashed changes
   const { t } = useTranslation()
 
   if (loading) {

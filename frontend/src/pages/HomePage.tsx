@@ -29,9 +29,22 @@ import { catalogLanguage } from '../i18n'
 import { getErrorMessage } from '../utils/errors'
 import { providerPath, servicePath } from '../utils/publicPaths'
 import { useSavedLocation } from '../hooks/useSavedLocation'
+<<<<<<< Updated upstream
 import { PROFESSION_TAXONOMY, type ProfessionGroupItem } from '../data/taxonomy'
 import { localeOfPath, routePath, type Locale } from '../routes/routeMap'
 import './HomePage.css'
+=======
+import heroPlaceholder from '../assets/hero.png'
+import HomeHeroVisual from './HomeHeroVisual'
+import HomeArticlesSection from './HomeArticlesSection'
+import { routePath } from '../routes/routeMap'
+import './HomeCategories.css'
+
+const CATEGORY_LEADS: Record<string, string> = {
+  'legal-services': 'home.leadLegal',
+  'accounting-and-business': 'home.leadAccounting',
+}
+>>>>>>> Stashed changes
 
 /* =========================================================================
    Homepage v2 (design canvas "Keshillohu – Homepage modern", artboard V2).
@@ -40,6 +53,7 @@ import './HomePage.css'
    ========================================================================= */
 const TOTAL_STEPS = 7
 
+<<<<<<< Updated upstream
 const GROUP_ICONS: Record<string, LucideIcon> = {
   law: Scale,
   notary: FileCheck2,
@@ -49,6 +63,34 @@ const GROUP_ICONS: Record<string, LucideIcon> = {
   management: Briefcase,
   health: HeartPulse,
   more: Grid2x2,
+=======
+const MATCH_LANGUAGE_KEYS: Record<MatchIntake['language'], string> = {
+  Albanian: 'home.albanian',
+  German: 'home.german',
+  English: 'home.english',
+}
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
+  'home-and-property': House,
+  'gardening-and-outdoor': Trees,
+  'auto-and-transportation': CarFront,
+  'legal-services': Scale,
+  'accounting-and-business': Calculator,
+  'it-and-technology': Monitor,
+  'marketing-and-creative': Megaphone,
+  'education-and-tutoring': GraduationCap,
+  'translation-and-language': Languages,
+  'career-development': TrendingUp,
+  'real-estate': Building2,
+  'architecture-and-engineering': DraftingCompass,
+  'finance-and-insurance': WalletCards,
+  'beauty-and-personal-care': Scissors,
+  'fitness-and-wellness': Dumbbell,
+  'events-and-weddings': PartyPopper,
+  'family-and-care': HeartHandshake,
+  'diaspora-and-relocation': Plane,
+  'personal-and-lifestyle': ShoppingBag,
+  'other-services': LayoutGrid,
+>>>>>>> Stashed changes
 }
 
 /** Photos already in public/images (no gavels, scales or handshakes, per the brief). */
@@ -120,9 +162,20 @@ export default function HomePage() {
   const [question, setQuestion] = useState('')
 
   const matching = searchMode === 'guided'
+<<<<<<< Updated upstream
   const groups = PROFESSION_TAXONOMY
   const current = groups[activeGroup] ?? groups[0]
   const marquee = groups.filter((g) => g.id !== 'more').map((g) => g.title[locale])
+=======
+  const selectedCategory = categories.find((item) => item._id === selectedCategoryId)
+  const subcategoriesLoading = Boolean(selectedCategoryId && subcategoriesResult.categoryId !== selectedCategoryId)
+  const subcategories = subcategoriesLoading ? [] : subcategoriesResult.items
+  const subcategoriesError = subcategoriesLoading ? '' : subcategoriesResult.error
+  const popularCategories = useMemo(
+    () => categories.slice(0, POPULAR_CATEGORY_COUNT),
+    [categories],
+  )
+>>>>>>> Stashed changes
 
   useEffect(() => {
     setIntake((previous) => ({
@@ -249,7 +302,24 @@ export default function HomePage() {
 
   function startBrowse() {
     setSearchMode('browse')
+<<<<<<< Updated upstream
     resetMatch()
+=======
+    setMatches(null)
+    setResultMessage('')
+    setEngine('')
+    scrollToHero()
+    requestAnimationFrame(() => needInputRef.current?.focus())
+  }
+
+  function browseOffers(need = intake.need, context: { categoryId?: string; subcategoryId?: string } = {}) {
+    const params = new URLSearchParams()
+    const query = need.trim()
+    if (query) params.set('q', query)
+    if (context.categoryId) params.set('categoryId', context.categoryId)
+    if (context.subcategoryId) params.set('subcategoryId', context.subcategoryId)
+    navigate(routePath('services', { search: params }))
+>>>>>>> Stashed changes
   }
 
   function onSearchSubmit(e: FormEvent) {
@@ -544,10 +614,43 @@ export default function HomePage() {
                           </fieldset>
                         )}
 
+<<<<<<< Updated upstream
                         {matchError && (
                           <p className="khm-error" role="alert">
                             {matchError}
                           </p>
+=======
+                        {/* Step 7: Contact Method */}
+                        {step === 7 && (
+                          <fieldset className="hm-wizard-fieldset">
+                            <legend className="hm-wizard-legend">{t('home.contact')}</legend>
+                            <p className="hm-wizard-hint">{t('home.contactHint')}</p>
+                            <div className="hm-choice-cards-grid is-3col">
+                              {(
+                                [
+                                  ['chat', t('dash.chat'), t('home.contactChatDesc'), MessageCircle],
+                                  ['phone', t('home.phone'), t('home.contactPhoneDesc'), Phone],
+                                  ['email', t('req.email'), t('home.contactEmailDesc'), Mail],
+                                ] as const
+                              ).map(([value, label, sub, Icon]) => (
+                                <button
+                                  key={value}
+                                  type="button"
+                                  className={`hm-choice-card ${intake.contact === value ? 'is-selected' : ''}`}
+                                  onClick={() => update('contact', value)}
+                                >
+                                  <div className="hm-choice-card-icon">
+                                    <Icon size={18} aria-hidden />
+                                  </div>
+                                  <div className="hm-choice-card-body">
+                                    <span className="hm-choice-card-title">{label}</span>
+                                    <span className="hm-choice-card-sub">{sub}</span>
+                                  </div>
+                                </button>
+                              ))}
+                            </div>
+                          </fieldset>
+>>>>>>> Stashed changes
                         )}
 
                         <div className="khm-wizard-actions">
@@ -593,8 +696,17 @@ export default function HomePage() {
                                 </p>
                                 <ul className="khm-match-meta">
                                   <li>{m.location}</li>
+<<<<<<< Updated upstream
                                   {m.languages.length > 0 && <li>{m.languages.join(', ')}</li>}
                                   {m.verified && <li>{t('home.verified', { defaultValue: 'I verifikuar' })}</li>}
+=======
+                                  <li>
+                                    {m.languages.length > 0
+                                      ? m.languages.join(', ')
+                                      : intake.language ? t(MATCH_LANGUAGE_KEYS[intake.language]) : ''}
+                                  </li>
+                                  {m.verified && <li className="match-verified">{t('home.verified')}</li>}
+>>>>>>> Stashed changes
                                   <li>{m.respondsWithin}</li>
                                 </ul>
                                 <p className="khm-match-reason">{m.reason}</p>
@@ -637,9 +749,92 @@ export default function HomePage() {
                           ))}
                         </ol>
                       )}
+<<<<<<< Updated upstream
                       <div className="khm-wizard-actions">
                         <button type="button" className="kh-btn kh-btn-outline" onClick={onBack}>
                           {t('home.back', { defaultValue: 'Kthehu' })}
+=======
+                    </div>
+                  )}
+                </div>
+
+                {/* Trust Badges under Hero */}
+                <div className="hm-hero-pills" aria-label={t('landing.heroPillsLabel')}>
+                  <div className="hm-hero-pill">
+                    <BadgeCheck size={16} className="hm-pill-icon" aria-hidden />
+                    <span>{t('home.trustBadge1')}</span>
+                  </div>
+                  <div className="hm-hero-pill">
+                    <Globe size={16} className="hm-pill-icon" aria-hidden />
+                    <span>{t('home.trustBadge2')}</span>
+                  </div>
+                  <div className="hm-hero-pill">
+                    <ShieldCheck size={16} className="hm-pill-icon" aria-hidden />
+                    <span>{t('home.trustBadge3')}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: Hero Visual */}
+              <div className="tt-hero-visual-col">
+                <HomeHeroVisual />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* CATEGORIES SECTION */}
+        {searchMode !== 'guided' && (
+          <section id="categories" className="tt-categories" aria-labelledby="categories-heading">
+            <div className="tt-section-inner">
+              <div className="tt-section-head">
+                <h2 id="categories-heading">{t('home.categories')}</h2>
+                <p>{t('home.categoriesLead')}</p>
+              </div>
+
+              {categoriesLoading && (
+                <p className="muted" role="status">
+                  {t('home.loadingCategories')}
+                </p>
+              )}
+              {catalogError && (
+                <p className="error" role="alert">
+                  {catalogError}
+                </p>
+              )}
+              {!categoriesLoading && !catalogError && categories.length === 0 && (
+                <p className="muted">{t('home.noCategories')}</p>
+              )}
+
+              {/* Modern Primary Domain Selector Cards */}
+              {categories.length > 0 && (
+                <div className="hm-category-tabs" role="tablist" aria-label={t('home.categoryGroup')}>
+                  {[...categories]
+                    .sort((a, b) => Number(a.slug !== 'legal-services') - Number(b.slug !== 'legal-services'))
+                    .map((category) => {
+                      const Icon = CATEGORY_ICONS[category.slug] ?? BriefcaseBusiness
+                      const name = category.name[namesLang] || category.name.sq
+                      const isSelected = selectedCategoryId === category._id
+                      return (
+                        <button
+                          key={category._id}
+                          type="button"
+                          role="tab"
+                          aria-selected={isSelected}
+                          className={`hm-category-card ${isSelected ? 'is-active' : ''}`}
+                          onClick={() => setSelectedCategoryId(category._id)}
+                        >
+                          <div className="hm-category-mark" aria-hidden>
+                            <Icon size={26} strokeWidth={1.8} />
+                          </div>
+                          <div className="hm-category-body">
+                            <span className="hm-category-tag">{t('landing.mainCategory')}</span>
+                            <h3 className="hm-category-title">{name}</h3>
+                            <p className="hm-category-lead">
+                              {t(CATEGORY_LEADS[category.slug] || 'home.leadFallback')}
+                            </p>
+                          </div>
+>>>>>>> Stashed changes
                         </button>
                       </div>
                     </div>

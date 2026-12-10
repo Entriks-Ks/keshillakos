@@ -971,7 +971,11 @@ const sq = {
       closeConfirm: 'Çaktivizo',
     },
     feedback: {
+<<<<<<< Updated upstream
       lead: 'Mesazhet që vizitorët dhe përdoruesit dërgojnë për Keshillohu nga fundi i faqes.',
+=======
+      lead: 'Mesazhet që vizitorët dhe përdoruesit dërgojnë për Këshillohu nga fundi i faqes.',
+>>>>>>> Stashed changes
       loadError: 'Feedback nuk u ngarkua',
       markedRead: 'U shënua si i lexuar.',
       unread_one: '{{count}} i palexuar',
@@ -1048,6 +1052,7 @@ const sq = {
       offerServicesText: 'Krijo profil eksperti për të publikuar shërbime dhe për të marrë kërkesa nga klientët.',
       becomeExpert: 'Bëhu ekspert',
       orRegisterCompany: 'ose regjistro kompaninë',
+<<<<<<< Updated upstream
       noServicesText: 'Shërbimet e publikuara shfaqen në ofertat e Keshillohu.',
     },
     provider: {
@@ -1055,6 +1060,15 @@ const sq = {
       activityTextNoServices: 'Kërkesat nga klientët vijnë pasi të publikosh një shërbim në ofertat e Keshillohu.',
       viewPublicProfile: 'Shiko profilin publik',
       noServicesText: 'Krijo shërbimin e parë. Shërbimet aktive shfaqen në ofertat e Keshillohu dhe klientët të dërgojnë kërkesa.',
+=======
+      noServicesText: 'Shërbimet e publikuara shfaqen në ofertat e Këshillohu.',
+    },
+    provider: {
+      activityTextServices: 'Kërkesat nga klientët dhe bisedat me ta do të shfaqen këtu sapo të vijnë.',
+      activityTextNoServices: 'Kërkesat nga klientët vijnë pasi të publikosh një shërbim në ofertat e Këshillohu.',
+      viewPublicProfile: 'Shiko profilin publik',
+      noServicesText: 'Krijo shërbimin e parë. Shërbimet aktive shfaqen në ofertat e Këshillohu dhe klientët të dërgojnë kërkesa.',
+>>>>>>> Stashed changes
     },
     company: {
       verified: 'E verifikuar',
@@ -1062,16 +1076,27 @@ const sq = {
       teamMembers_one: '{{count}} ekspert në ekip',
       teamMembers_other: '{{count}} ekspertë në ekip',
       activityTextServices: 'Kërkesat për kompaninë dhe bisedat me klientët do të shfaqen këtu sapo të vijnë.',
+<<<<<<< Updated upstream
       activityTextNoServices: 'Kërkesat nga klientët vijnë pasi kompania të publikojë një shërbim në ofertat e Keshillohu.',
       manage: 'Menaxho',
       noTeamTitle: 'Ende nuk ka ekspertë në ekip',
       noTeamText: 'Fto ekspertë që janë në Keshillohu me email-in e tyre. Pasi e pranojnë ftesën, klientët i shohin te profili i kompanisë.',
+=======
+      activityTextNoServices: 'Kërkesat nga klientët vijnë pasi kompania të publikojë një shërbim në ofertat e Këshillohu.',
+      manage: 'Menaxho',
+      noTeamTitle: 'Ende nuk ka ekspertë në ekip',
+      noTeamText: 'Fto ekspertë që janë në Këshillohu me email-in e tyre. Pasi e pranojnë ftesën, klientët i shohin te profili i kompanisë.',
+>>>>>>> Stashed changes
       inviteExpert: 'Fto ekspert',
       manager: 'Menaxher',
       invitesHint: 'Ekspertët i shohin ftesat te profili i tyre.',
       services: 'Shërbimet e kompanisë',
       noServicesTitle: 'Kompania nuk ka publikuar shërbime',
+<<<<<<< Updated upstream
       noServicesText: 'Shërbimet aktive shfaqen në ofertat e Keshillohu dhe klientët i dërgojnë kërkesa kompanisë.',
+=======
+      noServicesText: 'Shërbimet aktive shfaqen në ofertat e Këshillohu dhe klientët i dërgojnë kërkesa kompanisë.',
+>>>>>>> Stashed changes
       addExpert: 'Shto ekspert',
       noCompanyTitle: 'Ende nuk ke një kompani',
       noCompanyText: 'Krijo profilin e kompanisë për të ftuar ekspertë, për të publikuar shërbime dhe për të marrë kërkesa nga klientët.',
@@ -1114,7 +1139,11 @@ const sq = {
       toastCopyFailed: 'Dështoi kopjimi.',
       toastCleared: 'Biseda u pastrua.',
       you: 'Ju',
+<<<<<<< Updated upstream
       transcriptTitle: 'Bisedë me Këshilla AI (Keshillohu):',
+=======
+      transcriptTitle: 'Bisedë me Këshilla AI (KeshillaKos):',
+>>>>>>> Stashed changes
       thinking: 'Këshilla AI po analizon kërkesën...',
       thinkingAria: 'Asistenti po mendon...',
       onlineAria: 'Statusi: Online',
@@ -1123,7 +1152,11 @@ const sq = {
     page: {
       badge: 'Këshilla AI • Fuqizuar me Gemini AI',
       title: 'Asistenti yt inteligjent për <hl>Kosovën</hl>',
+<<<<<<< Updated upstream
       lead: 'Merr përgjigje të menjëhershme për hapat ligjorë, regjistrimin në ARBK, taksat në ATK dhe zbulo ekspertët e duhur të verifikuar në Keshillohu.',
+=======
+      lead: 'Merr përgjigje të menjëhershme për hapat ligjorë, regjistrimin në ARBK, taksat në ATK dhe zbulo ekspertët e duhur të verifikuar në KeshillaKos.',
+>>>>>>> Stashed changes
       free: 'Falas',
       verifiedLink: 'Lidhje me ekspertë të verifikuar',
       chips: {
@@ -1163,15 +1196,25 @@ const sq = {
         },
         plans: {
           badge: 'Platforma',
+<<<<<<< Updated upstream
           title: 'Planet në Keshillohu',
           desc: 'Plani Standard dhe Pro me 0% komision për ofruesit',
           prompt: 'Cilat janë përfitimet e Planit Pro në Keshillohu dhe sa kushton anëtarësimi?',
+=======
+          title: 'Planet në KeshillaKos',
+          desc: 'Plani Standard dhe Pro me 0% komision për ofruesit',
+          prompt: 'Cilat janë përfitimet e Planit Pro në KeshillaKos dhe sa kushton anëtarësimi?',
+>>>>>>> Stashed changes
         },
         becomeExpert: {
           badge: 'Karrierë',
           title: 'Regjistrohu si ekspert',
           desc: 'Si të ofrosh shërbime profesionale dhe të marrësh klientë',
+<<<<<<< Updated upstream
           prompt: 'Si mund të regjistrohem si ekspert i verifikuar në platformën Keshillohu?',
+=======
+          prompt: 'Si mund të regjistrohem si ekspert i verifikuar në platformën KeshillaKos?',
+>>>>>>> Stashed changes
         },
       },
       whyTitle: 'Pse Këshilla AI?',
@@ -1206,7 +1249,11 @@ const sq = {
         plans: {
           badge: 'Ekspertë',
           text: 'Plani Pro dhe 0% komision',
+<<<<<<< Updated upstream
           prompt: 'Çfarë përfitimesh ka Plani Pro në Keshillohu?',
+=======
+          prompt: 'Çfarë përfitimesh ka Plani Pro në KeshillaKos?',
+>>>>>>> Stashed changes
         },
       },
       ask: 'Pyet',
@@ -1220,7 +1267,11 @@ const sq = {
       inputAria: 'Shkruani pyetjen tuaj për ligj, taksa, kontrata, ARBK apo shërbime',
       send: 'Dërgo pyetjen',
       keyHint: '<kbd>Enter</kbd> për të dërguar · <kbd>Shift</kbd>+<kbd>Enter</kbd> rresht i ri',
+<<<<<<< Updated upstream
       disclaimer: 'Përgjigjet janë orientuese. Për veprime zyrtare konsultohuni me ekspertët e licencuar në Keshillohu.',
+=======
+      disclaimer: 'Përgjigjet janë orientuese. Për veprime zyrtare konsultohuni me ekspertët e licencuar në KeshillaKos.',
+>>>>>>> Stashed changes
       error: 'Ndodhi një gabim gjatë lidhjes me asistentin. Ju lutem provoni sërish ose zgjidhni një nga pyetjet e sugjeruara.',
     },
     widget: {
@@ -1250,26 +1301,42 @@ const sq = {
         },
         plans: {
           title: 'Planet & 0% komision',
+<<<<<<< Updated upstream
           prompt: 'Si funksionon platforma Keshillohu dhe çfarë përfitimesh ka Plani Pro për ofruesit?',
+=======
+          prompt: 'Si funksionon platforma KeshillaKos dhe çfarë përfitimesh ka Plani Pro për ofruesit?',
+>>>>>>> Stashed changes
         },
       },
       pill: 'Keni pyetje? Pyet AI',
       openAria: 'Hap asistentin Këshilla AI',
       closeAria: 'Mbyll Këshilla AI',
       closeAssistant: 'Mbyll asistentin',
+<<<<<<< Updated upstream
       subtitle: 'Asistenti virtual i Keshillohu',
+=======
+      subtitle: 'Asistenti virtual i KeshillaKos',
+>>>>>>> Stashed changes
       fullPage: 'Hap në faqe të plotë',
       minimize: 'Minimizo',
       minimizeAria: 'Minimizo dritaren',
       confirmClear: 'Dëshironi ta pastroni bisedën?',
+<<<<<<< Updated upstream
       officialBadge: 'Asistenti zyrtar i Keshillohu',
+=======
+      officialBadge: 'Asistenti zyrtar i KeshillaKos',
+>>>>>>> Stashed changes
       welcomeTitle: 'Si mund t\'ju ndihmoj sot?',
       welcomeDesc: 'Jam këtu për t\'ju ndihmuar me ligjin në Kosovë, regjistrimin e biznesit, taksat dhe gjetjen e ekspertëve të verifikuar.',
       placeholder: 'Shkruaj pyetjen tuaj (ligj, taksa, kontrata)...',
       sendTitle: 'Dërgo mesazhin (Enter)',
       send: 'Dërgo mesazhin',
       keyHint: 'Shtyp <strong>Enter</strong> për dërgim',
+<<<<<<< Updated upstream
       disclaimer: 'Verifikoni këshillat me një ekspert të licencuar në Keshillohu.',
+=======
+      disclaimer: 'Verifikoni këshillat me një ekspert të licencuar në KeshillaKos.',
+>>>>>>> Stashed changes
       error: 'Më vjen keq, ndodhi një gabim gjatë përpunimit të kërkesës suaj. Mund të provoni përsëri ose të zgjidhni një nga pyetjet e sugjeruara.',
     },
     trust: {
@@ -1309,7 +1376,11 @@ const sq = {
     recs: {
       loadError: 'Nuk arritëm të ngarkojmë analizën nga AI.',
       maxTitle: 'Siguri maksimale e profilit ({{score}}%)',
+<<<<<<< Updated upstream
       maxDesc: 'Urime! Profili juaj përmbush të gjitha standardet e larta të besueshmërisë në Keshillohu.',
+=======
+      maxDesc: 'Urime! Profili juaj përmbush të gjitha standardet e larta të besueshmërisë në KëshillaKos.',
+>>>>>>> Stashed changes
       eyebrow: 'Optimizim nga AI • Besueshmëria & siguria',
       titleCompany: 'Këshilla AI për kompaninë',
       titleProvider: 'Këshilla AI për ofruesin',
@@ -1438,6 +1509,7 @@ const sq = {
     passwordChanged: 'Fjalëkalimi u ndryshua me sukses',
     passwordChangeFailed: 'Ndryshimi i fjalëkalimit dështoi',
     passwordChangeNotAllowed: 'Nuk lejohet ndryshimi i fjalëkalimit',
+<<<<<<< Updated upstream
     emailNotVerified: 'Verifiko adresën e email-it për të vazhduar',
     emailAlreadyVerified: 'Email-i është verifikuar tashmë',
     otpFormat: 'Kodi duhet të ketë 6 shifra',
@@ -1449,6 +1521,8 @@ const sq = {
     otpDeliveryFailed: 'Email-i me kodin nuk u dërgua. Provo sërish pas pak',
     verificationUnavailable: 'Verifikimi i email-it nuk është i disponueshëm për momentin. Provo sërish pas pak',
     tooManyRequests: 'Shumë kërkesa. Provo përsëri më vonë',
+=======
+>>>>>>> Stashed changes
     tooManyAttempts: 'Shumë tentativa. Provo më vonë',
     loginFailed: 'Hyrja dështoi',
     googleLoginFailed: 'Hyrja me Google dështoi',
@@ -1915,6 +1989,7 @@ const sq = {
       voiceOnlyAction: 'Kalo vetëm në zë',
       voiceOnly: 'Vetëm zë',
       videoVoice: 'Video/Zë',
+<<<<<<< Updated upstream
       shareScreen: 'Ndaj ekranin',
       shareScreenAction: 'Ndaj ekranin tënd',
       stopShare: 'Ndalo ndarjen',
@@ -1940,6 +2015,8 @@ const sq = {
       stopRecording: 'Ndalo inç.',
       stopRecordingAction: 'Ndalo inçizimin dhe ruaj videon',
       peerRecording: '{{name}} po e inçizon këtë thirrje',
+=======
+>>>>>>> Stashed changes
       errors: {
         micDenied: 'Qasja në mikrofon u refuzua. Ju lutem lejoni mikrofonin në cilësime.',
         cameraInUse: 'Kamera po përdoret nga një dritare ose aplikacion tjetër. Thirrja po vazhdon me mikrofon (zë).',
@@ -1947,8 +2024,11 @@ const sq = {
         cameraNotFound: 'Nuk u gjet asnjë kamerë e lidhur.',
         cameraFailed: 'Kamera nuk mund të aktivizohet. Thirrja po vazhdon me zë.',
         connectFailed: 'Dështoi lidhja me serverin e thirrjeve (LiveKit)',
+<<<<<<< Updated upstream
         screenShareFailed: 'Ndarja e ekranit nuk mund të nisej.',
         recordingFailed: 'Inçizimi nuk mund të nisej.',
+=======
+>>>>>>> Stashed changes
       },
     },
   },
@@ -2151,7 +2231,11 @@ const sq = {
       linkCopied: 'Lidhja e kësaj pyetjeje u kopjua në kujtesë!',
     },
     hero: {
+<<<<<<< Updated upstream
       kicker: 'Komuniteti Keshillohu',
+=======
+      kicker: 'Komuniteti Këshillohu',
+>>>>>>> Stashed changes
       activeQuestions_one: '{{count}} pyetje aktive',
       activeQuestions_other: '{{count}} pyetje aktive',
       title: 'Pyet komunitetin.',
@@ -2185,6 +2269,7 @@ const sq = {
       publishing: 'Duke u publikuar...',
       publish: 'Publiko pyetjen',
     },
+<<<<<<< Updated upstream
     anon: {
       name: "Anonim",
       postLabel: "Posto anonimisht",
@@ -2194,6 +2279,8 @@ const sq = {
       adminNote: "Postuar anonimisht. Emri shfaqet vetëm për administratorët.",
       postAuthor: "Autori i pyetjes",
     },
+=======
+>>>>>>> Stashed changes
     guest: {
       title: 'Ke nevojë për një avokat apo ekspert?',
       text: 'Kyçu për të bërë pyetje, për të marrë rekomandime dhe tarifa orientuese — falas.',
@@ -2564,7 +2651,11 @@ const sq = {
     emailDesc: 'Përdoret për hyrjen në llogari dhe nuk mund të ndryshohet këtu.',
     phone: 'Numri i telefonit',
     profiles: 'Profilet e llogarisë',
+<<<<<<< Updated upstream
     securityDesc: 'Si hyn në Keshillohu dhe si mbrohet llogaria jote.',
+=======
+    securityDesc: 'Si hyn në Këshillohu dhe si mbrohet llogaria jote.',
+>>>>>>> Stashed changes
     passwordGoogle: 'Ke hyrë me Google, prandaj fjalëkalimin e menaxhon te llogaria jote Google.',
     passwordHint: 'Përdor një fjalëkalim të fortë që nuk e përdor në faqe të tjera.',
     changePassword: 'Ndrysho fjalëkalimin',
@@ -2576,8 +2667,13 @@ const sq = {
     emailOnly: 'Llogaria jote hyn me email dhe fjalëkalim.',
     privacyDesc: 'Pëlqimet dhe të drejtat e tua për të dhënat personale.',
     marketing: 'Komunikime promovuese',
+<<<<<<< Updated upstream
     marketingDesc: 'Lejo Keshillohu të të dërgojë lajme dhe oferta me email. Mund ta ndryshosh kurdo.',
     marketingOn: 'Do të marrësh lajme dhe oferta nga Keshillohu.',
+=======
+    marketingDesc: 'Lejo Këshillohu të të dërgojë lajme dhe oferta me email. Mund ta ndryshosh kurdo.',
+    marketingOn: 'Do të marrësh lajme dhe oferta nga Këshillohu.',
+>>>>>>> Stashed changes
     marketingOff: 'Nuk do të marrësh më komunikime promovuese.',
     dataCopy: 'Kopja e të dhënave',
     dataCopyDesc: 'Kërko një kopje të të dhënave personale që ruajmë për llogarinë tënde.',
@@ -2603,14 +2699,22 @@ const sq = {
     requestSent: 'Kërkesa u dërgua.',
     deletion: {
       title: 'Kërko fshirjen e llogarisë',
+<<<<<<< Updated upstream
       intro: 'Kërkesa i dërgohet ekipit të Keshillohu. Pasi ta verifikojmë, llogaria mbyllet dhe të dhënat e saj fshihen sipas politikës së privatësisë. Ky veprim nuk mund të kthehet.',
+=======
+      intro: 'Kërkesa i dërgohet ekipit të Këshillohu. Pasi ta verifikojmë, llogaria mbyllet dhe të dhënat e saj fshihen sipas politikës së privatësisë. Ky veprim nuk mund të kthehet.',
+>>>>>>> Stashed changes
       confirm: 'Kuptoj që fshirja e llogarisë është e përhershme.',
       submit: 'Dërgo kërkesën për fshirje',
       done: 'Kërkesa për fshirje u dërgua. Ekipi do ta shqyrtojë dhe do të të kontaktojë në <strong>{{email}}</strong>.',
     },
     export: {
       title: 'Kërko kopjen e të dhënave',
+<<<<<<< Updated upstream
       intro: 'Ekipi i Keshillohu do të përgatisë një kopje të të dhënave personale që ruajmë për llogarinë tënde.',
+=======
+      intro: 'Ekipi i Këshillohu do të përgatisë një kopje të të dhënave personale që ruajmë për llogarinë tënde.',
+>>>>>>> Stashed changes
       submit: 'Dërgo kërkesën',
       done: 'Kërkesa u dërgua. Ekipi do të të kontaktojë në <strong>{{email}}</strong>.',
     },
@@ -2704,8 +2808,13 @@ const sq = {
     company: {
       loading: 'Profili i kompanisë po ngarkohet…',
       none: 'Nuk ke ende kompani.',
+<<<<<<< Updated upstream
       lead: 'Menaxho të dhënat e kompanisë që shfaqen në Keshillohu.',
       editLead: 'Përditëso të dhënat e kompanisë që shfaqen në Keshillohu.',
+=======
+      lead: 'Menaxho të dhënat e kompanisë që shfaqen në Këshillohu.',
+      editLead: 'Përditëso të dhënat e kompanisë që shfaqen në Këshillohu.',
+>>>>>>> Stashed changes
       logo: 'Logoja e kompanisë',
       changeLogo: 'Ndrysho logon',
       uploadLogo: 'Ngarko logon',
@@ -2807,8 +2916,13 @@ const sq = {
     },
   },
   team: {
+<<<<<<< Updated upstream
     lead: 'Fto ekspertë që janë tashmë në Keshillohu. Pasi e pranojnë ftesën, klientët i shohin te profili i kompanisë, u shkruajnë dhe caktojnë takim.',
     leadWithCompany: 'Ekipi i {{company}}. Fto ekspertë që janë tashmë në Keshillohu. Pasi e pranojnë ftesën, klientët i shohin te profili i kompanisë, u shkruajnë dhe caktojnë takim.',
+=======
+    lead: 'Fto ekspertë që janë tashmë në Këshillohu. Pasi e pranojnë ftesën, klientët i shohin te profili i kompanisë, u shkruajnë dhe caktojnë takim.',
+    leadWithCompany: 'Ekipi i {{company}}. Fto ekspertë që janë tashmë në Këshillohu. Pasi e pranojnë ftesën, klientët i shohin te profili i kompanisë, u shkruajnë dhe caktojnë takim.',
+>>>>>>> Stashed changes
     invite: 'Fto ekspert',
     inviteShort: 'Fto',
     inviting: 'Duke ftuar…',
@@ -2821,19 +2935,31 @@ const sq = {
     members: 'Ekspertët në ekip',
     emptyTitle: 'Ende nuk ka ekspertë në kompani',
     emptyInvited: 'Ekspertët e ftuar shfaqen këtu sapo ta pranojnë ftesën te profili i tyre.',
+<<<<<<< Updated upstream
     emptyText: 'Fto ekspertin e parë me email-in që përdor në Keshillohu. Pasi ta pranojë ftesën, shfaqet këtu dhe te profili i kompanisë.',
+=======
+    emptyText: 'Fto ekspertin e parë me email-in që përdor në Këshillohu. Pasi ta pranojë ftesën, shfaqet këtu dhe te profili i kompanisë.',
+>>>>>>> Stashed changes
     inviteFirst: 'Fto ekspertin e parë',
     manager: 'Menaxher',
     remove: 'Hiq',
     removing: 'Duke hequr…',
     pendingTitle: 'Ftesa në pritje',
     cancelling: 'Duke anuluar…',
+<<<<<<< Updated upstream
     inviteHint: 'Shkruaj email-in me të cilin eksperti është regjistruar në Keshillohu. Eksperti e pranon ftesën te profili i tij.',
+=======
+    inviteHint: 'Shkruaj email-in me të cilin eksperti është regjistruar në Këshillohu. Eksperti e pranon ftesën te profili i tij.',
+>>>>>>> Stashed changes
     emailLabel: 'Email i ekspertit',
     emailPlaceholder: 'eksperti@email.com',
     checking: 'Po kontrollohet…',
     lookup: {
+<<<<<<< Updated upstream
       missing: 'Ky email nuk është i regjistruar në Keshillohu.',
+=======
+      missing: 'Ky email nuk është i regjistruar në Këshillohu.',
+>>>>>>> Stashed changes
       not_expert: 'Ky përdorues nuk ka profil eksperti. Duhet të regjistrohet si ekspert fillimisht.',
       member: 'Ky ekspert është tashmë në ekip.',
       invited: 'Ftesa është dërguar. Pret që eksperti ta pranojë.',
@@ -2962,6 +3088,7 @@ const sq = {
     submit: 'Krijo llogari',
     haveAccount: 'Ke tashmë llogari?',
   },
+<<<<<<< Updated upstream
   verifyEmail: {
     title: 'Verifiko email-in',
     lead: 'Të dërguam një kod me {{count}} shifra në adresën:',
@@ -2996,6 +3123,8 @@ const sq = {
       RATE_LIMITED: 'Shumë kërkesa. Prit pak dhe provo sërish.',
     },
   },
+=======
+>>>>>>> Stashed changes
   availability: {
     lead: 'Vendos orët kur je i lirë për takime, p.sh. e hënë–e premte 09:00–17:00. Klienti zgjedh një nga këto orë kur dërgon kërkesë.',
     loadError: 'Orari nuk u ngarkua',
@@ -3126,8 +3255,13 @@ const sq = {
     publicCount_other: '{{count}} vlerësime publike',
     distribution: 'Shpërndarja e vlerësimeve',
     all: 'Të gjitha vlerësimet',
+<<<<<<< Updated upstream
     verified: 'Punë e përfunduar në Keshillohu',
     client: 'Klient në Keshillohu',
+=======
+    verified: 'Punë e përfunduar në Këshillohu',
+    client: 'Klient në Këshillohu',
+>>>>>>> Stashed changes
     noComment: 'Pa koment, vetëm yje.',
     yourReply: 'Përgjigja jote',
     replyLabel: 'Përgjigju klientit',
@@ -3212,6 +3346,7 @@ const sq = {
     },
   },
   seo: {
+<<<<<<< Updated upstream
     pageTitle: "{{title}} | Keshillohu",
     default: { title: "Keshillohu", description: "Gjej ekspertë dhe kompani profesionale në Kosovë për ligj, kontabilitet, konsulencë dhe më shumë. Krahaso ofertat dhe merr këshillë në një vend." },
     home: { title: "Gjej këshillë: avokatë, noterë, kontabilistë | Keshillohu", description: "Avokatë, noterë, këshilltarë tatimorë, financiarë e biznesi të verifikuar në Kosovë – në zyrë ose online. Tarifat i sheh para rezervimit." },
@@ -3359,6 +3494,26 @@ const sq = {
       "askPlaceholder": "p.sh. Çfarë dokumentesh më duhen për trashëgimi?",
       "askBtn": "Pyet asistentin"
     }
+=======
+    pageTitle: "{{title}} | KeshillaKos",
+    default: { title: "KeshillaKos", description: "Gjej ekspertë dhe kompani profesionale në Kosovë për ligj, kontabilitet, konsulencë dhe më shumë. Krahaso ofertat dhe merr këshillë në një vend." },
+    home: { title: "KeshillaKos — Pyet. Mëso. Gjej zgjidhjen.", description: "Gjej ekspertë dhe kompani profesionale në Kosovë për ligj, kontabilitet, konsulencë dhe më shumë. Krahaso ofertat dhe merr këshillë në një vend." },
+    services: { title: "Shërbime profesionale | KeshillaKos", description: "Shfleto shërbimet e ekspertëve dhe kompanive: ligj, kontabilitet, konsulencë, IT dhe më shumë. Filtro sipas kategorisë, qytetit dhe vlerësimit." },
+    experts: { title: "Ekspertë dhe profesionistë | KeshillaKos", description: "Gjej ekspertë sipas fushës, gjuhës dhe vlerësimeve të klientëve, dhe dërgoju kërkesë drejtpërdrejt." },
+    companies: { title: "Kompani dhe zyra profesionale | KeshillaKos", description: "Shiko kompanitë dhe zyrat profesionale, ekipet e tyre dhe shërbimet që ofrojnë." },
+    serviceDetail: { title: "Shërbim | KeshillaKos", description: "Detajet e shërbimit: çmimi, disponueshmëria dhe ofruesi." },
+    provider: { title: "Profili i ofruesit | KeshillaKos", description: "Profili, shërbimet dhe vlerësimet e ofruesit." },
+    compare: { title: "Krahaso avokatët | KeshillaKos", description: "Vendos avokatët krah për krah: përvoja, fushat, çmimet dhe vlerësimet, që të zgjedhësh me siguri." },
+    community: { title: "Komuniteti | KeshillaKos", description: "Bëj pyetje, lexo përgjigje nga ekspertët dhe ndaj përvojën tënde me komunitetin." },
+    aiAssistant: { title: "Asistenti AI | KeshillaKos", description: "Përshkruaj problemin dhe asistenti AI të drejton te shërbimet dhe ekspertët e duhur." },
+    plans: { title: "Planet Basic dhe Pro | KeshillaKos", description: "Krahaso planet Basic dhe Pro për ekspertë dhe kompani. Basic mbetet falas." },
+    about: { title: "Rreth Nesh | KeshillaKos — Çdo pyetje meriton një përgjigje të mirë", description: "Kush jemi, si funksionon KeshillaKos dhe si i lidh njerëzit me profesionistët e duhur." },
+    terms: { title: "Kushtet e përdorimit | KeshillaKos", description: "Kushtet që vlejnë kur përdor KeshillaKos për të gjetur ose për të publikuar shërbime." },
+    privacy: { title: "Politika e privatësisë | KeshillaKos", description: "Çfarë të dhënash mbledhim, pse i përdorim dhe kush i sheh." },
+    cookies: { title: "Cookies | KeshillaKos", description: "Çfarë ruajmë në shfletues dhe pse nuk përdorim cookies marketingu." },
+    login: { title: "Kyçu | KeshillaKos", description: "Kyçu në llogarinë tënde KeshillaKos." },
+    register: { title: "Regjistrohu | KeshillaKos", description: "Krijo një llogari falas për të dërguar kërkesa ose për të ofruar shërbimet e tua." },
+>>>>>>> Stashed changes
   },
 }
 

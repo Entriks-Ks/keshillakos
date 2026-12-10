@@ -92,6 +92,7 @@ interface PopularTopic {
 }
 
 const POPULAR_TOPICS: PopularTopic[] = [
+<<<<<<< Updated upstream
   { id: 'arbk', key: 'arbk', icon: Briefcase, color: 'var(--kh-accent)' },
   { id: 'lawyer', key: 'lawyer', icon: Scale, color: 'var(--kh-accent)' },
   { id: 'atk', key: 'atk', icon: Calculator, color: 'var(--kh-accent)' },
@@ -105,6 +106,21 @@ const QUICK_STARTS: { key: string; icon: LucideIcon; color: string }[] = [
   { key: 'lawyer', icon: Scale, color: 'var(--kh-accent)' },
   { key: 'atk', icon: Calculator, color: 'var(--kh-accent)' },
   { key: 'plans', icon: CreditCard, color: 'var(--kh-accent)' },
+=======
+  { id: 'arbk', key: 'arbk', icon: Briefcase, color: '#2563eb' },
+  { id: 'lawyer', key: 'lawyer', icon: Scale, color: '#2563eb' },
+  { id: 'atk', key: 'atk', icon: Calculator, color: '#2563eb' },
+  { id: 'notary', key: 'notary', icon: Building, color: '#2563eb' },
+  { id: 'plans', key: 'plans', icon: CreditCard, color: '#2563eb' },
+  { id: 'become-expert', key: 'becomeExpert', icon: ShieldCheck, color: '#2563eb' },
+]
+
+const QUICK_STARTS: { key: string; icon: LucideIcon; color: string }[] = [
+  { key: 'arbk', icon: Briefcase, color: '#2563eb' },
+  { key: 'lawyer', icon: Scale, color: '#2563eb' },
+  { key: 'atk', icon: Calculator, color: '#2563eb' },
+  { key: 'plans', icon: CreditCard, color: '#2563eb' },
+>>>>>>> Stashed changes
 ]
 
 /** Example questions the input "types" while it is empty. */
@@ -185,10 +201,14 @@ function TypewriterHint({ phrases }: { phrases: string[] }) {
 export default function AiChatPage() {
   const { t, i18n } = useTranslation()
   const typewriterHints = useMemo(() => TYPEWRITER_HINT_KEYS.map((key) => t(key)), [t])
+<<<<<<< Updated upstream
   // A question typed on the homepage arrives as ?q= and pre-fills the input.
   const [inputValue, setInputValue] = useState(() =>
     typeof window === 'undefined' ? '' : (new URLSearchParams(window.location.search).get('q') ?? ''),
   )
+=======
+  const [inputValue, setInputValue] = useState('')
+>>>>>>> Stashed changes
   const [loading, setLoading] = useState(false)
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [copiedFullChat, setCopiedFullChat] = useState(false)

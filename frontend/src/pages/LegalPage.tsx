@@ -195,8 +195,13 @@ export default function LegalPage({ kind }: { kind: LegalKind }) {
   const lead = kind === 'privacy'
     ? uiText('Këtu shpjegohet çfarë të dhënash mbledh Keshillohu, pse i përdor dhe kujt ia tregon.', 'This explains what data Keshillohu collects, why it is used, and who sees it.', 'Hier steht, welche Daten Keshillohu erhebt, warum sie genutzt werden und wer sie sieht.')
     : kind === 'cookies'
+<<<<<<< Updated upstream
       ? uiText('Keshillohu nuk përdor cookies marketingu. Ruajmë vetëm çfarë duhet që hyrja dhe qyteti të mbahen mend.', 'Keshillohu does not use marketing cookies. We only store what is needed to remember sign-in and city.', 'Keshillohu nutzt keine Marketing-Cookies. Wir speichern nur, was nötig ist, damit Anmeldung und Stadt gemerkt werden.')
       : uiText('Këto kushte vlejnë kur përdor Keshillohu për të gjetur një ofrues ose për të publikuar një shërbim.', 'These terms apply when you use Keshillohu to find a provider or publish a service.', 'Diese Bedingungen gelten, wenn du Keshillohu nutzt, um einen Anbieter zu finden oder einen Dienst zu veröffentlichen.')
+=======
+      ? uiText('Këshillohu nuk përdor cookies marketingu. Ruajmë vetëm çfarë duhet që hyrja dhe qyteti të mbahen mend.', 'Keshillohu does not use marketing cookies. We only store what is needed to remember sign-in and city.', 'Keshillohu nutzt keine Marketing-Cookies. Wir speichern nur, was nötig ist, damit Anmeldung und Stadt gemerkt werden.')
+      : uiText('Këto kushte vlejnë kur përdor Këshillohu për të gjetur një ofrues ose për të publikuar një shërbim.', 'These terms apply when you use Keshillohu to find a provider or publish a service.', 'Diese Bedingungen gelten, wenn du Keshillohu nutzt, um einen Anbieter zu finden oder einen Dienst zu veröffentlichen.')
+>>>>>>> Stashed changes
 
   return (
     <div className="tt-shell">

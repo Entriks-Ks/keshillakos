@@ -444,7 +444,11 @@ export default function AiChatWidget() {
                   onClick={() => setActiveCategory(cat.id)}
                 >
                   {cat.emoji ? `${cat.emoji} ` : ''}
+<<<<<<< Updated upstream
                   {cat.label ? t(cat.label) : 'Keshillohu'}
+=======
+                  {cat.label ? t(cat.label) : 'KeshillaKos'}
+>>>>>>> Stashed changes
                 </button>
               ))}
             </div>
