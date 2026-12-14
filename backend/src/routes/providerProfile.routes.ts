@@ -6,6 +6,7 @@ import { Router } from 'express'
 import { Types } from 'mongoose'
 import { z } from 'zod'
 import { requireAuth, requireRole } from '../middleware/auth'
+import { marketplaceCityCounts } from '../services/marketplaceCityCounts'
 import type { Location } from '../models/location'
 import {
   deleteUpload,
@@ -62,6 +63,15 @@ router.get('/', async (req, res) => {
     return res.json(await listMarketplaceProviderPage(req.query, paginationInput(req.query)))
   }
   catch (err) { return res.status(500).json({ message: err instanceof Error ? err.message : 'Profilet nuk u ngarkuan' }) }
+})
+
+// GET /api/providers/city-counts - experts (or companies) per Kosovo city for the 3D map, with the listing's filters
+router.get('/city-counts', async (req, res) => {
+  try {
+    res.set('Cache-Control', 'public, max-age=60')
+    return res.json(await marketplaceCityCounts(req.query))
+  }
+  catch (err) { return res.status(500).json({ message: err instanceof Error ? err.message : 'Numrat sipas qyteteve nuk u ngarkuan' }) }
 })
 
 router.get('/mine', requireAuth, requireRole('provider', 'company', 'admin'), async (req, res) => {

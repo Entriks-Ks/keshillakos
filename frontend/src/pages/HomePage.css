@@ -531,129 +531,344 @@
   }
 }
 
-/* 3 · Categories: index + detail panel ------------------------------------ */
+/* 3 · Categories: compact card grid ----------------------------------------
+   Eight equal cards (4 x 2 on desktop): inset photo, title, three profession
+   tags and a footer arrow. The whole card opens the group. */
 .khm-cats {
   background: var(--kh-sand);
 }
 
-.khm-index-wrap {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 32px;
-}
-
-.khm-index {
-  flex: 1 1 520px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--kh-ink);
-}
-
-.khm-index > li {
-  border-bottom: 1px solid var(--kh-line-2);
-}
-
-.khm-index-row {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  width: 100%;
-  padding: 18px 16px;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  color: var(--kh-ink);
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 0.15s;
-}
-
-.khm-index-row:hover,
-.khm-index > li.is-on .khm-index-row {
-  background: var(--kh-surface);
-}
-
-.khm-index-n {
-  width: 28px;
-  flex: none;
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--kh-muted);
-}
-
-.khm-index-title {
-  flex: 1 1 auto;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(22px, 2.4vw, 32px);
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-}
-
-.khm-detail {
-  background: var(--kh-surface);
-  border: 1px solid var(--kh-ink);
-  border-radius: var(--kh-radius);
-  padding: 36px;
-}
-
-.khm-detail--side {
-  flex: 1 1 420px;
-  min-width: 0;
-  position: sticky;
-  top: 96px;
-}
-
-.khm-detail--inline {
-  display: none;
-}
-
-.khm-detail > svg {
-  color: var(--kh-ink);
-}
-
-.khm-detail h3 {
-  margin: 20px 0 8px;
-  font-size: 30px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-}
-
-.khm-detail > p {
-  margin-bottom: 24px;
-  font-size: 17px;
+.khm-cats-lead {
+  max-width: 520px;
+  margin-top: 18px;
+  font-size: 18px;
   color: var(--kh-ink-2);
 }
 
-.khm-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 28px;
+.khm-bento {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.khm .khm-chips a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 0 14px;
-  border: 1px solid var(--kh-line-2);
-  border-radius: var(--kh-radius-sm);
-  font-size: 14px;
-  font-weight: 500;
+.khm-cat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 6px;
+  background: var(--kh-surface);
+  border: 1px solid var(--kh-line);
+  border-radius: 18px;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.khm-cat:hover,
+.khm-cat:focus-within {
+  border-color: var(--kh-ink);
+  transform: translateY(-3px);
+}
+
+.khm-cat-media {
+  position: relative;
+  flex: none;
+  height: 112px;
+  overflow: hidden;
+  border-radius: 13px;
+  background: var(--kh-sand);
+}
+
+.khm-cat-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 65%;
+  transition: transform 0.5s ease;
+}
+
+.khm-cat:hover .khm-cat-media img {
+  transform: scale(1.06);
+}
+
+.khm-cat-icon {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--kh-surface);
+  color: var(--kh-ink);
+}
+
+.khm-cat-n {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--kh-surface);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--kh-ink);
+}
+
+.khm-cat-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  padding: 14px 10px 8px;
+}
+
+.khm-cat-title {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.khm .khm-cat-link {
   color: var(--kh-ink);
   text-decoration: none;
 }
 
-.khm .khm-chips a:hover {
-  border-color: var(--kh-ink);
+/* Stretched link: the whole card opens the group; tags sit above it. */
+.khm-cat-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+}
+
+.khm-cat-link:focus-visible {
+  outline: none;
+}
+
+.khm-cat:has(.khm-cat-link:focus-visible) {
+  outline: 2px solid var(--kh-accent);
+  outline-offset: 2px;
+}
+
+.khm-cat-text {
+  display: -webkit-box;
+  margin: 0 0 12px;
+  overflow: hidden;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--kh-muted);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.khm-cat-tags {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.khm .khm-cat-tags a,
+.khm-cat-rest {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--kh-sand);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--kh-ink-2);
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.khm .khm-cat-tags a:hover {
+  background: var(--kh-ink);
+  color: var(--kh-bg);
+}
+
+.khm-cat-rest {
+  background: transparent;
+  border: 1px dashed var(--kh-line-2);
+  color: var(--kh-muted);
+}
+
+.khm-cat-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--kh-line);
+  font-size: 13px;
+  font-weight: 600;
   color: var(--kh-ink);
+}
+
+.khm-cat-arrow {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--kh-line-2);
+  font-size: 14px;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.khm-cat:hover .khm-cat-arrow {
+  background: var(--kh-accent);
+  border-color: var(--kh-accent);
+  color: #fff;
+  transform: rotate(-45deg);
+}
+
+/* "More professions": inverted card. */
+.khm-cat--more {
+  background: var(--kh-ink);
+  border-color: var(--kh-ink);
+}
+
+.khm-cat--more .khm-cat-media {
+  background-color: color-mix(in srgb, var(--kh-bg) 8%, var(--kh-ink));
+  background-image: radial-gradient(var(--khm-inv-line) 1.2px, transparent 1.4px);
+  background-size: 14px 14px;
+}
+
+.khm .khm-cat--more .khm-cat-link,
+.khm-cat--more .khm-cat-foot {
+  color: var(--kh-bg);
+}
+
+.khm-cat--more .khm-cat-text {
+  color: var(--khm-inv-muted);
+}
+
+.khm .khm-cat--more .khm-cat-tags a {
+  background: var(--khm-inv-line);
+  color: var(--kh-bg);
+}
+
+.khm .khm-cat--more .khm-cat-tags a:hover {
+  background: var(--kh-bg);
+  color: var(--kh-ink);
+}
+
+.khm-cat--more .khm-cat-rest {
+  border-color: var(--khm-inv-line);
+  color: var(--khm-inv-muted);
+}
+
+.khm-cat--more .khm-cat-foot,
+.khm-cat--more .khm-cat-arrow {
+  border-color: var(--khm-inv-line);
+}
+
+@media (max-width: 1100px) {
+  .khm-bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .khm-bento {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  /* Horizontal card: small square photo beside a short summary. */
+  .khm-cat {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .khm-cat-media {
+    width: 76px;
+    height: 76px;
+  }
+
+  .khm-cat-n,
+  .khm-cat-text,
+  .khm-cat-rest,
+  .khm-cat-tags li:nth-child(n + 3) {
+    display: none;
+  }
+
+  .khm-cat-icon {
+    left: 6px;
+    bottom: 6px;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+  }
+
+  .khm-cat-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .khm-cat-body {
+    min-width: 0;
+    padding: 6px 6px 4px 8px;
+  }
+
+  .khm-cat-title {
+    margin-bottom: 8px;
+    font-size: 17px;
+  }
+
+  .khm-cat-tags {
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+
+  .khm .khm-cat-tags a {
+    min-height: 26px;
+    padding: 0 9px;
+    font-size: 12px;
+  }
+
+  .khm-cat-foot {
+    padding-top: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .khm-cat,
+  .khm-cat-media img,
+  .khm-cat-arrow {
+    transition: none;
+  }
+
+  .khm-cat:hover,
+  .khm-cat:focus-within {
+    transform: none;
+  }
 }
 
 /* 4 · How it works (inverted band) ---------------------------------------- */
@@ -869,25 +1084,6 @@
     gap: 40px;
   }
 
-  /* The side panel can't sit beside the list: show the details under the open row. */
-  .khm-detail--side {
-    display: none;
-  }
-
-  .khm-detail--inline {
-    display: block;
-    margin: 0 0 16px;
-    padding: 24px;
-  }
-
-  .khm-detail h3 {
-    font-size: 24px;
-  }
-
-  .khm-index-row {
-    padding: 16px 8px;
-  }
-
   .khm-steps li,
   .khm-steps li + li {
     padding: 28px 0 8px;
@@ -925,7 +1121,6 @@
   }
 
   .khm-rotator > span,
-  .khm-index-row,
   .khm-arrow {
     transition: none;
   }
@@ -1341,95 +1536,6 @@
 }
 
 /* ==========================================================================
-   Photos in "Çfarë këshille kërkon?": thumbnail per row, big photo in panel.
-   ========================================================================== */
-.khm-index-thumb {
-  flex: none;
-  width: 52px;
-  height: 52px;
-  object-fit: cover;
-  border-radius: var(--kh-radius-sm);
-  background: var(--kh-line);
-  filter: grayscale(0.35);
-  transition:
-    filter 0.2s ease,
-    transform 0.2s ease;
-}
-
-.khm-index-row:hover .khm-index-thumb,
-.khm-index > li.is-on .khm-index-thumb {
-  filter: none;
-  transform: scale(1.04);
-}
-
-.khm-index-row {
-  padding-top: 12px;
-  padding-bottom: 12px;
-}
-
-.khm-detail-photo {
-  position: relative;
-  margin: -36px -36px 28px;
-  height: 240px;
-  overflow: hidden;
-  border-radius: calc(var(--kh-radius) - 1px) calc(var(--kh-radius) - 1px) 0 0;
-  background: var(--kh-sand);
-}
-
-.khm-detail-photo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 72%;
-  animation: khm-photo-in 0.45s ease both;
-}
-
-@keyframes khm-photo-in {
-  from {
-    opacity: 0;
-    transform: scale(1.03);
-  }
-}
-
-.khm-detail-badge {
-  position: absolute;
-  left: 20px;
-  bottom: 20px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--kh-radius-sm);
-  background: var(--kh-surface);
-  color: var(--kh-ink);
-}
-
-.khm-detail-photo + h3 {
-  margin-top: 0;
-}
-
-@media (max-width: 760px) {
-  .khm-index-thumb {
-    width: 40px;
-    height: 40px;
-  }
-
-  .khm-detail-photo {
-    margin: -24px -24px 20px;
-    height: 180px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .khm-detail-photo img,
-  .khm-index-thumb {
-    animation: none;
-    transition: none;
-  }
-}
-
-/* ==========================================================================
    Sand background everywhere light (same as "Çfarë këshille kërkon?").
    The hero keeps its dot grid; dark bands (ticker, how it works) stay dark.
    ========================================================================== */
@@ -1453,3 +1559,142 @@
 .khm-cta:not(.khm-cta--accent) {
   background: var(--kh-surface);
 }
+
+/* ============ 1c · HERO MAP (Kosovo in 3D, a pin for every municipality) ============ */
+.khm-hero-main {
+  max-width: min(780px, 56%);
+}
+
+/* The map fills the hero's right side, beside the text column; it bleeds to the screen edge. */
+.khm-hero-map {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 54%;
+  right: calc(50% - 50vw);
+  z-index: 0;
+}
+
+.khk-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.khk-canvas canvas {
+  touch-action: pan-y;
+}
+
+/* City names over the pins (DOM, so they use the site's fonts and every language). Small names for every
+   municipality, a pill for the regional centres, and a dark pill with the count for the city in focus. */
+.khk-label {
+  display: grid;
+  justify-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  white-space: nowrap;
+  transform: translateY(-50%) translateY(-4px);
+  transition: background-color 200ms ease, transform 200ms ease;
+}
+
+.khk-label strong {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--kh-ink);
+  text-shadow: 0 0 3px var(--kh-sand), 0 0 6px var(--kh-sand);
+}
+
+.khk-label.is-main {
+  padding: 3px 10px;
+  background: color-mix(in srgb, var(--kh-surface) 92%, transparent);
+  box-shadow: 0 2px 8px rgb(23 32 43 / 12%);
+}
+
+.khk-label.is-main strong {
+  font-size: 12.5px;
+  font-weight: 700;
+  text-shadow: none;
+}
+
+.khk-label span {
+  font-size: 11px;
+  color: var(--kh-muted);
+}
+
+.khk-label.is-active {
+  padding: 5px 12px;
+  background: var(--kh-ink);
+  box-shadow: 0 6px 18px rgb(23 32 43 / 22%);
+  transform: translateY(-50%) translateY(-14px);
+}
+
+.khk-label.is-active strong,
+.khk-label.is-active span {
+  color: var(--kh-surface);
+}
+
+
+/* Common concerns as quick links under the search. */
+.khm-quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 28px;
+}
+
+.khm-quick-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--kh-muted);
+}
+
+.khm-quick ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.khm .khm-quick a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--kh-line-2);
+  border-radius: 999px;
+  background: var(--kh-surface);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--kh-ink);
+  text-decoration: none;
+  transition: border-color 160ms ease, color 160ms ease;
+}
+
+.khm .khm-quick a:hover {
+  border-color: var(--kh-accent);
+  color: var(--kh-accent);
+  text-decoration: none;
+}
+
+@media (max-width: 1100px) {
+  .khm-hero-main {
+    max-width: 100%;
+  }
+
+  .khm-hero-map {
+    left: 50%;
+    opacity: 0.45;
+    pointer-events: none;
+  }
+}
+
+/* Phones: no hero map (the regions map further down covers it); the hero keeps its dot pattern. */
+@media (max-width: 760px) {
+  .khm-hero-map {
+    display: none;
+  }
+}
+

@@ -186,6 +186,8 @@ export async function lawyerDirectoryUnion(query: Record<string, unknown>): Prom
       providerType: { $cond: [{ $eq: ['$profession', 'law_firm'] }, 'business', 'individual'] },
       updatedAt: '$collectedAt',
       directorySortName: '$nameKey',
+      // Read by the city counts for the experts map; the listing's own projection drops it.
+      directoryCitySlug: '$citySlug',
       relevance: terms.length ? { $switch: { branches: [
         { case: { $eq: ['$nameKey', normalized] }, then: 3 },
         { case: { $regexMatch: { input: '$nameKey', regex: normalized } }, then: 2 },

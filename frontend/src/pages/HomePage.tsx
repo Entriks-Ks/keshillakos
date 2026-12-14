@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
@@ -31,7 +31,32 @@ import { providerPath, servicePath } from '../utils/publicPaths'
 import { useSavedLocation } from '../hooks/useSavedLocation'
 import { PROFESSION_TAXONOMY, type ProfessionGroupItem } from '../data/taxonomy'
 import { localeOfPath, routePath, type Locale } from '../routes/routeMap'
+import { fetchMarketplaceCityCounts } from '../api/providerProfiles'
+import type { HeroMapColors } from '../components/HeroKosovoMap'
 import './HomePage.css'
+
+/** Hero map with a pin for every municipality. */
+const HeroKosovoMap = lazy(() => import('../components/HeroKosovoMap'))
+
+function webglSupported() {
+  try {
+    const canvas = document.createElement('canvas')
+    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'))
+  } catch {
+    return false
+  }
+}
+
+/** The map's colours are the theme's own tokens, read again when the theme changes. */
+function readMapColors(): HeroMapColors {
+  const css = getComputedStyle(document.documentElement)
+  const token = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback
+  return {
+    accent: token('--kh-accent', '#1F4FD1'),
+    surface: token('--kh-surface', '#FFFFFF'),
+    ink: token('--kh-ink', '#17202B'),
+  }
+}
 
 /* =========================================================================
    Homepage v2 (design canvas "Keshillohu – Homepage modern", artboard V2).
@@ -116,12 +141,39 @@ export default function HomePage() {
   const [engine, setEngine] = useState('')
   const [categories, setCategories] = useState<CatalogCategory[]>([])
   const [searchMode, setSearchMode] = useState<SearchMode>('browse')
-  const [activeGroup, setActiveGroup] = useState(0)
   const [question, setQuestion] = useState('')
+  // Follow the theme attribute so the 3D maps take the new colours as soon as the theme is toggled.
+  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
+    document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
+  useEffect(() => {
+    const root = document.documentElement
+    const observer = new MutationObserver(() => setTheme(root.dataset.theme === 'dark' ? 'dark' : 'light'))
+    observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => observer.disconnect()
+  }, [])
+  // Professionals per city (experts and companies, directory included) for the hero map's pins.
+  const [cityCounts, setCityCounts] = useState<Record<string, number>>({})
+  useEffect(() => {
+    const controller = new AbortController()
+    void Promise.all(['experts', 'companies'].map((tab) =>
+      fetchMarketplaceCityCounts({ tab, includeDirectory: true }, controller.signal).catch(() => ({ total: 0, cities: [] }))))
+      .then((results) => {
+        if (controller.signal.aborted) return
+        const totals: Record<string, number> = {}
+        for (const { cities } of results) for (const city of cities) totals[city.slug] = (totals[city.slug] ?? 0) + city.count
+        setCityCounts(totals)
+      })
+    return () => controller.abort()
+  }, [])
+  const [mapColors, setMapColors] = useState<HeroMapColors>(readMapColors)
+  useEffect(() => { setMapColors(readMapColors()) }, [theme])
+  const [webgl] = useState(webglSupported)
+  const [reduceMotion] = useState(() => {
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch { return false }
+  })
 
   const matching = searchMode === 'guided'
   const groups = PROFESSION_TAXONOMY
-  const current = groups[activeGroup] ?? groups[0]
   const marquee = groups.filter((g) => g.id !== 'more').map((g) => g.title[locale])
 
   useEffect(() => {
@@ -289,37 +341,6 @@ export default function HomePage() {
     { icon: Globe, title: t('kh.home.t3'), text: t('kh.home.t3Text') },
   ]
 
-  function groupDetail(group: ProfessionGroupItem) {
-    const Icon = GROUP_ICONS[group.id] ?? Briefcase
-    const photo = GROUP_PHOTOS[group.id]
-    return (
-      <>
-        {photo && (
-          <div className="khm-detail-photo">
-            <img key={photo} src={photo} alt="" width={960} height={540} loading="lazy" decoding="async" />
-            <span className="khm-detail-badge">
-              <Icon size={20} strokeWidth={1.8} aria-hidden />
-            </span>
-          </div>
-        )}
-        <h3>{group.title[locale]}</h3>
-        <p>{group.examples[locale]}</p>
-        {group.professions.length > 0 && (
-          <ul className="khm-chips">
-            {group.professions.map((p) => (
-              <li key={p.query}>
-                <Link to={servicesHref(group, p.query)}>{p.name[locale]}</Link>
-              </li>
-            ))}
-          </ul>
-        )}
-        <Link to={groupHref(group)} className="kh-btn kh-btn-primary">
-          {t('kh.professions.browseCategory')}
-        </Link>
-      </>
-    )
-  }
-
   return (
     <div className="kh-page khm">
       <SiteNav />
@@ -327,6 +348,21 @@ export default function HomePage() {
       <main>
         {/* ============ 1 · HERO ============ */}
         <section ref={heroRef} className="kh-container khm-hero" aria-labelledby="khm-hero-title">
+          {/* Hero visual: Kosovo in 3D with a pin and name for every municipality (live, clickable). */}
+          {webgl && (
+            <div className="khm-hero-map">
+              <Suspense fallback={null}>
+                <HeroKosovoMap
+                  colors={mapColors}
+                  counts={cityCounts}
+                  countLabel={(count) => t('kosovoMap.count', { count })}
+                  onSelect={(city) => navigate(routePath('experts', { search: new URLSearchParams({ q: city.slug === 'gllogoc' ? 'Gllogoc' : city.name }) }))}
+                  label={t('kosovoMap.heroLabel')}
+                  animate={!reduceMotion}
+                />
+              </Suspense>
+            </div>
+          )}
 
           <div className="khm-hero-row">
             <div className="khm-hero-main">
@@ -383,6 +419,17 @@ export default function HomePage() {
                       {t('kh.home.hintLink')}
                     </button>
                   </p>
+
+                  <nav className="khm-quick" aria-label={t('kh.home.topicsTitle')}>
+                    <span className="khm-quick-label">{t('kh.home.topicsTitle')}</span>
+                    <ul>
+                      {CONCERN_QUERIES.map((query, i) => (
+                        <li key={query}>
+                          <Link to={concernHref(query)}>{t(`kh.home.topic${i + 1}`)}</Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </nav>
                 </>
               )}
 
@@ -647,28 +694,6 @@ export default function HomePage() {
                 </div>
               )}
             </div>
-
-            {!matching && (
-              <aside className="khm-concerns" aria-labelledby="khm-concerns-title">
-                <div className="khm-concerns-head">
-                  <h2 id="khm-concerns-title">{t('kh.home.topicsTitle')}</h2>
-                  <p>{t('kh.home.topicsSub')}</p>
-                </div>
-                <ul>
-                  {CONCERN_QUERIES.map((query, i) => (
-                    <li key={query}>
-                      <Link to={concernHref(query)} className="khm-concern">
-                        <span className="khm-concern-n">{String(i + 1).padStart(2, '0')}</span>
-                        <span className="khm-concern-label">{t(`kh.home.topic${i + 1}`)}</span>
-                        <span className="khm-arrow" aria-hidden>
-                          →
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </aside>
-            )}
           </div>
         </section>
 
@@ -681,58 +706,71 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* ============ 3 · CATEGORIES (index + detail) ============ */}
+        {/* ============ 3 · CATEGORIES (bento grid: every group and its top professions at a glance) ============ */}
         <section className="khm-cats" aria-labelledby="khm-cat-title">
           <div className="kh-container khm-section">
             <div className="khm-section-head">
-              <h2 id="khm-cat-title" className="khm-h2">
-                {t('kh.home.catTitle')}
-              </h2>
+              <div>
+                <h2 id="khm-cat-title" className="khm-h2">
+                  {t('kh.home.catTitle')}
+                </h2>
+                <p className="khm-cats-lead">{t('kh.home.catLead')}</p>
+              </div>
               <Link to={routePath('professions')} className="khm-strong-link">
                 {t('kh.home.catAll')}
               </Link>
             </div>
 
-            <div className="khm-index-wrap">
-              <ol className="khm-index">
-                {groups.map((group, i) => {
-                  const on = i === activeGroup
-                  return (
-                    <li key={group.id} className={on ? 'is-on' : undefined}>
-                      <button
-                        type="button"
-                        className="khm-index-row"
-                        aria-expanded={on}
-                        aria-controls="khm-index-detail"
-                        onClick={() => setActiveGroup(i)}
-                        onMouseEnter={() => setActiveGroup(i)}
-                      >
-                        <span className="khm-index-n">{String(i + 1).padStart(2, '0')}</span>
-                        {GROUP_PHOTOS[group.id] && (
-                          <img
-                            className="khm-index-thumb"
-                            src={GROUP_PHOTOS[group.id]}
-                            alt=""
-                            width={56}
-                            height={56}
-                            loading="lazy"
-                            decoding="async"
-                          />
-                        )}
-                        <span className="khm-index-title">{group.title[locale]}</span>
-                        <span className="khm-arrow" aria-hidden>
-                          {on ? '→' : ''}
-                        </span>
-                      </button>
-                      {on && <div className="khm-detail khm-detail--inline">{groupDetail(group)}</div>}
-                    </li>
-                  )
-                })}
-              </ol>
-              <div id="khm-index-detail" className="khm-detail khm-detail--side" aria-live="polite">
-                {groupDetail(current)}
-              </div>
-            </div>
+            <ul className="khm-bento">
+              {groups.map((group, i) => {
+                const Icon = GROUP_ICONS[group.id] ?? Briefcase
+                const photo = GROUP_PHOTOS[group.id]
+                const isMore = group.id === 'more'
+                const shown = group.professions.slice(0, 3)
+                const rest = group.professions.length - shown.length
+                return (
+                  <li key={group.id} className={`khm-cat${isMore ? ' khm-cat--more' : ''}`}>
+                    <div className="khm-cat-media">
+                      {photo && !isMore && (
+                        <img src={photo} alt="" width={480} height={270} loading="lazy" decoding="async" />
+                      )}
+                      <span className="khm-cat-icon" aria-hidden>
+                        <Icon size={18} strokeWidth={1.8} />
+                      </span>
+                      <span className="khm-cat-n" aria-hidden>
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                    </div>
+                    <div className="khm-cat-body">
+                      <h3 className="khm-cat-title">
+                        <Link to={groupHref(group)} className="khm-cat-link">
+                          {isMore ? t('kh.home.catMore') : group.title[locale]}
+                        </Link>
+                      </h3>
+                      <p className="khm-cat-text">{group.examples[locale]}</p>
+                      {shown.length > 0 && (
+                        <ul className="khm-cat-tags">
+                          {shown.map((p) => (
+                            <li key={p.query}>
+                              <Link to={servicesHref(group, p.query)}>{p.name[locale]}</Link>
+                            </li>
+                          ))}
+                          {rest > 0 && (
+                            <li className="khm-cat-rest" aria-hidden>
+                              +{rest}
+                            </li>
+                          )}
+                        </ul>
+                      )}
+                      <div className="khm-cat-foot" aria-hidden>
+                        <span>{isMore ? t('kh.home.catMoreGo').replace(/\s*→\s*$/, '') : t('kh.professions.browseCategory').replace(/\s*→\s*$/, '')}</span>
+                        <span className="khm-cat-arrow">→</span>
+                      </div>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
           </div>
         </section>
 

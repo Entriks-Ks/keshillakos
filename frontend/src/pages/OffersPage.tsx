@@ -32,6 +32,7 @@ import { fetchCities, fetchCountries, type LocationSelection } from '../api/loca
 import { CardSkeleton } from '../components/ProviderCardParts'
 import ServiceOfferCard from '../components/ServiceOfferCard'
 import FilterSelect from '../components/FilterSelect'
+import ExpertsMapSection from '../components/map/ExpertsMapSection'
 import SiteFooter from '../components/SiteFooter'
 import SiteNav from '../components/SiteNav'
 import { useCatalogOptions } from '../hooks/useCatalogOptions'
@@ -203,6 +204,13 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
     [categories, categoryId],
   )
   const categoryFilterKey = selectedCategory ? categoryKey(selectedCategory) : categoryId
+  // The 3D map shows every city at once, so it gets the listing's filters without the city.
+  const mapFilters = useMemo(() => ({
+    tab: 'experts', q: debouncedQuery.trim() || undefined,
+    categoryId: categoryFilterKey === 'all' ? undefined : categoryFilterKey,
+    subcategoryId: subcategoryId === 'all' ? undefined : subcategoryId,
+    delivery, language, minRating, verification, profession: professionFilter, includeDirectory: true,
+  }), [debouncedQuery, categoryFilterKey, subcategoryId, delivery, language, minRating, verification, professionFilter])
   const selectedSubcategory = useMemo(
     () => subcategories.find((item) => item._id === subcategoryId) ?? null,
     [subcategories, subcategoryId],
@@ -856,6 +864,17 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
           </header>
 
           <div className="of-inner of-body">
+            {tab === 'experts' ? (
+              <ExpertsMapSection
+                filters={mapFilters}
+                selectedCityId={cityId ?? null}
+                onSelectCity={(id) => {
+                  const next = id ? allCities.find((item) => item.city._id === id) ?? null : null
+                  if (id && !next) return
+                  void changeLocation(next)
+                }}
+              />
+            ) : null}
             <div className="of-layout">
 
               <div className="of-results">
