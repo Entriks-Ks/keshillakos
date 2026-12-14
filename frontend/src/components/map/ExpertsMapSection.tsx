@@ -213,7 +213,6 @@ export default function ExpertsMapSection({ filters, selectedCityId, onSelectCit
                 <span className="xmap-hint-sep" />
                 <Hand size={14} /> {t('expertsMap.hintClick')}
               </p>
-              <p className="xmap-credit">{t('expertsMap.credit')}</p>
             </div>
           ) : null}
 
