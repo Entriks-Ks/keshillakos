@@ -1159,3 +1159,33 @@
     -webkit-backdrop-filter: none;
   }
 }
+
+/* Modern Navbar Polish — frosted glass, crisp border & pill link hover */
+.kh-header {
+  background: color-mix(in srgb, var(--background, #FAFAF7) 86%, transparent) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid color-mix(in srgb, var(--border, #E2E0D8) 80%, transparent);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kh-header.is-scrolled {
+  box-shadow: 0 4px 20px -10px rgb(15 23 42 / 10%);
+}
+
+.kh-nav a,
+.kh-nav button {
+  border-radius: 8px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.kh-nav a:hover,
+.kh-nav button:hover {
+  background: color-mix(in srgb, var(--accent, #1F4FD1) 8%, transparent);
+  color: var(--accent, #1F4FD1);
+}
+
+.kh-nav a:active,
+.kh-nav button:active {
+  transform: scale(0.97);
+}

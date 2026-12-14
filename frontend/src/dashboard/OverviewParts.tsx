@@ -36,7 +36,7 @@ export type OverviewStat = {
 
 export function timeGreeting(hour: number) {
   if (hour < 12) return i18n.t('greet.morning')
-  if (hour < 18) return i18n.t('greet.day')
+  if (hour < 16) return i18n.t('greet.day')
   return i18n.t('greet.evening')
 }
 

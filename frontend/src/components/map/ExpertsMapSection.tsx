@@ -195,10 +195,18 @@ export default function ExpertsMapSection({ filters, selectedCityId, onSelectCit
                       counts={Object.fromEntries((counts.cities ?? []).map((c) => [c.slug, c.count]))}
                       countLabel={countLabel}
                       onSelect={(city) => {
+                        const targetName = city.name.toLowerCase()
                         const match = cities.find(
-                          (c) => c.name.toLowerCase() === city.name.toLowerCase(),
+                          (c) =>
+                            c.name.toLowerCase() === targetName ||
+                            (city.slug === 'gllogoc' &&
+                              (c.name.toLowerCase() === 'gllogoc' || c.name.toLowerCase() === 'drenas')),
                         )
-                        if (match) select(match.id)
+                        if (match) {
+                          select(match.id)
+                        } else {
+                          onSelectCity(city.slug)
+                        }
                       }}
                       label={t('expertsMap.title')}
                       animate={!reducedMotion}

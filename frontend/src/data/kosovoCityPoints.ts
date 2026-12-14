@@ -44,7 +44,6 @@ export const KOSOVO_CITY_POINTS: KosovoCityPoint[] = [
   { slug: 'ranillug', name: 'Ranillug', region: 'gjilan', x: 536.3, y: 359.1 },
   { slug: 'partesh', name: 'Partesh', region: 'gjilan', x: 482.3, y: 403.8 },
   { slug: 'kllokot', name: 'Kllokot', region: 'gjilan', x: 464.5, y: 420.6 },
-  { slug: 'north-mitrovica', name: 'Mitrovicë e Veriut', region: 'mitrovice', x: 300.0, y: 154.0 },
 ]
 
 const normalize = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '')

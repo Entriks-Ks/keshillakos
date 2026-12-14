@@ -812,7 +812,7 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
                     ]}
                   />
                 ) : null}
-                {tab === 'experts' ? (
+                {tab === 'experts' || tab === 'companies' ? (
                   <FilterSelect
                     label={t('lawyerDirectory.professionFilter')}
                     value={profession}
@@ -864,7 +864,7 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
           </header>
 
           <div className="of-inner of-body">
-            {tab === 'experts' ? (
+            {tab === 'experts' || tab === 'companies' ? (
               <ExpertsMapSection
                 filters={mapFilters}
                 selectedCityId={cityId ?? null}
