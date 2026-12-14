@@ -192,11 +192,11 @@ export default function ExpertsMapSection({ filters, selectedCityId, onSelectCit
                   <Suspense fallback={<div className="xmap-skeleton" aria-hidden />}>
                     <HeroKosovoMap
                       colors={{ accent: palette.accent, surface: palette.surface, ink: palette.ink }}
-                      counts={counts}
+                      counts={Object.fromEntries((counts.cities ?? []).map((c) => [c.slug, c.count]))}
                       countLabel={countLabel}
                       onSelect={(city) => {
                         const match = cities.find(
-                          (c) => c.slug === city.slug || c.name.toLowerCase() === city.name.toLowerCase(),
+                          (c) => c.name.toLowerCase() === city.name.toLowerCase(),
                         )
                         if (match) select(match.id)
                       }}
