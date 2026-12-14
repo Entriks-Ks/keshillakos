@@ -6,7 +6,7 @@ import { kosovoCityPoint } from '../../data/kosovoCityPoints'
 import type { MapCity, MapPalette } from './ExpertsMapScene'
 import './ExpertsMap.css'
 
-const ExpertsMapScene = lazy(() => import('./ExpertsMapScene'))
+const HeroKosovoMap = lazy(() => import('../HeroKosovoMap'))
 
 type Filters = Parameters<typeof fetchMarketplaceCityCounts>[0]
 
@@ -190,15 +190,18 @@ export default function ExpertsMapSection({ filters, selectedCityId, onSelectCit
               {counts ? (
                 <SceneBoundary fallback={<div className="xmap-stage-fallback">{t('expertsMap.noWebgl')}</div>}>
                   <Suspense fallback={<div className="xmap-skeleton" aria-hidden />}>
-                    <ExpertsMapScene
-                      cities={cities}
-                      selectedId={selectedCityId}
-                      hoveredId={hoveredId}
-                      onHover={setHoveredId}
-                      onSelect={select}
-                      palette={palette}
+                    <HeroKosovoMap
+                      colors={{ accent: palette.accent, surface: palette.surface, ink: palette.ink }}
+                      counts={Object.fromEntries((counts.cities ?? []).map((c) => [c.slug, c.count]))}
                       countLabel={countLabel}
-                      reducedMotion={reducedMotion}
+                      onSelect={(city) => {
+                        const match = cities.find(
+                          (c) => c.name.toLowerCase() === city.name.toLowerCase(),
+                        )
+                        if (match) select(match.id)
+                      }}
+                      label={t('expertsMap.title')}
+                      animate={!reducedMotion}
                     />
                   </Suspense>
                 </SceneBoundary>
@@ -210,7 +213,6 @@ export default function ExpertsMapSection({ filters, selectedCityId, onSelectCit
                 <span className="xmap-hint-sep" />
                 <Hand size={14} /> {t('expertsMap.hintClick')}
               </p>
-              <p className="xmap-credit">{t('expertsMap.credit')}</p>
             </div>
           ) : null}
 
