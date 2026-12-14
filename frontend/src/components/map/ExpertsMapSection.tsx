@@ -6,7 +6,7 @@ import { kosovoCityPoint } from '../../data/kosovoCityPoints'
 import type { MapCity, MapPalette } from './ExpertsMapScene'
 import './ExpertsMap.css'
 
-const ExpertsMapScene = lazy(() => import('./ExpertsMapScene'))
+const HeroKosovoMap = lazy(() => import('../HeroKosovoMap'))
 
 type Filters = Parameters<typeof fetchMarketplaceCityCounts>[0]
 
@@ -190,15 +190,18 @@ export default function ExpertsMapSection({ filters, selectedCityId, onSelectCit
               {counts ? (
                 <SceneBoundary fallback={<div className="xmap-stage-fallback">{t('expertsMap.noWebgl')}</div>}>
                   <Suspense fallback={<div className="xmap-skeleton" aria-hidden />}>
-                    <ExpertsMapScene
-                      cities={cities}
-                      selectedId={selectedCityId}
-                      hoveredId={hoveredId}
-                      onHover={setHoveredId}
-                      onSelect={select}
-                      palette={palette}
+                    <HeroKosovoMap
+                      colors={{ accent: palette.accent, surface: palette.surface, ink: palette.ink }}
+                      counts={counts}
                       countLabel={countLabel}
-                      reducedMotion={reducedMotion}
+                      onSelect={(city) => {
+                        const match = cities.find(
+                          (c) => c.slug === city.slug || c.name.toLowerCase() === city.name.toLowerCase(),
+                        )
+                        if (match) select(match.id)
+                      }}
+                      label={t('expertsMap.title')}
+                      animate={!reducedMotion}
                     />
                   </Suspense>
                 </SceneBoundary>

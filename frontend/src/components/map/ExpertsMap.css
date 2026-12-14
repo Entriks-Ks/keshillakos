@@ -3,16 +3,16 @@
    ========================================================================== */
 
 .xmap {
-  --xmap-line: color-mix(in srgb, var(--border) 85%, transparent);
+  --xmap-line: color-mix(in srgb, var(--border) 90%, transparent);
   --xmap-muted: color-mix(in srgb, var(--ink-secondary, var(--foreground)) 72%, var(--surface));
-  margin-bottom: 24px;
+  margin-bottom: 28px;
   overflow: hidden;
   border: 1px solid var(--xmap-line);
-  border-radius: 24px;
+  border-radius: 16px;
   background:
-    radial-gradient(900px 420px at 30% 0%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%),
+    radial-gradient(800px 360px at 25% 0%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 65%),
     var(--surface);
-  box-shadow: 0 1px 2px rgb(15 23 42 / 4%), 0 18px 40px -28px rgb(15 23 42 / 30%);
+  box-shadow: 0 1px 3px rgb(15 23 42 / 4%);
 }
 
 .xmap-head {
@@ -72,6 +72,12 @@
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.xmap-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .xmap-toggle svg {

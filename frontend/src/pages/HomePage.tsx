@@ -356,7 +356,7 @@ export default function HomePage() {
                   colors={mapColors}
                   counts={cityCounts}
                   countLabel={(count) => t('kosovoMap.count', { count })}
-                  onSelect={(city) => navigate(routePath('experts', { search: new URLSearchParams({ q: city.slug === 'gllogoc' ? 'Gllogoc' : city.name }) }))}
+                  onSelect={(city) => navigate(routePath('experts', { search: new URLSearchParams({ q: city.slug === 'gllogoc' ? 'Drenas' : city.name }) }))}
                   label={t('kosovoMap.heroLabel')}
                   animate={!reduceMotion}
                 />
