@@ -8,6 +8,7 @@ const express_1 = require("express");
 const mongoose_1 = require("mongoose");
 const zod_1 = require("zod");
 const auth_1 = require("../middleware/auth");
+const marketplaceCityCounts_1 = require("../services/marketplaceCityCounts");
 const mediaService_1 = require("../services/mediaService");
 const providerProfileService_1 = require("../services/providerProfileService");
 const router = (0, express_1.Router)();
@@ -43,6 +44,16 @@ router.get('/', async (req, res) => {
     }
     catch (err) {
         return res.status(500).json({ message: err instanceof Error ? err.message : 'Profilet nuk u ngarkuan' });
+    }
+});
+// GET /api/providers/city-counts - experts (or companies) per Kosovo city for the 3D map, with the listing's filters
+router.get('/city-counts', async (req, res) => {
+    try {
+        res.set('Cache-Control', 'public, max-age=60');
+        return res.json(await (0, marketplaceCityCounts_1.marketplaceCityCounts)(req.query));
+    }
+    catch (err) {
+        return res.status(500).json({ message: err instanceof Error ? err.message : 'Numrat sipas qyteteve nuk u ngarkuan' });
     }
 });
 router.get('/mine', auth_1.requireAuth, (0, auth_1.requireRole)('provider', 'company', 'admin'), async (req, res) => {

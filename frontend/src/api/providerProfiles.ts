@@ -220,6 +220,14 @@ export async function fetchMarketplaceProviders(params: { cityId?: string; page?
   })
 }
 
+export type MarketplaceCityCount = { id: string; slug: string; name: { sq: string; en: string }; count: number }
+
+/** Experts (or companies) per active Kosovo city, with the same filters as the listing but every city at once. */
+export async function fetchMarketplaceCityCounts(params: { tab?: string; q?: string; categoryId?: string; subcategoryId?: string; delivery?: string; language?: string; minRating?: string; verification?: string; profession?: string; includeDirectory?: boolean } = {}, signal?: AbortSignal) {
+  const { data } = await api.get<{ total: number; cities: MarketplaceCityCount[] }>('/api/providers/city-counts', { params, signal })
+  return { total: data?.total ?? 0, cities: Array.isArray(data?.cities) ? data.cities : [] }
+}
+
 export async function fetchMyProviderProfiles(signal?: AbortSignal) {
   const { data } = await api.get<{ providers: ManagedProviderProfile[] }>('/api/providers/mine', { signal })
   return data.providers

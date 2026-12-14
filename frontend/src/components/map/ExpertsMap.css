@@ -1,0 +1,430 @@
+/* ==========================================================================
+   Experts map (3D Kosovo) above the experts listing
+   ========================================================================== */
+
+.xmap {
+  --xmap-line: color-mix(in srgb, var(--border) 85%, transparent);
+  --xmap-muted: color-mix(in srgb, var(--ink-secondary, var(--foreground)) 72%, var(--surface));
+  margin-bottom: 24px;
+  overflow: hidden;
+  border: 1px solid var(--xmap-line);
+  border-radius: 24px;
+  background:
+    radial-gradient(900px 420px at 30% 0%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%),
+    var(--surface);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 4%), 0 18px 40px -28px rgb(15 23 42 / 30%);
+}
+
+.xmap-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+}
+
+.xmap:not(.is-collapsed) .xmap-head {
+  border-bottom: 1px solid var(--xmap-line);
+}
+
+.xmap-head-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+
+.xmap-head-copy {
+  min-width: 0;
+}
+
+.xmap-head-copy h2 {
+  margin: 0;
+  color: var(--heading);
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.xmap-head-copy p {
+  margin: 2px 0 0;
+  color: var(--xmap-muted);
+  font-size: 0.88rem;
+}
+
+.xmap-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin-left: auto;
+  padding: 0 14px;
+  border: 1px solid var(--xmap-line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--heading);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.xmap-toggle svg {
+  transition: transform 0.25s ease;
+}
+
+.xmap.is-collapsed .xmap-toggle svg {
+  transform: rotate(-90deg);
+}
+
+.xmap-toggle:focus-visible,
+.xmap-city:focus-visible,
+.xmap-more:focus-visible,
+.xmap-selected button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.xmap-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr);
+}
+
+.xmap-body.no-webgl {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ── Stage ─────────────────────────────────────────────────────────────── */
+.xmap-stage {
+  position: relative;
+  min-height: 520px;
+  border-right: 1px solid var(--xmap-line);
+  background:
+    radial-gradient(closest-side at 50% 55%, color-mix(in srgb, var(--accent) 7%, transparent), transparent),
+    linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent) 3%, transparent));
+}
+
+.xmap-canvas {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y;
+}
+
+.xmap-skeleton {
+  position: absolute;
+  inset: 12% 20%;
+  border-radius: 40%;
+  background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--accent) 10%, transparent) 50%, transparent 70%) 0 0 / 200% 100%,
+    color-mix(in srgb, var(--accent) 5%, transparent);
+  animation: xmapShimmer 1.4s linear infinite;
+  filter: blur(6px);
+}
+
+.xmap-stage-fallback {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: inherit;
+  padding: 24px;
+  color: var(--xmap-muted);
+  text-align: center;
+}
+
+.xmap-hint {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--xmap-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+  backdrop-filter: blur(6px);
+  color: var(--xmap-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.xmap-hint-sep {
+  width: 1px;
+  height: 12px;
+  margin: 0 4px;
+  background: var(--xmap-line);
+}
+
+/* City labels drawn over the canvas */
+.xmap-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 9px;
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--xmap-line));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  box-shadow: 0 6px 16px -8px rgb(15 23 42 / 40%);
+  backdrop-filter: blur(6px);
+  white-space: nowrap;
+  transform: translateY(-50%);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.xmap-label strong {
+  color: var(--heading);
+  font-size: 0.78rem;
+  line-height: 1.2;
+}
+
+.xmap-label span {
+  color: var(--accent);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.xmap-label.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  transform: translateY(-50%) scale(1.08);
+}
+
+.xmap-label.is-active strong,
+.xmap-label.is-active span {
+  color: #fff;
+}
+
+.xmap-label.is-dimmed {
+  opacity: 0.45;
+}
+
+/* ── Panel ─────────────────────────────────────────────────────────────── */
+.xmap-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 520px;
+  padding: 18px;
+  overflow-y: auto;
+}
+
+.xmap-panel-lead {
+  margin: 0;
+  color: var(--xmap-muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.xmap-selected {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  color: var(--heading);
+  font-size: 0.86rem;
+}
+
+.xmap-selected button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.xmap-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xmap-city {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.xmap-city:hover,
+.xmap-city.is-hovered {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.xmap-city.is-selected {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.xmap-city-name {
+  overflow: hidden;
+  color: var(--heading);
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.xmap-city-count {
+  color: var(--accent);
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+}
+
+.xmap-city-bar {
+  grid-column: 1 / -1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.xmap-city-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 70%, #38bdf8), var(--accent));
+  transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.xmap-more {
+  align-self: flex-start;
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.xmap-list-skeleton {
+  display: grid;
+  gap: 10px;
+}
+
+.xmap-list-skeleton span {
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--accent) 8%, transparent) 50%, transparent 70%) 0 0 / 200% 100%,
+    color-mix(in srgb, var(--accent) 4%, transparent);
+  animation: xmapShimmer 1.4s linear infinite;
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .xmap-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .xmap-stage {
+    min-height: 440px;
+    border-right: 0;
+    border-bottom: 1px solid var(--xmap-line);
+  }
+
+  .xmap-panel {
+    max-height: none;
+  }
+
+  .xmap-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .xmap {
+    border-radius: 18px;
+  }
+
+  .xmap-head {
+    padding: 14px;
+  }
+
+  .xmap-toggle span {
+    display: none;
+  }
+
+  .xmap-toggle {
+    padding: 0 10px;
+  }
+
+  .xmap-stage {
+    min-height: 360px;
+  }
+
+  .xmap-hint {
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  .xmap-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@keyframes xmapShimmer {
+  to {
+    background-position: -200% 0, 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmap-skeleton,
+  .xmap-list-skeleton span {
+    animation: none;
+  }
+}
+
+/* Data sources for the relief */
+.xmap-credit {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  margin: 0;
+  color: var(--xmap-muted);
+  font-size: 0.66rem;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .xmap-credit {
+    top: 10px;
+    bottom: auto;
+  }
+}
