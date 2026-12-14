@@ -706,3 +706,70 @@
   transform: none;
   color: var(--kh-ink);
 }
+
+/* Clean card polish for Komuniteti */
+.kcm .kk-comm-card {
+  border-radius: 16px;
+  border: 1px solid var(--kh-line-2);
+  background: var(--kh-surface, #ffffff);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.kcm .kk-comm-card:hover {
+  border-color: color-mix(in srgb, var(--kh-accent, #1F4FD1) 40%, var(--kh-line-2));
+  box-shadow: 0 8px 24px -16px rgb(15 23 42 / 12%);
+}
+
+/* Clean horizontal stats bar (mbështetje & përgjigje) */
+.kcm .kk-comm-post {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+}
+
+.kcm .kk-comm-post-rail {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  order: 2;
+}
+
+.kcm .kk-comm-post-main {
+  order: 1;
+}
+
+.kcm .kk-comm-rail-like,
+.kcm .kk-comm-rail-answers {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  padding: 6px 12px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--kh-line-2) !important;
+  background: var(--kh-sand, #FAFAF7) !important;
+  box-shadow: none !important;
+}
+
+.kcm .kk-comm-rail-like strong,
+.kcm .kk-comm-rail-answers strong {
+  font-family: var(--font-display);
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: var(--kh-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.kcm .kk-comm-rail-like span,
+.kcm .kk-comm-rail-answers span {
+  font-size: 12px !important;
+  color: var(--kh-muted, #5B6470);
+}

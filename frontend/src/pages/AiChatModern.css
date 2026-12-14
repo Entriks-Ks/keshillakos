@@ -480,3 +480,61 @@
     transform: none;
   }
 }
+
+/* Modern AI Chat Panel & Prompt Chips polish */
+.kam .kk-aipage-chat,
+.kam .kk-aipage-panel {
+  border-radius: 20px !important;
+  border: 1px solid var(--kh-line-2) !important;
+  background: var(--kh-surface, #ffffff) !important;
+  box-shadow: 0 12px 32px -16px rgb(15 23 42 / 10%), 0 2px 6px rgb(15 23 42 / 4%) !important;
+}
+
+.kam .kk-aipage-chip,
+.kam .kk-aipage-topic {
+  border-radius: 999px !important;
+  border: 1px solid var(--kh-line-2) !important;
+  transition: border-color 0.16s ease, transform 0.16s ease, background-color 0.16s ease !important;
+}
+
+.kam .kk-aipage-chip:hover,
+.kam .kk-aipage-topic:hover {
+  border-color: var(--kh-accent, #1F4FD1) !important;
+  transform: translateY(-1px);
+}
+
+/* Clean minimal welcome icon & crisp prompt cards */
+.kam .kk-aipage-welcome-orb,
+.kam .kk-aipage-empty-icon {
+  width: 56px !important;
+  height: 56px !important;
+  border-radius: 16px !important;
+  background: #EFF4FF !important;
+  color: var(--kh-accent, #1F4FD1) !important;
+  border: 1px solid #DBEAFE !important;
+  box-shadow: none !important;
+}
+
+.kam .kk-aipage-welcome-orb::before,
+.kam .kk-aipage-welcome-orb::after,
+.kam .kk-aipage-empty-icon::before,
+.kam .kk-aipage-empty-icon::after {
+  display: none !important;
+}
+
+.kam .kk-aipage-starter {
+  border-radius: 14px !important;
+  border: 1px solid var(--kh-line-2) !important;
+  background: #ffffff !important;
+  transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+.kam .kk-aipage-starter:hover {
+  border-color: var(--kh-accent, #1F4FD1) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -14px rgb(31 79 209 / 22%) !important;
+}
+
+.kam .kk-aipage-welcome-halo {
+  display: none !important;
+}

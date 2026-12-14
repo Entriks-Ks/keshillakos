@@ -8,18 +8,19 @@
   margin-bottom: 28px;
   overflow: hidden;
   border: 1px solid var(--xmap-line);
-  border-radius: 16px;
+  border-radius: 20px;
   background:
-    radial-gradient(800px 360px at 25% 0%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 65%),
+    radial-gradient(900px 420px at 20% 0%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 65%),
+    radial-gradient(600px 300px at 85% 100%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 60%),
     var(--surface);
-  box-shadow: 0 1px 3px rgb(15 23 42 / 4%);
+  box-shadow: 0 4px 20px -8px rgb(15 23 42 / 8%), 0 1px 3px rgb(15 23 42 / 4%);
 }
 
 .xmap-head {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 18px 20px;
+  padding: 20px 24px;
 }
 
 .xmap:not(.is-collapsed) .xmap-head {
@@ -30,11 +31,12 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   color: var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
 .xmap-head-copy {
