@@ -611,6 +611,36 @@ describe('sign-up verification over HTTP', async () => {
     assert.equal(fresh.body.user.emailVerified, true)
   })
 
+  test('Apple sign-in creates a verified account, also with a private relay address', async () => {
+    accounts.push({ localId: 'apple-firebase-uid', email: 'abc123@privaterelay.appleid.com', emailVerified: true, displayName: 'Arta Krasniqi' })
+    const apple = await call('POST', '/api/auth/apple', { body: { idToken: 'apple-firebase-uid' } })
+    assert.equal(apple.status, 200)
+    assert.equal(apple.body.user.emailVerified, true)
+    assert.equal(apple.body.user.firstName, 'Arta')
+    assert.equal((await call('GET', '/api/protected', { token: 'apple-firebase-uid' })).status, 200)
+
+    const missing = await call('POST', '/api/auth/apple', { body: {} })
+    assert.equal(missing.status, 400)
+    assert.equal(missing.body.message, 'Token i Apple mungon')
+  })
+
+  test('Apple sign-in takes the name the browser passes on, and fills a placeholder name later', async () => {
+    accounts.push({ localId: 'apple-named', email: 'xyz@privaterelay.appleid.com', emailVerified: true })
+    const named = await call('POST', '/api/auth/apple', { body: { idToken: 'apple-named', firstName: 'Blerim', lastName: 'Gashi' } })
+    assert.equal(named.status, 200)
+    assert.equal(named.body.user.firstName, 'Blerim')
+    assert.equal(named.body.user.lastName, 'Gashi')
+
+    accounts.push({ localId: 'apple-hidden', email: 'q1w2@privaterelay.appleid.com', emailVerified: true })
+    const unnamed = await call('POST', '/api/auth/apple', { body: { idToken: 'apple-hidden' } })
+    assert.equal(unnamed.body.user.name, 'Përdorues', 'no random relay address as the name')
+    const later = await call('POST', '/api/auth/apple', { body: { idToken: 'apple-hidden', firstName: 'Drita', lastName: 'Hoxha' } })
+    assert.equal(later.body.user.firstName, 'Drita')
+
+    const again = await call('POST', '/api/auth/apple', { body: { idToken: 'apple-named', firstName: 'Tjetër' } })
+    assert.equal(again.body.user.firstName, 'Blerim', 'a real name is never overwritten')
+  })
+
   test('changing the email discards only an unverified sign-up', async () => {
     const { body } = await register('typo@exmaple.com')
     const discarded = await call('DELETE', '/api/auth/email-verification/account', { token: body.token })

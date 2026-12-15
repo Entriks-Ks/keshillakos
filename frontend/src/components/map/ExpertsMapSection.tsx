@@ -11,6 +11,8 @@ const HeroKosovoMap = lazy(() => import('../HeroKosovoMap'))
 type Filters = Parameters<typeof fetchMarketplaceCityCounts>[0]
 
 type Props = {
+  /** Whose numbers the map shows: the Experts tab's people or the Companies tab's firms. */
+  kind?: 'experts' | 'companies'
   /** Listing filters except the city: the map always shows every city. */
   filters: Filters
   selectedCityId: string | null
@@ -87,8 +89,16 @@ class SceneBoundary extends Component<{ fallback: ReactNode; children: ReactNode
   }
 }
 
-export default function ExpertsMapSection({ filters, selectedCityId, onSelectCity }: Props) {
-  const { t, i18n } = useTranslation()
+/** Texts that name what is counted; everything else is shared by both maps. */
+const KIND_KEYS = new Set(['title', 'summary', 'lead', 'listLabel', 'count', 'showing'])
+
+export default function ExpertsMapSection({ kind = 'experts', filters, selectedCityId, onSelectCity }: Props) {
+  const { t: translate, i18n } = useTranslation()
+  const t = (key: string, options?: Record<string, unknown>) => {
+    const [ns, name] = key.split('.')
+    const next = ns === 'expertsMap' && kind === 'companies' && KIND_KEYS.has(name) ? `companiesMap.${name}` : key
+    return translate(next, options)
+  }
   const palette = usePalette()
   const reducedMotion = usePrefersReducedMotion()
   const [webgl] = useState(hasWebGL)

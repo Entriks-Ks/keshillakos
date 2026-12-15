@@ -139,6 +139,11 @@ export async function loginWithGoogleToken(idToken: string) {
   return data
 }
 
+export async function loginWithAppleToken(idToken: string, name?: { firstName?: string; lastName?: string }) {
+  const { data } = await api.post<AuthResponse>('/api/auth/apple', { idToken, ...name })
+  return data
+}
+
 export async function fetchMe() {
   const { data } = await api.get<{ user: AuthUser }>('/api/auth/me')
   return data.user

@@ -671,6 +671,83 @@
   border-color: var(--kh-ink);
 }
 
+/* Social sign-in: Google (outlined) and Apple (solid black, as Apple's guidelines ask). */
+.auth-shell .auth-social {
+  display: grid;
+  gap: 10px;
+}
+
+.auth-shell .auth-social .auth-google {
+  position: relative;
+  margin: 0;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.auth-shell .auth-social .auth-google:focus-visible {
+  outline: 2px solid var(--kh-ink);
+  outline-offset: 2px;
+}
+
+.auth-shell .auth-social .auth-google:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.auth-shell .auth-social .auth-google:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.auth-shell .auth-social .auth-google svg {
+  flex: none;
+}
+
+.auth-shell .auth-social .auth-google.auth-apple {
+  border-color: #000;
+  background: #000;
+  color: #fff;
+  letter-spacing: -0.01em;
+}
+
+.auth-shell .auth-social .auth-google.auth-apple:hover:not(:disabled) {
+  border-color: #000;
+  background: #1d1d1f;
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.55);
+}
+
+.auth-shell .auth-social .auth-google.auth-apple svg {
+  margin-top: -2px; /* the apple glyph sits optically low next to text */
+}
+
+:root[data-theme='dark'] .auth-shell .auth-social .auth-google.auth-apple {
+  border-color: #fff;
+  background: #fff;
+  color: #000;
+}
+
+:root[data-theme='dark'] .auth-shell .auth-social .auth-google.auth-apple:hover:not(:disabled) {
+  border-color: #fff;
+  background: #e8e8ed;
+  box-shadow: none;
+}
+
+.auth-shell .auth-social .auth-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: auth-spin 0.7s linear infinite;
+}
+
+@keyframes auth-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-shell .auth-social .auth-spinner { animation-duration: 2s; }
+  .auth-shell .auth-social .auth-google { transition: none; }
+}
+
 /* Errors */
 .auth-shell .auth-form [data-slot='field-error'],
 .auth-shell .auth-form .field-error,
