@@ -268,44 +268,83 @@ router.post('/login', async (req, res) => {
         });
     }
 });
-router.post('/google', async (req, res) => {
-    try {
-        const idToken = typeof req.body?.idToken === 'string' ? req.body.idToken.trim() : '';
-        if (!idToken) {
-            return res.status(400).json({ message: 'Token i Google mungon' });
+const SOCIAL_MESSAGES = {
+    google: {
+        tokenMissing: 'Token i Google mungon',
+        noEmail: 'Llogaria e Google nuk ka email',
+        failed: 'Hyrja me Google dështoi',
+    },
+    apple: {
+        tokenMissing: 'Token i Apple mungon',
+        noEmail: 'Llogaria e Apple nuk ka email',
+        failed: 'Hyrja me Apple dështoi',
+    },
+};
+function cleanNamePart(value) {
+    return typeof value === 'string' ? value.trim().replace(/\s+/g, ' ').slice(0, 80) : '';
+}
+/** The name an account gets when its provider shares none: never the random part of an Apple relay address. */
+function fallbackName(email) {
+    if (email.toLowerCase().endsWith('@privaterelay.appleid.com'))
+        return 'Përdorues';
+    return email.split('@')[0] || 'User';
+}
+/** Signs in with a Firebase ID token issued after a Google or Apple popup sign-in. */
+function socialLogin(provider) {
+    const messages = SOCIAL_MESSAGES[provider];
+    return async (req, res) => {
+        try {
+            const idToken = typeof req.body?.idToken === 'string' ? req.body.idToken.trim() : '';
+            if (!idToken) {
+                return res.status(400).json({ message: messages.tokenMissing });
+            }
+            const firebaseUser = await (0, firebaseAuth_1.firebaseVerifyIdToken)(idToken);
+            if (!firebaseUser.email) {
+                return res.status(400).json({ message: messages.noEmail });
+            }
+            // Apple shares the name only on the first sign-in, and only with the browser, which passes it on here.
+            const sentFirstName = cleanNamePart(req.body?.firstName);
+            const sentLastName = cleanNamePart(req.body?.lastName);
+            const sharedName = firebaseUser.displayName?.trim() || [sentFirstName, sentLastName].filter(Boolean).join(' ');
+            const existing = await (0, userService_1.findUserByUid)(firebaseUser.localId);
+            const fallback = fallbackName(firebaseUser.email);
+            const displayName = sharedName || fallback;
+            const [splitFirst, ...rest] = displayName.split(/\s+/);
+            const firstName = sentFirstName && !firebaseUser.displayName ? sentFirstName : splitFirst;
+            const lastName = sentLastName && !firebaseUser.displayName ? sentLastName : rest.join(' ');
+            // An account that only ever got a placeholder name takes the real one once the provider shares it.
+            const hasPlaceholderName = Boolean(existing) && (!existing.name
+                || existing.name === fallback
+                || existing.name === firebaseUser.email.split('@')[0]);
+            const takeSharedName = !existing || (hasPlaceholderName && Boolean(sharedName));
+            const user = await (0, userService_1.upsertUser)({
+                uid: firebaseUser.localId,
+                email: firebaseUser.email,
+                name: takeSharedName ? displayName : existing.name,
+                firstName: takeSharedName ? firstName : existing?.firstName || firstName,
+                lastName: takeSharedName ? lastName || undefined : existing?.lastName || lastName || undefined,
+                updateName: takeSharedName,
+                pendingEmailVerification: firebaseUser.emailVerified !== true,
+            });
+            // Google and Apple prove ownership of the address, which also completes a pending sign-up for the same email.
+            if (!user.emailVerified && firebaseUser.emailVerified === true) {
+                await (0, emailVerificationService_1.markEmailVerified)(user.uid);
+                user.emailVerified = true;
+            }
+            return res.json({
+                token: idToken,
+                user: publicUser(user),
+            });
         }
-        const firebaseUser = await (0, firebaseAuth_1.firebaseVerifyIdToken)(idToken);
-        if (!firebaseUser.email) {
-            return res.status(400).json({ message: 'Llogaria e Google nuk ka email' });
+        catch (err) {
+            return res.status(401).json({
+                message: err instanceof Error ? err.message : messages.failed,
+            });
         }
-        const existing = await (0, userService_1.findUserByUid)(firebaseUser.localId);
-        const displayName = firebaseUser.displayName?.trim() || firebaseUser.email.split('@')[0] || 'User';
-        const [firstName, ...rest] = displayName.split(/\s+/);
-        const user = await (0, userService_1.upsertUser)({
-            uid: firebaseUser.localId,
-            email: firebaseUser.email,
-            name: existing?.name || displayName,
-            firstName: existing?.firstName || firstName,
-            lastName: existing?.lastName || rest.join(' ') || undefined,
-            updateName: !existing,
-            pendingEmailVerification: firebaseUser.emailVerified !== true,
-        });
-        // Google proves ownership of the address, which also completes a pending sign-up for the same email.
-        if (!user.emailVerified && firebaseUser.emailVerified === true) {
-            await (0, emailVerificationService_1.markEmailVerified)(user.uid);
-            user.emailVerified = true;
-        }
-        return res.json({
-            token: idToken,
-            user: publicUser(user),
-        });
-    }
-    catch (err) {
-        return res.status(401).json({
-            message: err instanceof Error ? err.message : 'Hyrja me Google dështoi',
-        });
-    }
-});
+    };
+}
+router.post('/google', socialLogin('google'));
+router.post('/apple', socialLogin('apple'));
 router.post('/change-password', auth_1.requireAuth, async (req, res) => {
     try {
         const { currentPassword, newPassword } = req.body;

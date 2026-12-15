@@ -53,7 +53,8 @@ function mapFirebaseError(code) {
             return 'Shumë tentativa. Provo më vonë';
         case 'INVALID_ID_TOKEN':
         case 'INVALID_IDP_RESPONSE':
-            return 'Hyrja me Google dështoi. Provo sërish.';
+        case 'TOKEN_EXPIRED':
+            return 'Hyrja dështoi. Provo sërish.';
         default:
             return code.replace(/_/g, ' ');
     }

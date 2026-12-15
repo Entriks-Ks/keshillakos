@@ -419,7 +419,8 @@ async function listRateableProviders(uid, input = { page: 1, limit: 20 }) {
         { $sort: { rank: 1, completedAt: -1, _id: -1 } },
         { $group: { _id: '$providerProfile', interaction: { $first: { _id: '$_id', providerProfile: '$providerProfile', kind: '$kind' } } } },
         { $lookup: { from: ProviderProfile_1.ProviderProfile.collection.name, localField: '_id', foreignField: '_id', as: '_profile' } },
-        { $match: { '_profile.0': { $exists: true } } },];
+        { $match: { '_profile.0': { $exists: true } } },
+    ];
     const result = await (0, pagination_1.queryPage)(input, async () => (await Appointment_1.Appointment.aggregate([...pipeline, { $count: 'total' }]))[0]?.total ?? 0, (skip, limit) => Appointment_1.Appointment.aggregate([...pipeline, { $sort: { _id: -1 } }, { $skip: skip }, { $limit: limit }, { $project: { _id: 1, interaction: 1 } }]));
     const profileIds = result.items.map((row) => row._id);
     const profiles = await ProviderProfile_1.ProviderProfile.find({ _id: { $in: profileIds } }).select('publicProfile.displayName ownerUser');
