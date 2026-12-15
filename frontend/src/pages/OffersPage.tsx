@@ -205,12 +205,13 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
   )
   const categoryFilterKey = selectedCategory ? categoryKey(selectedCategory) : categoryId
   // The 3D map shows every city at once, so it gets the listing's filters without the city.
+  const mapKind: 'experts' | 'companies' = tab === 'companies' ? 'companies' : 'experts'
   const mapFilters = useMemo(() => ({
-    tab: 'experts', q: debouncedQuery.trim() || undefined,
+    tab: mapKind, q: debouncedQuery.trim() || undefined,
     categoryId: categoryFilterKey === 'all' ? undefined : categoryFilterKey,
     subcategoryId: subcategoryId === 'all' ? undefined : subcategoryId,
     delivery, language, minRating, verification, profession: professionFilter, includeDirectory: true,
-  }), [debouncedQuery, categoryFilterKey, subcategoryId, delivery, language, minRating, verification, professionFilter])
+  }), [mapKind, debouncedQuery, categoryFilterKey, subcategoryId, delivery, language, minRating, verification, professionFilter])
   const selectedSubcategory = useMemo(
     () => subcategories.find((item) => item._id === subcategoryId) ?? null,
     [subcategories, subcategoryId],
@@ -866,6 +867,7 @@ export default function OffersPage({ tab: routeTab }: { tab: MarketplaceTab }) {
           <div className="of-inner of-body">
             {tab === 'experts' || tab === 'companies' ? (
               <ExpertsMapSection
+                kind={mapKind}
                 filters={mapFilters}
                 selectedCityId={cityId ?? null}
                 onSelectCity={(id) => {

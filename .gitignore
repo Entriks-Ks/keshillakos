@@ -4,3 +4,7 @@
 # Environment variables
 .env
 .env.local
+
+# Apple Sign in private keys (upload to Firebase, never commit)
+*.p8
+.secrets/

@@ -15,6 +15,7 @@ import {
   discardUnverifiedAccount,
   fetchMe,
   loginUser,
+  loginWithAppleToken,
   loginWithGoogleToken,
   registerUser,
   setActiveContext as setActiveContextRequest,
@@ -34,6 +35,7 @@ type AuthContextValue = {
   loading: boolean
   login: (email: string, password: string) => Promise<AuthUser>
   loginWithGoogle: () => Promise<boolean>
+  loginWithApple: () => Promise<boolean>
   register: (
     firstName: string,
     lastName: string,
@@ -53,6 +55,40 @@ type AuthContextValue = {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
+
+type AppleTokenResponse = {
+  firstName?: string
+  lastName?: string
+  fullName?: string
+  displayName?: string
+  rawUserInfo?: string
+}
+
+/**
+ * The name Apple shared on this sign-in, if any. Apple sends it only the first time a person
+ * allows the app (they may edit it, but cannot hide it), and Firebase keeps it only in the raw sign-in response.
+ */
+function appleSharedName(credential: unknown): { firstName?: string; lastName?: string } | undefined {
+  const response = (credential as { _tokenResponse?: AppleTokenResponse })._tokenResponse
+  if (!response) return undefined
+  let firstName = response.firstName?.trim() || ''
+  let lastName = response.lastName?.trim() || ''
+  if (!firstName && !lastName && response.rawUserInfo) {
+    try {
+      const raw = JSON.parse(response.rawUserInfo) as { name?: { firstName?: string; lastName?: string } }
+      firstName = raw.name?.firstName?.trim() || ''
+      lastName = raw.name?.lastName?.trim() || ''
+    } catch {
+      // Not JSON: no name to read.
+    }
+  }
+  if (!firstName && !lastName) {
+    const full = (response.fullName || response.displayName || '').trim()
+    if (full) [firstName, lastName] = [full.split(/\s+/)[0], full.split(/\s+/).slice(1).join(' ')]
+  }
+  if (!firstName && !lastName) return undefined
+  return { firstName: firstName || undefined, lastName: lastName || undefined }
+}
 
 const USER_CACHE_KEY = 'authUser'
 const ME_TIMEOUT_MS = 8000
@@ -159,29 +195,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return data.user
   }, [setUser])
 
-  const loginWithGoogle = useCallback(async () => {
-    const [{ FirebaseError }, { signInWithPopup }, { firebaseAuth, googleProvider, isFirebaseConfigured, mapFirebaseClientError }] = await Promise.all([
+  const loginWithProvider = useCallback(async (provider: 'google' | 'apple') => {
+    const [{ FirebaseError }, { signInWithPopup, updateProfile }, firebase] = await Promise.all([
       import('firebase/app'), import('firebase/auth'), import('../firebase'),
     ])
-    if (!isFirebaseConfigured()) {
-      throw new Error(i18n.t('system.google.notConfigured'))
+    if (!firebase.isFirebaseConfigured()) {
+      throw new Error(i18n.t(`system.${provider}.notConfigured`))
     }
     try {
-      const credential = await signInWithPopup(firebaseAuth(), googleProvider)
+      const authProvider = provider === 'apple' ? firebase.appleProvider : firebase.googleProvider
+      const credential = await signInWithPopup(firebase.firebaseAuth(), authProvider)
+      const appleName = provider === 'apple' ? appleSharedName(credential) : undefined
+      if (appleName && !credential.user.displayName) {
+        // Apple shares the person's name only on the first sign-in, and Firebase does not save it on the account.
+        const fullName = [appleName.firstName, appleName.lastName].filter(Boolean).join(' ')
+        await updateProfile(credential.user, { displayName: fullName }).catch(() => undefined)
+      }
       const idToken = await credential.user.getIdToken()
-      const data = await loginWithGoogleToken(idToken)
+      const data = provider === 'apple'
+        ? await loginWithAppleToken(idToken, appleName)
+        : await loginWithGoogleToken(idToken)
       localStorage.setItem('token', data.token)
       setUser(data.user)
       return true
     } catch (err) {
       if (err instanceof FirebaseError) {
-        const message = mapFirebaseClientError(err.code)
+        const message = firebase.mapFirebaseClientError(err.code, provider)
         if (!message) return false
         throw new Error(message)
       }
       throw err
     }
   }, [setUser])
+
+  const loginWithGoogle = useCallback(() => loginWithProvider('google'), [loginWithProvider])
+  const loginWithApple = useCallback(() => loginWithProvider('apple'), [loginWithProvider])
 
   const register = useCallback(
     async (firstName: string, lastName: string, email: string, password: string) => {
@@ -245,6 +293,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       login,
       loginWithGoogle,
+      loginWithApple,
       register,
       completeEmailVerification,
       discardPendingRegistration,
@@ -261,6 +310,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       login,
       loginWithGoogle,
+      loginWithApple,
       register,
       completeEmailVerification,
       discardPendingRegistration,

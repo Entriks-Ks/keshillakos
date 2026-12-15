@@ -1,5 +1,5 @@
 import { getApps, initializeApp, type FirebaseApp } from 'firebase/app'
-import { GoogleAuthProvider, getAuth, type Auth } from 'firebase/auth'
+import { GoogleAuthProvider, OAuthProvider, getAuth, type Auth } from 'firebase/auth'
 import i18n from './i18n'
 
 const firebaseConfig = {
@@ -39,22 +39,30 @@ export function firebaseAuth() {
 export const googleProvider = new GoogleAuthProvider()
 googleProvider.setCustomParameters({ prompt: 'select_account' })
 
-export function mapFirebaseClientError(code: string) {
+export const appleProvider = new OAuthProvider('apple.com')
+appleProvider.addScope('email')
+appleProvider.addScope('name')
+
+export type SocialProvider = 'google' | 'apple'
+
+export function mapFirebaseClientError(code: string, provider: SocialProvider = 'google') {
   switch (code) {
     case 'auth/popup-closed-by-user':
     case 'auth/cancelled-popup-request':
+    case 'auth/user-cancelled':
       return ''
     case 'auth/popup-blocked':
-      return i18n.t('system.google.popupBlocked')
+      return i18n.t(`system.${provider}.popupBlocked`)
     case 'auth/unauthorized-domain':
-      return i18n.t('system.google.unauthorizedDomain')
+      return i18n.t(`system.${provider}.unauthorizedDomain`, { domain: window.location.hostname })
     case 'auth/account-exists-with-different-credential':
-      return i18n.t('system.google.accountExists')
+      return i18n.t(`system.${provider}.accountExists`)
     case 'auth/operation-not-allowed':
-      return i18n.t('system.google.notEnabled')
+    case 'auth/invalid-credential':
+      return i18n.t(`system.${provider}.notEnabled`)
     case 'auth/network-request-failed':
-      return i18n.t('system.google.network')
+      return i18n.t(`system.${provider}.network`)
     default:
-      return i18n.t('system.google.failed')
+      return i18n.t(`system.${provider}.failed`)
   }
 }
