@@ -9,6 +9,21 @@ const LEGACY_META_KEY = 'klaw_compare_lawyers_meta'
 export const MAX_COMPARE_LAWYERS = 3
 
 /**
+ * Lawyers from the public OAK register have no Keshillohu account, so they are compared by their
+ * register id with this prefix (registered providers keep their plain uid).
+ */
+export const DIRECTORY_COMPARE_PREFIX = 'oak:'
+
+export function directoryCompareUid(id: string) {
+  return `${DIRECTORY_COMPARE_PREFIX}${id}`
+}
+
+/** The register id behind a compare uid, or null for a registered provider. */
+export function directoryIdFromCompareUid(uid: string): string | null {
+  return uid.startsWith(DIRECTORY_COMPARE_PREFIX) ? uid.slice(DIRECTORY_COMPARE_PREFIX.length) || null : null
+}
+
+/**
  * Toast copy is translated through a translator registered by the UI (CompareDock, which is
  * always mounted in App). This module is imported by node tests, so it must not import i18n.
  * Until a translator is registered, messages fall back to their translation key.

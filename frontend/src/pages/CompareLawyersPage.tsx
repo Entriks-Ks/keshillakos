@@ -1,68 +1,53 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
-  ArrowLeft,
-  Award,
+  ArrowRight,
   BadgeCheck,
   Briefcase,
   Calendar,
   Check,
-  Clock,
   Coins,
   ExternalLink,
+  FileBadge,
   Globe,
-  GraduationCap,
+  Link2,
+  Mail,
   MapPin,
+  Phone,
   Plus,
-  Printer,
   Scale,
   Search,
-  Share2,
+  ShieldCheck,
+  Sparkles,
   Star,
-  Target,
   Trash2,
   Trophy,
-  UserPlus,
   Video,
   X,
   type LucideIcon,
-  ClipboardCheck,
-  Highlighter,
-  ListChecks,
 } from 'lucide-react'
-import { Button, buttonVariants, Chip, Skeleton, toast } from '@heroui/react'
+import { toast } from '@heroui/react'
+import { fetchProvidersComparison, type ProviderComparisonItem } from '../api/providers'
 import {
-  fetchProvidersComparison,
-  type ProviderComparisonItem,
-  type PublicProvider,
-} from '../api/providers'
-import {
+  fetchDirectoryLawyer,
   fetchMarketplaceProviders,
-  type MarketplaceProvider,
+  type DirectoryExpert,
+  type DirectoryLawyerProfile,
 } from '../api/providerProfiles'
-import ProfileAvatar from '../components/ProfileAvatar'
-import { RatingMeta } from '../components/ProviderCardParts'
+import LawyerAvatar from '../components/LawyerAvatar'
 import SendRequestButton from '../components/SendRequestButton'
 import SiteFooter from '../components/SiteFooter'
 import SiteNav from '../components/SiteNav'
 import StartChatButton from '../components/StartChatButton'
-import { MAX_COMPARE_LAWYERS, useCompareLawyers } from '../hooks/useCompareLawyers'
-import { useMediaQuery } from '../hooks/useMediaQuery'
-import i18n from '../i18n/index.ts'
 import {
-  analyzeLawyers,
-  translateText,
-  type I18nText,
-  type IntentType,
-} from '../utils/compareAnalyzer'
+  MAX_COMPARE_LAWYERS,
+  directoryCompareUid,
+  directoryIdFromCompareUid,
+  useCompareLawyers,
+} from '../hooks/useCompareLawyers'
 import { humanLabels } from '../utils/displayLabels'
-import { formatServicePrice } from '../utils/serviceDiscovery'
-import BadgeIcon from './compare/BadgeIcon'
-import CompareLawyerCards, { CompareLawyerCardsSkeleton } from './compare/CompareLawyerCards'
 import {
-  LAWYER_COLORS,
-  firstName,
   formatDateLocale,
   intakeFor,
   isVerifiedLawyer,
@@ -71,1703 +56,606 @@ import {
   profileUrlFor,
   publishedLanguages,
   sortedOpenSlots,
-  type CompareAdvantages,
 } from './compare/compareShared'
 import { routePath } from '../routes/routeMap'
 import './CompareLawyersPage.css'
 
-/**
- * Below these widths the page swaps the table for the swipeable lawyer-card comparison.
- * Two columns fit the desktop table down to 800px (half-screen laptops keep it); three
- * would be squeezed below 1024px, so they switch earlier.
- */
-const COMPACT_QUERY_THREE = '(max-width: 1023px)'
-const COMPACT_QUERY_TWO = '(max-width: 799px)'
-
 type Translate = (key: string, params?: Record<string, string | number>) => string
 
-type ScoreValue = { uid: string; display: string; ratio: number; isWinner: boolean }
-type ScoreMetric = { key: string; label: string; hint: string; icon: LucideIcon; values: ScoreValue[] }
-
-/**
- * Head-to-head metrics built only from published profile data. A metric crowns a winner only
- * when someone is strictly ahead (all-tied rows crown nobody).
- */
-function buildScoreboard(items: ProviderComparisonItem[], t: Translate) {
-  const languagesOf = (item: ProviderComparisonItem) => {
-    const langs = publishedLanguages(item)
-    return langs.length ? langs : [t('compareUi.defaultLanguage')]
-  }
-  const metric = (
-    key: string,
-    label: string,
-    hint: string,
-    icon: LucideIcon,
-    raw: (item: ProviderComparisonItem) => number | null,
-    format: (value: number | null, item: ProviderComparisonItem) => string,
-    opts: { lowerIsBetter?: boolean; fixedMax?: number } = {},
-  ): ScoreMetric => {
-    const entries = items.map((item) => ({ item, value: raw(item) }))
-    const valid = entries.map((e) => e.value).filter((v): v is number => v != null && v > 0)
-    const best = valid.length ? (opts.lowerIsBetter ? Math.min(...valid) : Math.max(...valid)) : null
-    const max = opts.fixedMax ?? (valid.length ? Math.max(...valid) : 0)
-    const allTied = valid.length === items.length && valid.every((v) => v === best)
-    return {
-      key,
-      label,
-      hint,
-      icon,
-      values: entries.map(({ item, value }) => ({
-        uid: item.uid,
-        display: format(value, item),
-        ratio:
-          value == null || value <= 0 || best == null || max <= 0
-            ? 0
-            : opts.lowerIsBetter
-              ? best / value
-              : value / max,
-        isWinner: best != null && value === best && !allTied,
-      })),
-    }
-  }
-
-  const metrics: ScoreMetric[] = [
-    metric(
-      'rating',
-      t('compareUi.score.rating'),
-      t('compareUi.score.ratingHint'),
-      Star,
-      (i) => ((i.provider.ratingCount || 0) > 0 ? i.provider.ratingAverage || 0 : null),
-      (v, i) => (v ? `${v.toFixed(1)} ★ (${i.provider.ratingCount})` : t('offers.noRatings')),
-      { fixedMax: 5 },
-    ),
-    metric(
-      'experience',
-      t('compareUi.score.experience'),
-      t('compareUi.score.experienceHint'),
-      Award,
-      (i) => i.profile?.yearsOfExperience ?? null,
-      (v) => (v ? t('compareUi.score.years', { count: v }) : t('compareUi.score.notDeclared')),
-    ),
-    metric(
-      'price',
-      t('compareUi.score.price'),
-      t('compareUi.score.priceHint'),
-      Coins,
-      minServicePrice,
-      (v) => (v ? t('compareUi.priceFrom', { price: v }) : t('compare.byAgreement')),
-      { lowerIsBetter: true },
-    ),
-    metric(
-      'slots',
-      t('compareUi.score.slots'),
-      t('compareUi.score.slotsHint'),
-      Calendar,
-      (i) => i.openSlots.length,
-      (v) => (v ? t('compareUi.score.slotCount', { count: v }) : t('compareUi.onRequest')),
-    ),
-    metric(
-      'languages',
-      t('compareUi.score.languages'),
-      t('compareUi.score.languagesHint'),
-      Globe,
-      (i) => languagesOf(i).length,
-      (_v, i) => languagesOf(i).join(', '),
-    ),
-  ]
-
-  const wins: Record<string, number> = Object.fromEntries(items.map((i) => [i.uid, 0]))
-  for (const m of metrics) for (const v of m.values) if (v.isWinner) wins[v.uid] += 1
-  const topWins = Math.max(0, ...Object.values(wins))
-  const leaders = Object.keys(wins).filter((uid) => wins[uid] === topWins)
-  const leaderUid = topWins > 0 && leaders.length === 1 ? leaders[0] : ''
-
-  return { metrics, wins, leaderUid }
+/** One compared lawyer: a registered Keshillohu profile or a lawyer from the public OAK register. */
+type Entry = {
+  uid: string
+  kind: 'registered' | 'directory'
+  name: string
+  subtitle: string
+  photo?: string
+  href: string
+  verified: boolean
+  place?: string
+  region?: string
+  license?: string | null
+  status?: string | null
+  office?: string | null
+  phones: string[]
+  emails: string[]
+  sourceUrl?: string
+  rating?: { average: number; count: number }
+  priceFrom: number | null
+  firstSlot: string | null
+  slotCount: number
+  languages: string[]
+  online: boolean
+  years: number | null
+  specialties: string[]
+  registered?: ProviderComparisonItem
 }
+
+/** A lawyer offered in the picker or the suggestions. */
+type Candidate = { uid: string; name: string; subtitle: string; place?: string; photo?: string }
+
+function registeredEntry(item: ProviderComparisonItem, t: Translate): Entry {
+  const profile = item.profile
+  const slots = sortedOpenSlots(item)
+  const specialties = humanLabels(
+    [...(profile?.specializations ?? []), ...(profile?.categoryLabels ?? [])],
+    profile?.categories ?? [],
+  )
+  return {
+    uid: item.uid,
+    kind: 'registered',
+    name: item.provider.name,
+    subtitle: profile?.title || item.provider.headline || specialties[0] || t('lawyerDirectory.lawyer'),
+    photo: profile?.photoUrl || item.provider.profilePhoto,
+    href: profileUrlFor(item),
+    verified: isVerifiedLawyer(item),
+    place: profile?.location || item.provider.location,
+    phones: profile?.publicPhone ? [profile.publicPhone] : [],
+    emails: profile?.publicEmail ? [profile.publicEmail] : [],
+    rating: { average: item.provider.ratingAverage || 0, count: item.provider.ratingCount || 0 },
+    priceFrom: minServicePrice(item),
+    firstSlot: slots[0]?.startAt ?? null,
+    slotCount: slots.length,
+    languages: publishedLanguages(item),
+    online: lawyerHasOnline(item),
+    years: profile?.yearsOfExperience ?? null,
+    specialties,
+    registered: item,
+  }
+}
+
+function directoryEntry(uid: string, lawyer: DirectoryLawyerProfile, t: Translate): Entry {
+  return {
+    uid,
+    kind: 'directory',
+    name: lawyer.fullName,
+    subtitle: t(`lawyerDirectory.professions.${lawyer.profession ?? 'lawyer'}`),
+    href: routePath('lawyer', { params: { slug: lawyer.id } }),
+    verified: false,
+    place: lawyer.municipality,
+    region: lawyer.region,
+    license: lawyer.licenseNumber,
+    status: lawyer.registrationStatus,
+    office: lawyer.officeAddress,
+    phones: lawyer.professionalPhones ?? [],
+    emails: lawyer.professionalEmails ?? [],
+    sourceUrl: lawyer.sourceUrl,
+    priceFrom: null,
+    firstSlot: null,
+    slotCount: 0,
+    languages: [],
+    online: false,
+    years: null,
+    specialties: [],
+  }
+}
+
+function Avatar({ uid, name, photo, size = 56 }: { uid: string; name: string; photo?: string; size?: number }) {
+  return <LawyerAvatar name={name} seed={uid.replace(/^oak:/, '')} photo={photo} size={size} className="kcmp-avatar" />
+}
+
+function candidatesFrom(
+  result: Awaited<ReturnType<typeof fetchMarketplaceProviders>>,
+  t: Translate,
+): Candidate[] {
+  const byId = new Map(result.map((provider) => [provider.id, provider]))
+  const order = result.expertOrder ?? result.map((provider) => ({ kind: 'registered' as const, id: provider.id }))
+  return order.flatMap((entry): Candidate[] => {
+    if (entry.kind === 'directory') {
+      const expert = entry as DirectoryExpert
+      return [{
+        uid: directoryCompareUid(expert.id),
+        name: expert.fullName,
+        subtitle: t(`lawyerDirectory.professions.${expert.profession ?? 'lawyer'}`),
+        place: expert.municipality,
+      }]
+    }
+    const provider = byId.get(entry.id)
+    if (!provider) return []
+    return [{
+      uid: provider.uid,
+      name: provider.name,
+      subtitle: provider.title || provider.categoryLabels[0] || t('lawyerDirectory.lawyer'),
+      place: provider.location,
+      photo: provider.photoUrl,
+    }]
+  })
+}
+
+/** Index of the single best value (ties crown nobody), or -1. */
+function bestIndex(values: Array<number | null>, lowerIsBetter = false) {
+  const valid = values.filter((v): v is number => v != null && v > 0)
+  if (valid.length < 2) return -1
+  const best = lowerIsBetter ? Math.min(...valid) : Math.max(...valid)
+  const hits = values.filter((v) => v === best).length
+  return hits === 1 ? values.indexOf(best) : -1
+}
+
+type Row = { key: string; icon: LucideIcon; label: string; cells: ReactNode[]; best?: number }
 
 export default function CompareLawyersPage() {
   const { t } = useTranslation()
-  const {
-    selectedUids,
-    metaMap,
-    addLawyer,
-    removeLawyer,
-    clearComparison,
-    setComparison,
-  } = useCompareLawyers()
+  const tr: Translate = useCallback((key, params) => t(key, params), [t])
+  const { selectedUids, metaMap, addLawyer, removeLawyer, clearComparison, setComparison } = useCompareLawyers()
+  const [entries, setEntries] = useState<Entry[]>([])
+  const [loading, setLoading] = useState(selectedUids.length > 0)
+  const [query, setQuery] = useState('')
+  const [results, setResults] = useState<Candidate[]>([])
+  const [searching, setSearching] = useState(false)
+  const [suggestions, setSuggestions] = useState<Candidate[] | null>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
+  const full = selectedUids.length >= MAX_COMPARE_LAWYERS
 
-  // Initialize loading: true ONLY if there are lawyers to fetch
-  const [loading, setLoading] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false
-    const params = new URLSearchParams(window.location.search)
-    const raw = params.get('uids')
-    if (raw && raw.trim().length > 0) return true
-    try {
-      const stored = localStorage.getItem('keshillohu_compare_lawyers') || localStorage.getItem('klaw_compare_lawyers')
-      if (stored) {
-        const parsed = JSON.parse(stored)
-        return Array.isArray(parsed) && parsed.length > 0
-      }
-    } catch {
-      // Ignore
-    }
-    return false
-  })
-
-  const [items, setItems] = useState<ProviderComparisonItem[]>([])
-  const [highlightDiff, setHighlightDiff] = useState(false)
-  const [activeIntent, setActiveIntent] = useState<IntentType>('all')
-
-  const { verdicts, winnerUids } = useMemo(() => analyzeLawyers(items), [items])
-  const scoreboard = useMemo(
-    () => (items.length >= 2 ? buildScoreboard(items, (key, params) => t(key, params)) : null),
-    [items, t],
-  )
-  const tx = (value: I18nText) => translateText((key, params) => t(key, params), value)
-
-  function isSpotlighted(uid: string): boolean {
-    if (activeIntent === 'all') return false
-    if (activeIntent === 'budget') return winnerUids.budget === uid
-    if (activeIntent === 'urgency') return winnerUids.urgency === uid
-    if (activeIntent === 'experience') return winnerUids.experience === uid
-    if (activeIntent === 'diaspora') return winnerUids.diaspora === uid
-    if (activeIntent === 'reputation') return winnerUids.reputation === uid
-    return false
-  }
-
-  const spotlightUid = items.find((item) => isSpotlighted(item.uid))?.uid || ''
-  const compactForThree = useMediaQuery(COMPACT_QUERY_THREE)
-  const compactForTwo = useMediaQuery(COMPACT_QUERY_TWO)
-  // selectedUids is known before the data loads, so the skeleton already matches the final layout
-  const compact = selectedUids.length >= 3 ? compactForThree : compactForTwo
-
-  // Desktop table: a slim lawyer header pins under the nav once the big header cards scroll away.
-  const tableHeadRef = useRef<HTMLDivElement>(null)
-  const [tableHeadPinned, setTableHeadPinned] = useState(false)
+  // A shared link (?uids=a,b,c) replaces the stored selection once, on arrival.
   useEffect(() => {
-    const head = tableHeadRef.current
-    if (compact || !head || typeof IntersectionObserver === 'undefined') return
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setTableHeadPinned(!entry.isIntersecting && entry.boundingClientRect.top < 0)
-      },
-      { rootMargin: '-140px 0px 0px 0px' },
-    )
-    observer.observe(head)
-    return () => observer.disconnect()
-  }, [compact, items.length])
-
-  // Directory of experts for autocomplete & suggestions
-  const [allExperts, setAllExperts] = useState<MarketplaceProvider[]>([])
-  const [pickerQuery, setPickerQuery] = useState('')
-  const [pickerOpen, setPickerOpen] = useState(false)
-  const pickerRef = useRef<HTMLDivElement>(null)
-  const pickerInputRef = useRef<HTMLInputElement>(null)
-
-  // Complete and clean clear function
-  const handleClear = useCallback(() => {
-    clearComparison()
-    setItems([])
-    setLoading(false)
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href)
-      if (url.searchParams.has('uids')) {
-        url.searchParams.delete('uids')
-        window.history.replaceState(null, '', url.pathname + (url.search || ''))
-      }
-    }
-    toast.info(t('compare.cleared', 'Krahasimi u pastrua'))
-  }, [clearComparison, t])
-
-  // Single lawyer remove handler that transitions to empty if none remain
-  const handleRemoveLawyer = useCallback(
-    (uid: string) => {
-      removeLawyer(uid)
-      setItems((prev) => prev.filter((item) => item.uid !== uid))
-      const remaining = selectedUids.filter((id) => id !== uid)
-      if (remaining.length === 0) {
-        setItems([])
-        setLoading(false)
-        if (typeof window !== 'undefined') {
-          const url = new URL(window.location.href)
-          if (url.searchParams.has('uids')) {
-            url.searchParams.delete('uids')
-            window.history.replaceState(null, '', url.pathname + (url.search || ''))
-          }
-        }
-      }
-    },
-    [selectedUids, removeLawyer],
-  )
-
-  // 1. Initial mount sync: if URL contains ?uids=, parse and load them into comparison
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    const params = new URLSearchParams(window.location.search)
-    const raw = params.get('uids')
-    if (raw && raw.trim().length > 0) {
-      const parsed = raw
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean)
-        .slice(0, MAX_COMPARE_LAWYERS)
-      if (parsed.length > 0) {
-        setComparison(parsed)
-      }
-    }
+    const raw = new URLSearchParams(window.location.search).get('uids')
+    const parsed = (raw ?? '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, MAX_COMPARE_LAWYERS)
+    if (parsed.length) setComparison(parsed)
   }, [setComparison])
 
-  // 2. Silently reflect selectedUids changes into browser address bar without routing re-renders
+  // The address bar always mirrors the selection, so the page can be shared as it is.
   useEffect(() => {
-    if (typeof window === 'undefined') return
     const url = new URL(window.location.href)
-    const current = url.searchParams.get('uids') || ''
-    const target = selectedUids.join(',')
-    if (current !== target) {
-      if (target) {
-        url.searchParams.set('uids', target)
-      } else {
-        url.searchParams.delete('uids')
-      }
-      window.history.replaceState(null, '', url.pathname + (url.search || ''))
-    }
+    if (selectedUids.length) url.searchParams.set('uids', selectedUids.join(','))
+    else url.searchParams.delete('uids')
+    window.history.replaceState(null, '', url.pathname + url.search)
   }, [selectedUids])
 
-  // 3. Handle browser Back/Forward navigation
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    const handlePopState = () => {
-      const params = new URLSearchParams(window.location.search)
-      const raw = params.get('uids')
-      if (raw && raw.trim().length > 0) {
-        const parsed = raw
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean)
-          .slice(0, MAX_COMPARE_LAWYERS)
-        setComparison(parsed)
-      } else {
-        clearComparison()
-        setItems([])
-        setLoading(false)
-      }
-    }
-
-    window.addEventListener('popstate', handlePopState)
-    return () => {
-      window.removeEventListener('popstate', handlePopState)
-    }
-  }, [setComparison, clearComparison])
-
-  // Fetch comparison data when selectedUids change
+  // Load every selected lawyer: registered profiles in one request, register entries one by one.
   useEffect(() => {
     let cancelled = false
-    if (selectedUids.length === 0) {
-      setItems([])
+    if (!selectedUids.length) {
+      setEntries([])
       setLoading(false)
       return
     }
-
     setLoading(true)
-    fetchProvidersComparison(selectedUids)
-      .then((data) => {
-        if (!cancelled) {
-          const map = new Map(data.map((d) => [d.uid, d]))
-          const allItems: ProviderComparisonItem[] = selectedUids.map((uid) => {
-            const found = map.get(uid)
-            if (found) return found
-            const meta = metaMap[uid]
-            return {
-              uid,
-              provider: {
-                uid,
-                name: meta?.name || i18n.t('compareUi.lawyerFallback'),
-                role: 'provider',
-                roleLabel: i18n.t('role.provider'),
-                headline: meta?.title || '',
-                bio: '',
-                ratingAverage: 0,
-                ratingCount: 0,
-                categories: [],
-                specializations: [],
-                profilePhoto: meta?.photoUrl || '',
-                coverPhoto: '',
-                location: '',
-                languages: [],
-                verified: false,
-              } as unknown as PublicProvider,
-              profile: null,
-              services: [],
-              openSlots: [],
-            }
-          })
-          setItems(allItems)
-          setLoading(false)
-        }
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          console.error('Failed to load comparison', err)
-          const fallbackItems: ProviderComparisonItem[] = selectedUids.map((uid) => {
-            const meta = metaMap[uid]
-            return {
-              uid,
-              provider: {
-                uid,
-                name: meta?.name || i18n.t('compareUi.lawyerFallback'),
-                role: 'provider',
-                roleLabel: i18n.t('role.provider'),
-                headline: meta?.title || '',
-                bio: '',
-                ratingAverage: 0,
-                ratingCount: 0,
-                categories: [],
-                specializations: [],
-                profilePhoto: meta?.photoUrl || '',
-                coverPhoto: '',
-                location: '',
-                languages: [],
-                verified: false,
-              } as unknown as PublicProvider,
-              profile: null,
-              services: [],
-              openSlots: [],
-            }
-          })
-          setItems(fallbackItems)
-          setLoading(false)
-        }
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [selectedUids, metaMap])
-
-  // Fetch directory experts for add picker and suggestions
-  useEffect(() => {
-    let cancelled = false
-    fetchMarketplaceProviders({ tab: 'experts', limit: 30 })
-      .then((res) => {
-        if (!cancelled && Array.isArray(res)) {
-          setAllExperts(res)
-        }
-      })
-      .catch(() => {
-        // Ignore fallback
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  // Close picker on outside click
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) {
-        setPickerOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
-
-  // Filtered picker candidates (exclude already selected)
-  const pickerCandidates = useMemo(() => {
-    const q = pickerQuery.toLowerCase().trim()
-    return allExperts
-      .filter((exp) => !selectedUids.includes(exp.uid))
-      .filter((exp) => {
-        if (!q) return true
-        const matchName = exp.name?.toLowerCase().includes(q)
-        const matchTitle = exp.title?.toLowerCase().includes(q)
-        const matchCity = exp.location?.toLowerCase().includes(q)
-        const matchSpec = exp.specializations?.some((s) => s.toLowerCase().includes(q))
-        return matchName || matchTitle || matchCity || matchSpec
-      })
-      .slice(0, 8)
-  }, [allExperts, selectedUids, pickerQuery])
-
-  // Suggested lawyers when fewer than 3 are selected
-  const suggestedLawyers = useMemo(() => {
-    return allExperts
-      .filter((exp) => !selectedUids.includes(exp.uid))
-      .slice(0, 3)
-  }, [allExperts, selectedUids])
-
-  // Advantages calculation for highlight feature
-  const advantages = useMemo<CompareAdvantages>(() => {
-    if (items.length < 2) return {}
-
-    // Highest rating
-    let maxRating = 0
-    let bestRatingUid = ''
-    // Most experience
-    let maxExp = 0
-    let bestExpUid = ''
-    // Lowest starting price
-    let minPrice = Infinity
-    let lowestPriceUid = ''
-    // Earliest slot
-    let earliestTime = Infinity
-    let earliestSlotUid = ''
-
-    for (const item of items) {
-      const rating = item.provider.ratingAverage || 0
-      if (rating > maxRating) {
-        maxRating = rating
-        bestRatingUid = item.uid
-      }
-
-      const exp = item.profile?.yearsOfExperience || 0
-      if (exp > maxExp) {
-        maxExp = exp
-        bestExpUid = item.uid
-      }
-
-      const prices = item.services
-        .map((s) => s.priceFrom)
-        .filter((p): p is number => typeof p === 'number' && p > 0)
-      if (prices.length > 0) {
-        const itemMinPrice = Math.min(...prices)
-        if (itemMinPrice < minPrice) {
-          minPrice = itemMinPrice
-          lowestPriceUid = item.uid
-        }
-      }
-
-      if (item.openSlots.length > 0) {
-        const sortedSlots = [...item.openSlots].sort(
-          (a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime(),
-        )
-        const slotTime = new Date(sortedSlots[0].startAt).getTime()
-        if (slotTime < earliestTime) {
-          earliestTime = slotTime
-          earliestSlotUid = item.uid
-        }
-      }
-    }
-
-    return {
-      bestRatingUid: maxRating > 0 ? bestRatingUid : '',
-      bestExpUid: maxExp > 0 ? bestExpUid : '',
-      lowestPriceUid: minPrice < Infinity ? lowestPriceUid : '',
-      earliestSlotUid: earliestTime < Infinity ? earliestSlotUid : '',
-    }
-  }, [items])
-
-  function handleShare() {
-    if (typeof window === 'undefined') return
-    const url = new URL(window.location.href)
-    if (selectedUids.length > 0) {
-      url.searchParams.set('uids', selectedUids.join(','))
-    } else {
-      url.searchParams.delete('uids')
-    }
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(url.toString())
-      toast.success(t('compare.linkCopied', 'Lidhja e krahasimit u kopjua!'))
-    }
-  }
-
-  function handlePrint() {
-    window.print()
-  }
-
-  const loadPreset = useCallback(
-    (presetType: 'experienced' | 'online' | 'topRated') => {
-      if (allExperts.length === 0) return
-      let sorted: MarketplaceProvider[] = []
-      if (presetType === 'experienced') {
-        sorted = [...allExperts].sort(
-          (a, b) => (b.yearsOfExperience || 0) - (a.yearsOfExperience || 0),
-        )
-      } else if (presetType === 'online') {
-        sorted = [...allExperts].sort((a, b) => {
-          const aHas = a.modes?.includes('online') ? 1 : 0
-          const bHas = b.modes?.includes('online') ? 1 : 0
-          return bHas - aHas
-        })
-      } else {
-        sorted = [...allExperts].sort(
-          (a, b) => (b.ratingAverage || 0) - (a.ratingAverage || 0),
-        )
-      }
-
-      const picked = sorted.slice(0, MAX_COMPARE_LAWYERS).map((p) => p.uid)
-      if (picked.length > 0) {
-        setComparison(picked)
-        toast.success(t('compareUi.toast.presetLoaded'))
-      }
-    },
-    [allExperts, setComparison, t],
-  )
-
-  const hasCandidates = allExperts.some((exp) => !selectedUids.includes(exp.uid))
-  const canAddMore = items.length > 0 && items.length < MAX_COMPARE_LAWYERS && hasCandidates
-  const remainingSlots = MAX_COMPARE_LAWYERS - selectedUids.length
-
-  function focusPicker() {
-    const input = pickerInputRef.current
-    if (!input) return
-    input.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    input.focus({ preventScroll: true })
-    setPickerOpen(true)
-  }
-
-  function pickLawyer(lawyer: MarketplaceProvider) {
-    addLawyer(lawyer.uid, {
-      name: lawyer.name,
-      photoUrl: lawyer.photoUrl,
-      title: lawyer.title,
+    const registeredUids = selectedUids.filter((uid) => !directoryIdFromCompareUid(uid))
+    Promise.all([
+      registeredUids.length ? fetchProvidersComparison(registeredUids).catch(() => []) : Promise.resolve([]),
+      Promise.all(selectedUids.map(async (uid) => {
+        const id = directoryIdFromCompareUid(uid)
+        if (!id) return null
+        const lawyer = await fetchDirectoryLawyer(id).catch(() => null)
+        return lawyer ? directoryEntry(uid, lawyer, tr) : null
+      })),
+    ]).then(([registered, directory]) => {
+      if (cancelled) return
+      const byUid = new Map<string, Entry>()
+      for (const item of registered) byUid.set(item.uid, registeredEntry(item, tr))
+      for (const entry of directory) if (entry) byUid.set(entry.uid, entry)
+      setEntries(selectedUids.map((uid) => byUid.get(uid) ?? {
+        uid,
+        kind: directoryIdFromCompareUid(uid) ? 'directory' : 'registered',
+        name: metaMap[uid]?.name || t('compareUi.lawyerFallback'),
+        subtitle: metaMap[uid]?.title || '',
+        photo: metaMap[uid]?.photoUrl,
+        href: '#',
+        verified: false,
+        phones: [],
+        emails: [],
+        priceFrom: null,
+        firstSlot: null,
+        slotCount: 0,
+        languages: [],
+        online: false,
+        years: null,
+        specialties: [],
+      }))
+      setLoading(false)
     })
-    setPickerQuery('')
-    setPickerOpen(false)
+    return () => { cancelled = true }
+    // metaMap only fills the fallback name; reloading on its changes would refetch for nothing.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedUids, tr])
+
+  // Suggestions: a random slice of the lawyer list, so each visit offers different people.
+  useEffect(() => {
+    const controller = new AbortController()
+    const page = 1 + Math.floor(Math.random() * 120)
+    fetchMarketplaceProviders({ tab: 'experts', profession: 'lawyer', includeDirectory: true, limit: 12, page }, controller.signal)
+      .then((result) => { if (!controller.signal.aborted) setSuggestions(candidatesFrom(result, tr)) })
+      .catch(() => { if (!controller.signal.aborted) setSuggestions([]) })
+    return () => controller.abort()
+  }, [tr])
+
+  // Search the whole list (registered and register lawyers) as the person types.
+  useEffect(() => {
+    const q = query.trim()
+    if (q.length < 2) {
+      setResults([])
+      setSearching(false)
+      return
+    }
+    const controller = new AbortController()
+    setSearching(true)
+    const timer = window.setTimeout(() => {
+      fetchMarketplaceProviders({ tab: 'experts', profession: 'lawyer', includeDirectory: true, limit: 8, q }, controller.signal)
+        .then((result) => { if (!controller.signal.aborted) setResults(candidatesFrom(result, tr)) })
+        .catch(() => { if (!controller.signal.aborted) setResults([]) })
+        .finally(() => { if (!controller.signal.aborted) setSearching(false) })
+    }, 250)
+    return () => {
+      controller.abort()
+      window.clearTimeout(timer)
+    }
+  }, [query, tr])
+
+  function add(candidate: Candidate) {
+    if (addLawyer(candidate.uid, { name: candidate.name, photoUrl: candidate.photo, title: candidate.subtitle })) {
+      setQuery('')
+      setResults([])
+    }
   }
 
-  // Rendered either in the empty state or in the "add one more" strip, never both.
-  const picker = (
-    <div className="kk-compare-picker-wrap" ref={pickerRef}>
-      <div className="kk-compare-picker-input-wrap">
-        <Search size={16} className="kk-compare-picker-search-icon" aria-hidden />
-        <input
-          ref={pickerInputRef}
-          type="text"
-          className="kk-compare-picker-input"
-          placeholder={t('compare.searchPlaceholder', 'Kërko avokat me emër, qytet apo lëmi...')}
-          value={pickerQuery}
-          onChange={(e) => {
-            setPickerQuery(e.target.value)
-            setPickerOpen(true)
-          }}
-          onFocus={() => setPickerOpen(true)}
-        />
-      </div>
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.href)
+      toast.success(t('compareV2.linkCopied'))
+    } catch {
+      toast.danger(t('compareV2.linkFailed'))
+    }
+  }
 
-      {pickerOpen && pickerCandidates.length > 0 ? (
-        <div className="kk-compare-picker-results">
-          {pickerCandidates.map((lawyer) => (
-            <button
-              key={lawyer.uid}
-              type="button"
-              className="kk-compare-picker-item"
-              onClick={() => pickLawyer(lawyer)}
-            >
-              <div className="kk-compare-picker-item-avatar">
-                <ProfileAvatar src={lawyer.photoUrl} seed={lawyer.uid} size="sm" />
-              </div>
-              <div className="kk-compare-picker-item-info">
-                <div className="kk-compare-picker-item-name">{lawyer.name}</div>
-                <div className="kk-compare-picker-item-sub">
-                  {lawyer.title || lawyer.specializations[0] || t('compareUi.lawyerFallback')}
-                  {lawyer.location ? ` · ${lawyer.location}` : ''}
-                </div>
-              </div>
-              <Plus size={16} className="kk-compare-picker-item-plus" aria-hidden />
-            </button>
-          ))}
-        </div>
-      ) : null}
-    </div>
-  )
+  function focusSearch() {
+    searchRef.current?.focus()
+    searchRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
 
-  // Intent pills ("what matters most to you"): shared by the desktop verdict section and the card view.
-  const intentFilter = (
-      <div className="kk-intent-filter">
-        <span className="kk-intent-filter-label">{t('compareUi.verdict.intentLabel')}</span>
-        <div className="kk-intent-pills">
-          <button
-            type="button"
-            className={`kk-intent-btn${activeIntent === 'all' ? ' is-active' : ''}`}
-            onClick={() => setActiveIntent('all')}
-          >
-            <Target size={14} aria-hidden /> {t('offers.all')}
-          </button>
-          {winnerUids.experience ? (
-            <button
-              type="button"
-              className={`kk-intent-btn${activeIntent === 'experience' ? ' is-active' : ''}`}
-              onClick={() => setActiveIntent('experience')}
-            >
-              <Award size={14} aria-hidden /> {t('compareUi.intent.experience')}
-            </button>
-          ) : null}
-          {winnerUids.budget ? (
-            <button
-              type="button"
-              className={`kk-intent-btn${activeIntent === 'budget' ? ' is-active' : ''}`}
-              onClick={() => setActiveIntent('budget')}
-            >
-              <Coins size={14} aria-hidden /> {t('compareUi.intent.budget')}
-            </button>
-          ) : null}
-          {winnerUids.urgency ? (
-            <button
-              type="button"
-              className={`kk-intent-btn${activeIntent === 'urgency' ? ' is-active' : ''}`}
-              onClick={() => setActiveIntent('urgency')}
-            >
-              <Clock size={14} aria-hidden /> {t('compareUi.intent.urgency')}
-            </button>
-          ) : null}
-          {winnerUids.diaspora ? (
-            <button
-              type="button"
-              className={`kk-intent-btn${activeIntent === 'diaspora' ? ' is-active' : ''}`}
-              onClick={() => setActiveIntent('diaspora')}
-            >
-              <Globe size={14} aria-hidden /> {t('compareUi.intent.diaspora')}
-            </button>
-          ) : null}
-          {winnerUids.reputation ? (
-            <button
-              type="button"
-              className={`kk-intent-btn${activeIntent === 'reputation' ? ' is-active' : ''}`}
-              onClick={() => setActiveIntent('reputation')}
-            >
-              <Star size={14} aria-hidden /> {t('compareUi.intent.reputation')}
-            </button>
-          ) : null}
-        </div>
-      </div>
-  )
+  const freeSuggestions = (suggestions ?? []).filter((c) => !selectedUids.includes(c.uid))
+  const onlyDirectory = entries.length > 0 && entries.every((e) => e.kind === 'directory')
+  const columns = entries.length
+
+  // Rows appear only when at least one lawyer has data for them, so nothing is a wall of dashes.
+  const rows = useMemo<Row[]>(() => {
+    if (!entries.length) return []
+    const none = <span className="kcmp-none">{t('compareV2.notPublished')}</span>
+    const list: Array<Row | null> = [
+      entries.some((e) => e.place || e.region) ? {
+        key: 'place', icon: MapPin, label: t('compareV2.rows.place'),
+        cells: entries.map((e) => (e.place ? <><strong>{e.place}</strong>{e.region && e.region !== e.place ? <span className="kcmp-sub">{e.region}</span> : null}</> : none)),
+      } : null,
+      entries.some((e) => e.license || e.status) ? {
+        key: 'license', icon: FileBadge, label: t('compareV2.rows.license'),
+        cells: entries.map((e) => (e.license || e.status ? <>{e.license ? <strong>{e.license}</strong> : null}{e.status ? <span className="kcmp-pill">{e.status}</span> : null}</> : none)),
+      } : null,
+      {
+        key: 'source', icon: ShieldCheck, label: t('compareV2.rows.source'),
+        cells: entries.map((e) => (e.kind === 'directory'
+          ? <><strong>{t('compareV2.sourceOak')}</strong><span className="kcmp-sub">{t('compareV2.sourceOakHint')}</span></>
+          : <><strong className="kcmp-ok">{e.verified ? t('compareV2.sourceVerified') : t('compareV2.sourceProfile')}</strong><span className="kcmp-sub">{t('compareV2.sourceProfileHint')}</span></>)),
+      },
+      {
+        key: 'rating', icon: Star, label: t('compareV2.rows.rating'),
+        best: bestIndex(entries.map((e) => (e.rating?.count ? e.rating.average : null))),
+        cells: entries.map((e) => (e.rating?.count
+          ? <><strong>{e.rating.average.toFixed(1)} ★</strong><span className="kcmp-sub">{t('compareV2.reviews', { count: e.rating.count })}</span></>
+          : none)),
+      },
+      {
+        key: 'price', icon: Coins, label: t('compareV2.rows.price'),
+        best: bestIndex(entries.map((e) => e.priceFrom), true),
+        cells: entries.map((e) => (e.priceFrom ? <strong>{t('compareUi.priceFrom', { price: e.priceFrom })}</strong> : none)),
+      },
+      {
+        key: 'slot', icon: Calendar, label: t('compareV2.rows.slot'),
+        best: bestIndex(entries.map((e) => (e.firstSlot ? new Date(e.firstSlot).getTime() : null)), true),
+        cells: entries.map((e) => (e.firstSlot
+          ? <><strong>{formatDateLocale(e.firstSlot)}</strong><span className="kcmp-sub">{t('compareV2.slotCount', { count: e.slotCount })}</span></>
+          : none)),
+      },
+      entries.some((e) => e.years) ? {
+        key: 'years', icon: Briefcase, label: t('compareV2.rows.years'),
+        best: bestIndex(entries.map((e) => e.years)),
+        cells: entries.map((e) => (e.years ? <strong>{t('compareV2.years', { count: e.years })}</strong> : none)),
+      } : null,
+      entries.some((e) => e.specialties.length) ? {
+        key: 'fields', icon: Scale, label: t('compareV2.rows.fields'),
+        cells: entries.map((e) => (e.specialties.length
+          ? <span className="kcmp-tags">{e.specialties.slice(0, 4).map((s) => <span key={s} className="kcmp-pill">{s}</span>)}</span>
+          : none)),
+      } : null,
+      {
+        key: 'lang', icon: Globe, label: t('compareV2.rows.languages'),
+        cells: entries.map((e) => (e.languages.length || e.online
+          ? <>{e.languages.length ? <strong>{e.languages.join(', ')}</strong> : null}{e.online ? <span className="kcmp-pill kcmp-pill--ok"><Video size={12} aria-hidden />{t('compareV2.online')}</span> : null}</>
+          : none)),
+      },
+      entries.some((e) => e.office) ? {
+        key: 'office', icon: Briefcase, label: t('compareV2.rows.office'),
+        cells: entries.map((e) => (e.office ? <span>{e.office}</span> : none)),
+      } : null,
+      entries.some((e) => e.phones.length || e.emails.length) ? {
+        key: 'contact', icon: Phone, label: t('compareV2.rows.contact'),
+        cells: entries.map((e) => (e.phones.length || e.emails.length ? (
+          <span className="kcmp-contacts">
+            {e.phones.map((p) => <a key={p} href={`tel:${p.replace(/\s+/g, '')}`}><Phone size={13} aria-hidden />{p}</a>)}
+            {e.emails.map((m) => <a key={m} href={`mailto:${m}`}><Mail size={13} aria-hidden />{m}</a>)}
+          </span>
+        ) : none)),
+      } : null,
+    ]
+    return list.filter((row): row is Row => row !== null)
+  }, [entries, t])
+
+  const gridStyle = { '--kcmp-cols': String(Math.max(columns, 1)) } as CSSProperties
 
   return (
-    <div className="tt-shell kk-compare-shell of-marketplace kk-compare-page">
+    <div className="kh-page kcmp">
       <SiteNav />
+      <main>
+        {/* ============ HERO ============ */}
+        <section className="kh-container kcmp-hero" aria-labelledby="kcmp-title">
+          <div className="kcmp-hero-copy">
+            <nav className="kcmp-crumbs" aria-label={t('kh.listing.crumbs')}>
+              <Link to={routePath('home')}>{t('kh.listing.home')}</Link>
+              <span aria-hidden>/</span>
+              <span>{t('compareV2.crumb')}</span>
+            </nav>
+            <span className="kcmp-eyebrow"><Scale size={14} aria-hidden />{t('compareV2.kicker')}</span>
+            <h1 id="kcmp-title">{t('compareV2.title')}<span>{t('compareV2.titleAccent')}</span></h1>
+            <p>{t('compareV2.lead')}</p>
+          </div>
 
-      <main className="kk-compare-main">
-        <section className="kk-cmp-hero">
-          <div className="kk-compare-container">
-            {/* Top navigation & Breadcrumbs */}
-            <div className="kk-compare-top-nav">
-              <Link to={routePath('services')} className="kk-compare-back-btn">
-                <ArrowLeft size={16} aria-hidden />
-                <span>{t('compare.backToOffers', 'Kthehu tek Ofertat')}</span>
-              </Link>
-              <nav className="kk-compare-breadcrumbs" aria-label={t('compareUi.breadcrumbs')}>
-                <Link to={routePath('home')}>{t('compareUi.home')}</Link>
-                <span className="sep">/</span>
-                <Link to={routePath('services')}>{t('nav.offers')}</Link>
-                <span className="sep">/</span>
-                <span className="current">{t('compare.title')}</span>
-              </nav>
-            </div>
-
-            <div className="kk-cmp-hero-grid">
-              <header className="kk-compare-header">
-                <span className="kk-compare-badge">
-                  <Scale size={14} aria-hidden />
-                  <span>{t('compare.kicker', 'Krahasim krah për krah')}</span>
-                </span>
-                <h1 className="kk-compare-title">{t('compare.title', 'Krahaso Avokatët')}</h1>
-                <p className="kk-compare-lead">
-                  {t(
-                    'compare.lead',
-                    'Klienti zgjedh deri në tre avokatë dhe i krahason në një ekran të vetëm: specializimi, përvoja e deklaruar, tarifat e publikuara, terminët e lirë dhe konsultimi online.',
+          <div className="kcmp-slots" aria-label={t('compareUi.dock.counter', { n: selectedUids.length, max: MAX_COMPARE_LAWYERS })}>
+            {Array.from({ length: MAX_COMPARE_LAWYERS }, (_, i) => {
+              const uid = selectedUids[i]
+              const entry = uid ? entries.find((e) => e.uid === uid) : undefined
+              const slotName = entry?.name ?? (uid ? metaMap[uid]?.name : undefined) ?? t('compareUi.lawyerFallback')
+              const slotPhoto = entry?.photo ?? (uid ? metaMap[uid]?.photoUrl : undefined)
+              return (
+                <div key={uid ?? `free-${i}`} className={`kcmp-slot${uid ? ' is-filled' : ''}`}>
+                  {uid ? (
+                    <>
+                      <Avatar uid={uid} name={slotName} photo={slotPhoto} size={64} />
+                      <span className="kcmp-slot-name">{slotName}</span>
+                    </>
+                  ) : (
+                    <button type="button" className="kcmp-slot-add" onClick={focusSearch} aria-label={t('compareV2.addLawyer')}>
+                      <Plus size={22} aria-hidden />
+                    </button>
                   )}
-                </p>
-                <ul className="kk-cmp-hero-features" aria-label={t('compareUi.hero.whatWeCompare')}>
-                  <li>
-                    <Briefcase size={14} aria-hidden /> {t('compare.specialization', 'Specializimi')}
-                  </li>
-                  <li>
-                    <Award size={14} aria-hidden /> {t('compareUi.score.experience')}
-                  </li>
-                  <li>
-                    <Coins size={14} aria-hidden /> {t('compareUi.hero.fees')}
-                  </li>
-                  <li>
-                    <Calendar size={14} aria-hidden /> {t('compareUi.hero.slots')}
-                  </li>
-                  <li>
-                    <Video size={14} aria-hidden /> {t('compareUi.mode.online')}
-                  </li>
-                </ul>
-              </header>
-
-              {/* Selection status: three slots, filled or open */}
-              <div className="kk-cmp-slots">
-                <div className="kk-cmp-slots-head">
-                  <span className="kk-cmp-slots-count">
-                    <strong>{selectedUids.length}</strong>/{MAX_COMPARE_LAWYERS}
-                  </span>
-                  <span className="kk-cmp-slots-label">
-                    {remainingSlots > 0
-                      ? t('compare.slotsLeft', {
-                        count: remainingSlots,
-                        defaultValue: 'Edhe {{count}} vend i lirë',
-                      })
-                      : t('compare.slotsFull', 'Krahasimi është i plotë')}
-                  </span>
+                  {i < MAX_COMPARE_LAWYERS - 1 && <span className="kcmp-vs" aria-hidden>vs</span>}
                 </div>
-                <div className="kk-cmp-slots-bar" aria-hidden>
-                  <span style={{ width: `${(selectedUids.length / MAX_COMPARE_LAWYERS) * 100}%` }} />
-                </div>
-                <ul className="kk-cmp-slots-row">
-                  {Array.from({ length: MAX_COMPARE_LAWYERS }, (_, index) => {
-                    const uid = selectedUids[index]
-                    if (!uid) {
-                      const addLabel = t('compare.addSlotPrompt', 'Shto avokat për krahasim')
-                      return (
-                        <li key={`empty-${index}`} className="kk-cmp-slot is-empty">
-                          {hasCandidates ? (
-                            <button
-                              type="button"
-                              className="kk-cmp-slot-add"
-                              onClick={focusPicker}
-                              aria-label={addLabel}
-                              title={addLabel}
-                            >
-                              <Plus size={20} aria-hidden />
-                            </button>
-                          ) : (
-                            <Link to={routePath('experts')} className="kk-cmp-slot-add" aria-label={addLabel} title={addLabel}>
-                              <Plus size={20} aria-hidden />
-                            </Link>
-                          )}
-                          <span className="kk-cmp-slot-name">{t('compare.addShort', 'Shto')}</span>
-                        </li>
-                      )
-                    }
-                    const item = items.find((entry) => entry.uid === uid)
-                    const meta = metaMap[uid]
-                    const name = item?.provider.name || meta?.name || t('compareUi.lawyerFallback')
-                    return (
-                      <li
-                        key={uid}
-                        className="kk-cmp-slot is-filled"
-                        title={name}
-                        style={{ '--lawyer': LAWYER_COLORS[index] } as CSSProperties}
-                      >
-                        <div className="kk-cmp-slot-avatar-wrap">
-                          <span className="kk-cmp-slot-avatar">
-                            <ProfileAvatar
-                              src={item?.profile?.photoUrl || item?.provider.profilePhoto || meta?.photoUrl}
-                              seed={uid}
-                              size="fill"
-                              alt=""
-                            />
-                          </span>
-                          <button
-                            type="button"
-                            className="kk-cmp-slot-remove"
-                            onClick={(e) => {
-                              e.preventDefault()
-                              e.stopPropagation()
-                              handleRemoveLawyer(uid)
-                            }}
-                            aria-label={t('compareUi.removeNamed', { name })}
-                            title={t('compareUi.removeNamed', { name })}
-                          >
-                            <X size={12} strokeWidth={2.5} aria-hidden />
-                          </button>
-                        </div>
-                        <span className="kk-cmp-slot-name">{name.split(' ')[0]}</span>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </div>
-            </div>
+              )
+            })}
+            <span className="kcmp-slots-count">{selectedUids.length}/{MAX_COMPARE_LAWYERS}</span>
           </div>
         </section>
 
-        <div className="kk-compare-container kk-cmp-content">
-            {/* Toolbar (floats over the hero's bottom edge) */}
-            {selectedUids.length > 0 ? (
-              <div className="kk-compare-toolbar">
-                <div className="kk-compare-toolbar-left">
-                  {items.length >= 2 ? (
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={highlightDiff}
-                      className={`kk-compare-toggle-diff${highlightDiff ? ' is-active' : ''}`}
-                      onClick={() => setHighlightDiff(!highlightDiff)}
-                    >
-                      <Highlighter size={15} aria-hidden />
-                      <span>{t('compare.highlightDiff', 'Evidento përparësitë')}</span>
-                      <span className="kk-compare-switch" aria-hidden />
-                    </button>
-                  ) : (
-                    <span className="kk-compare-toolbar-hint">
-                      {t('compare.dockHint1', 'Zgjidhni edhe 1-2 avokatë për krahasim')}
-                    </span>
-                  )}
-                </div>
-
-                <div className="kk-compare-toolbar-right">
-                  <Button variant="outline" size="sm" onPress={handlePrint} className="kk-cmp-tool-btn kk-cmp-print-btn">
-                    <Printer size={15} aria-hidden />
-                    <span>{t('compare.print', 'Printo / Ruaj PDF')}</span>
-                  </Button>
-                  <Button variant="outline" size="sm" onPress={handleShare} className="kk-cmp-tool-btn">
-                    <Share2 size={15} aria-hidden />
-                    <span>{t('compare.copyLink', 'Kopjo Lidhjen')}</span>
-                  </Button>
-                  <Button variant="ghost" size="sm" onPress={handleClear} className="kk-cmp-tool-btn is-danger">
-                    <Trash2 size={15} aria-hidden />
-                    <span>{t('compare.clear', 'Pastro')}</span>
-                  </Button>
-                </div>
-              </div>
-            ) : null}
-
-          {/* Loading Skeleton */}
-          {loading && selectedUids.length > 0 && compact ? (
-            <CompareLawyerCardsSkeleton count={selectedUids.length} />
-          ) : loading && selectedUids.length > 0 ? (
-            <div className="kk-compare-board">
-              <div
-                className="kk-compare-grid"
-                style={{ '--cols': Math.max(1, selectedUids.length) } as CSSProperties}
-              >
-                <div className="kk-compare-cell is-label">
-                  <span>{t('compareUi.loading')}</span>
-                  <span className="kk-compare-cell-sub">{t('compareUi.loadingSub')}</span>
-                </div>
-                {selectedUids.map((uid) => (
-                  <div key={uid} className="kk-compare-card-head">
-                    <Skeleton className="w-20 h-20 rounded-full" />
-                    <Skeleton className="w-32 h-5 rounded mt-2" />
-                    <Skeleton className="w-24 h-4 rounded" />
-                  </div>
-                ))}
-
-                <div className="kk-compare-cell is-label">
-                  <span>{t('compare.specialization')}</span>
-                </div>
-                {selectedUids.map((uid) => (
-                  <div key={`sk-spec-${uid}`} className="kk-compare-cell">
-                    <Skeleton className="w-full h-6 rounded" />
-                  </div>
-                ))}
-
-                <div className="kk-compare-cell is-label">
-                  <span>{t('compareUi.score.experience')}</span>
-                </div>
-                {selectedUids.map((uid) => (
-                  <div key={`sk-exp-${uid}`} className="kk-compare-cell">
-                    <Skeleton className="w-3/4 h-5 rounded" />
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : items.length === 0 ? (
-            /* Empty State */
-            <div className="kk-compare-empty">
-              <div className="kk-compare-empty-icon" aria-hidden>
-                <Scale size={32} />
-              </div>
-              <h2 className="kk-compare-empty-title">
-                {t('compare.emptyTitle', 'Zgjidhni avokatë për t\'i krahasuar')}
-              </h2>
-              <p className="kk-compare-empty-text">
-                {t(
-                  'compare.emptyDesc',
-                  'Zgjidhni deri në 3 avokatë nga lista e mëposhtme ose nga faqja e ofertave për t\'i krahasuar krah për krah në një ekran të vetëm.',
-                )}
-              </p>
-
-              <div className="kk-compare-empty-search-box">{picker}</div>
-
-              <div className="kk-compare-empty-actions">
-                <Link
-                  to={routePath('experts')}
-                  className={`${buttonVariants({ variant: 'primary', size: 'md' })} kk-compare-empty-cta`}
-                >
-                  <Search size={16} aria-hidden />
-                  <span>{t('compare.exploreOffers', 'Eksploro Avokatët')}</span>
-                </Link>
-              </div>
-
-              {/* Quick Presets for Instant User Onboarding */}
-              {allExperts.length > 0 ? (
-                <div className="kk-compare-presets-wrap">
-                  <span className="kk-compare-presets-title">
-                    <ListChecks size={14} aria-hidden />
-                    {t('compare.quickPresetsTitle', 'Kombinime të shpejta të rekomanduara:')}
-                  </span>
-                  <div className="kk-compare-presets-chips">
-                    <button
-                      type="button"
-                      className="kk-compare-preset-chip"
-                      onClick={() => loadPreset('experienced')}
-                      title={t('compareUi.preset.experiencedHint')}
-                    >
-                      <Award size={15} aria-hidden />
-                      {t('compareUi.preset.experienced')}
-                    </button>
-                    <button
-                      type="button"
-                      className="kk-compare-preset-chip"
-                      onClick={() => loadPreset('online')}
-                      title={t('compareUi.preset.onlineHint')}
-                    >
-                      <Globe size={15} aria-hidden />
-                      {t('compareUi.preset.online')}
-                    </button>
-                    <button
-                      type="button"
-                      className="kk-compare-preset-chip"
-                      onClick={() => loadPreset('topRated')}
-                      title={t('compareUi.preset.topRatedHint')}
-                    >
-                      <Star size={15} aria-hidden />
-                      {t('compareUi.preset.topRated')}
-                    </button>
-                  </div>
-                </div>
-              ) : null}
-            </div>
-          ) : (
-            <>
-              {/* Room for one more: compact strip instead of an empty table column */}
-              {canAddMore ? (
-                <section className="kk-cmp-add" aria-label={t('compare.addSlotPrompt', 'Shto avokat për krahasim')}>
-                  <div className="kk-cmp-add-copy">
-                    <span className="kk-cmp-add-icon" aria-hidden>
-                      <UserPlus size={18} />
-                    </span>
-                    <div>
-                      <strong>
-                        {t('compare.addMore', {
-                          count: MAX_COMPARE_LAWYERS - items.length,
-                          defaultValue: 'Shto edhe {{count}} avokat',
-                        })}
-                      </strong>
-                      <span>{t('compare.addHint', 'Krahasimi është më i plotë me 3 avokatë.')}</span>
-                    </div>
-                  </div>
-                  <div className="kk-cmp-add-picker">{picker}</div>
-                  {suggestedLawyers.length > 0 ? (
-                    <div className="kk-cmp-add-suggest" aria-label={t('compare.suggestedLawyers', 'Avokatë të sugjeruar për krahasim')}>
-                      {suggestedLawyers.map((lawyer) => (
-                        <button
-                          key={lawyer.uid}
-                          type="button"
-                          className="kk-cmp-suggest-chip"
-                          onClick={() => pickLawyer(lawyer)}
-                          title={t('compareUi.addNamed', { name: lawyer.name })}
-                        >
-                          <span className="kk-cmp-suggest-avatar">
-                            <ProfileAvatar src={lawyer.photoUrl} seed={lawyer.uid} size="fill" alt="" />
-                          </span>
-                          <span className="kk-cmp-suggest-name">{lawyer.name}</span>
-                          <Plus size={14} aria-hidden />
-                        </button>
-                      ))}
-                    </div>
-                  ) : null}
-                </section>
-              ) : null}
-
-              {/* Head-to-head scoreboard: who wins each published metric */}
-              {scoreboard ? (
-                <section className="kk-score" aria-labelledby="score-heading">
-                  <div className="kk-score-head">
-                    <div className="kk-score-intro">
-                      <span className="kk-score-kicker">
-                        <Trophy size={13} aria-hidden />
-                        {t('compareUi.score.kicker')}
-                      </span>
-                      <h2 id="score-heading">{t('compareUi.score.title')}</h2>
-                      <p>
-                        {t('compareUi.score.lead')}
-                      </p>
-                    </div>
-
-                    <ul className="kk-score-legend">
-                      {items.map((item, idx) => {
-                        const wins = scoreboard.wins[item.uid] || 0
-                        const isLeader = scoreboard.leaderUid === item.uid
-                        return (
-                          <li
-                            key={`legend-${item.uid}`}
-                            className={isLeader ? 'is-leader' : ''}
-                            style={{ '--lawyer': LAWYER_COLORS[idx], '--i': idx } as CSSProperties}
-                          >
-                            <span className="kk-score-legend-avatar">
-                              <ProfileAvatar
-                                src={item.profile?.photoUrl || item.provider.profilePhoto}
-                                seed={item.uid}
-                                size="fill"
-                                alt=""
-                              />
-                              {isLeader ? (
-                                <span className="kk-score-legend-crown" aria-hidden>
-                                  <Trophy size={12} />
-                                </span>
-                              ) : null}
-                            </span>
-                            <span className="kk-score-legend-text">
-                              <strong>{item.provider.name}</strong>
-                              <span>
-                                {t(isLeader ? 'compareUi.score.leaderWins' : 'compareUi.score.wins', {
-                                  wins,
-                                  total: scoreboard.metrics.length,
-                                })}
-                              </span>
-                            </span>
-                          </li>
-                        )
-                      })}
-                    </ul>
-                  </div>
-
-                  <div className="kk-score-rows">
-                    {scoreboard.metrics.map((m, mIdx) => {
-                      const Icon = m.icon
-                      return (
-                        <div
-                          key={m.key}
-                          className="kk-score-row"
-                          style={{ '--row': mIdx } as CSSProperties}
-                        >
-                          <div className="kk-score-label">
-                            <span className="kk-score-label-icon">
-                              <Icon size={16} aria-hidden />
-                            </span>
-                            <div>
-                              <strong>{m.label}</strong>
-                              <span>{m.hint}</span>
-                            </div>
-                          </div>
-
-                          <div className="kk-score-bars">
-                            {m.values.map((v, idx) => {
-                              const item = items[idx]
-                              const width = v.ratio > 0 ? Math.max(v.ratio * 100, 8) : 0
-                              return (
-                                <div
-                                  key={`${m.key}-${v.uid}`}
-                                  className={`kk-score-bar${v.isWinner ? ' is-winner' : ''}${v.ratio === 0 ? ' is-empty' : ''}`}
-                                  style={{ '--lawyer': LAWYER_COLORS[idx], '--w': `${width}%` } as CSSProperties}
-                                >
-                                  <span className="kk-score-bar-name">
-                                    {item?.provider.name.split(' ')[0]}
-                                  </span>
-                                  <span className="kk-score-bar-track" aria-hidden>
-                                    <span className="kk-score-bar-fill" />
-                                  </span>
-                                  <span className="kk-score-bar-value" title={v.display}>
-                                    {v.isWinner ? <Trophy size={13} aria-label={t('compareUi.score.winner')} /> : null}
-                                    {v.display}
-                                  </span>
-                                </div>
-                              )
-                            })}
-                          </div>
-                        </div>
-                      )
-                    })}
-                  </div>
-                </section>
-              ) : null}
-
-              {compact ? (
-                /* Phones & tablets: swipeable lawyer cards with aligned criteria */
-                <CompareLawyerCards
-                  items={items}
-                  verdicts={verdicts}
-                  tx={tx}
-                  spotlightUid={spotlightUid}
-                  highlightDiff={highlightDiff}
-                  advantages={advantages}
-                  intentFilter={intentFilter}
-                  onRemove={handleRemoveLawyer}
-                />
-              ) : (
-              <>
-              {/* Verdict Section: Cili është më i mirë për çfarë */}
-              <section className="kk-verdict-section" aria-labelledby="verdict-heading">
-                <div className="kk-verdict-head">
-                  <div className="kk-verdict-tag">
-                    <ClipboardCheck size={13} aria-hidden />
-                    <span>{t('compareUi.verdict.tag')}</span>
-                  </div>
-                  <h2 id="verdict-heading" className="kk-verdict-title">
-                    {t('compareUi.verdict.title')}
-                  </h2>
-                  <p className="kk-verdict-subtitle">{t('compareUi.verdict.subtitle')}</p>
-
-                  {intentFilter}
-                </div>
-
-                <div
-                  className="kk-verdict-grid"
-                  style={{ '--cols': Math.max(1, items.length) } as CSSProperties}
-                >
-                  {items.map((item) => {
-                    const v = verdicts[item.uid]
-                    if (!v) return null
-                    const isWinner = isSpotlighted(item.uid)
-                    const profileUrl = profileUrlFor(item)
-
-                    return (
-                      <article
-                        key={`verdict-card-${item.uid}`}
-                        className={`kk-verdict-card is-tone-${v.badge.tone}${isWinner ? ' is-spotlight' : ''}`}
-                      >
-                        <button
-                          type="button"
-                          className="kk-verdict-remove-btn"
-                          onClick={() => handleRemoveLawyer(item.uid)}
-                          aria-label={t('compareUi.removeNamed', { name: item.provider.name })}
-                          title={t('compareUi.removeNamed', { name: item.provider.name })}
-                        >
-                          <X size={14} aria-hidden />
-                        </button>
-                        {/* One wrapper per subgrid row keeps every card's sections aligned */}
-                        <div className="kk-verdict-tags">
-                          {isWinner ? (
-                            <span className="kk-verdict-crown">
-                              <Trophy size={13} aria-hidden /> {t('compareUi.verdict.bestMatch')}
-                            </span>
-                          ) : null}
-                          <div className={`kk-verdict-badge is-${v.badge.tone}`}>
-                            <BadgeIcon name={v.badge.iconName} />
-                            <span>{tx(v.badge.label)}</span>
-                          </div>
-                        </div>
-
-                        <div className="kk-verdict-profile">
-                          <div className="kk-verdict-avatar">
-                            <ProfileAvatar
-                              src={item.profile?.photoUrl || item.provider.profilePhoto}
-                              seed={item.uid}
-                              size="md"
-                            />
-                          </div>
-                          <div className="kk-verdict-profile-info">
-                            <Link to={profileUrl} className="kk-verdict-profile-name">
-                              {item.provider.name}
-                            </Link>
-                            <span className="kk-verdict-profile-sub">
-                              {item.profile?.title || item.provider.headline || t('compareUi.lawyerFallback')}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="kk-verdict-bestfor-box">
-                          <div className="kk-verdict-bestfor-title">{t('compareUi.verdict.bestFor')}</div>
-                          <div className="kk-verdict-bestfor-text">{tx(v.bestForSummary)}</div>
-                        </div>
-
-                        <p className="kk-verdict-scenario">{tx(v.scenarioDescription)}</p>
-
-                        <ul className="kk-verdict-strengths">
-                          {v.keyStrengths.map((str, sIdx) => (
-                            <li key={sIdx} className="kk-verdict-strength-item">
-                              <Check size={14} className="kk-verdict-strength-icon" aria-hidden />
-                              <span>{tx(str)}</span>
-                            </li>
-                          ))}
-                        </ul>
-
-                        <div className="kk-verdict-cta-wrap">
-                          <SendRequestButton
-                            providerUid={item.uid}
-                            providerName={item.provider.name}
-                            intake={intakeFor(item, (key, params) => t(key, params))}
-                            compact
-                            ctaLabel={t('compareUi.chooseNamed', { name: firstName(item) })}
-                          />
-                        </div>
-                      </article>
-                    )
-                  })}
-                </div>
-              </section>
-
-              {/* Comparison Table / Matrix */}
-              <div className="kk-compare-board" role="region" aria-label={t('compareUi.table.label')}>
-                {/* Slim header that pins under the nav while the long table scrolls (decorative copy of row 1) */}
-                <div className={`kk-compare-pin${tableHeadPinned ? ' is-visible' : ''}`} aria-hidden="true">
-                  <div
-                    className="kk-compare-pin-bar"
-                    style={{ '--cols': Math.max(1, items.length) } as CSSProperties}
-                  >
-                    <span className="kk-compare-pin-label">{t('compare.columnTitle', 'Avokatët')}</span>
-                    {items.map((item, idx) => (
-                      <span
-                        key={`pin-${item.uid}`}
-                        className="kk-compare-pin-lawyer"
-                        style={{ '--lawyer': LAWYER_COLORS[idx] } as CSSProperties}
-                      >
-                        <span className="kk-compare-pin-avatar">
-                          <ProfileAvatar
-                            src={item.profile?.photoUrl || item.provider.profilePhoto}
-                            seed={item.uid}
-                            size="fill"
-                            alt=""
-                          />
-                        </span>
-                        <span className="kk-compare-pin-name">{item.provider.name}</span>
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <div
-                  className="kk-compare-grid"
-                  style={{ '--cols': Math.max(1, items.length) } as CSSProperties}
-                >
-                  {/* 1. Header Row (Avatars, Names, Actions) */}
-                  <div className="kk-compare-cell is-label is-head" ref={tableHeadRef}>
-                    <span>{t('compare.columnTitle', 'Avokatët')}</span>
-                    <span className="kk-compare-cell-sub">
-                      {t('compare.dockCount', { count: items.length, defaultValue: '{{count}}/3 të zgjedhur' })}
-                    </span>
-                  </div>
-
-                  {items.map((item, idx) => {
-                    const verified = isVerifiedLawyer(item)
-                    const profileUrl = profileUrlFor(item)
-
-                    return (
-                      <div
-                        key={item.uid}
-                        className={`kk-compare-card-head${isSpotlighted(item.uid) ? ' is-spotlight' : ''}`}
-                        style={{ '--lawyer': LAWYER_COLORS[idx] } as CSSProperties}
-                      >
-                        <button
-                          type="button"
-                          className="kk-compare-remove-btn"
-                          onClick={() => handleRemoveLawyer(item.uid)}
-                          aria-label={t('compareUi.removeNamed', { name: item.provider.name })}
-                          title={t('compare.removeLawyer', 'Hiq')}
-                        >
-                          <X size={15} aria-hidden />
-                        </button>
-
-                        <Link to={profileUrl} className="kk-compare-avatar-wrap">
-                          <ProfileAvatar
-                            src={item.profile?.photoUrl || item.provider.profilePhoto}
-                            seed={item.uid}
-                            size="fill"
-                            alt={item.provider.name}
-                          />
-                        </Link>
-
-                        <div className="kk-compare-card-id">
-                          <Link to={profileUrl} className="kk-compare-card-name">
-                            {item.provider.name}
-                          </Link>
-                          <p className="kk-compare-card-title">
-                            {item.profile?.title || item.provider.headline || t('compareUi.lawyerFallback')}
-                          </p>
-                        </div>
-
-                        <ul className="kk-compare-card-meta">
-                          {verified ? (
-                            <li>
-                              <Chip size="sm" variant="soft" color="success">
-                                <BadgeCheck size={13} aria-hidden />
-                                <Chip.Label>{t('compare.verified', 'I verifikuar')}</Chip.Label>
-                              </Chip>
-                            </li>
-                          ) : null}
-                          {item.provider.location ? (
-                            <li>
-                              <MapPin size={13} aria-hidden />
-                              <span>{item.provider.location}</span>
-                            </li>
-                          ) : null}
-                          {/* RatingMeta renders its own <li> */}
-                          <RatingMeta
-                            average={item.provider.ratingAverage || 0}
-                            count={item.provider.ratingCount || 0}
-                            href={profileUrl}
-                          />
-                          {highlightDiff && advantages.bestRatingUid === item.uid ? (
-                            <li>
-                              <span className="kk-advantage-badge" title={t('compareUi.adv.topRatingHint')}>
-                                {t('compareUi.adv.topRating')}
-                              </span>
-                            </li>
-                          ) : null}
-                        </ul>
-
-                        {/* Immediate CTAs: pinned to the card bottom so they line up across columns */}
-                        <div className="kk-compare-head-actions">
-                          <SendRequestButton
-                            providerUid={item.uid}
-                            providerName={item.provider.name}
-                            intake={intakeFor(item, (key, params) => t(key, params))}
-                            compact
-                            ctaLabel={t('compare.bookSlot', 'Rezervo / Kërkesë')}
-                          />
-                          <div className="kk-compare-head-actions-row">
-                            <StartChatButton
-                              providerUid={item.uid}
-                              providerName={item.provider.name}
-                              hideGuestHint
-                              label={t('compare.sendMessage', 'Fillo Bisedën')}
-                              className="kk-compare-secondary-btn"
-                            />
-                            <Link to={profileUrl} className="kk-compare-secondary-btn">
-                              <span>{t('compare.viewProfile', 'Profili i Plotë')}</span>
-                              <ExternalLink size={13} aria-hidden />
-                            </Link>
-                          </div>
-                        </div>
-                      </div>
-                    )
-                  })}
-
-                {/* 2. Row: Specializimi (Specialization) */}
-                <div className="kk-compare-cell is-label">
-                  <div className="flex items-center gap-1.5">
-                    <Briefcase size={16} className="text-primary" aria-hidden />
-                    <span>{t('compare.specialization', 'Specializimi')}</span>
-                  </div>
-                  <span className="kk-compare-cell-sub">{t('compareUi.table.specSub')}</span>
-                </div>
-
-                {items.map((item) => {
-                  const rawSpecs = [
-                    ...(item.profile?.specializations || []),
-                    ...(item.profile?.categoryLabels || []),
-                  ]
-                  const specs = humanLabels(rawSpecs, item.profile?.categories || [])
-
-                  return (
-                    <div key={`spec-${item.uid}`} className="kk-compare-cell">
-                      <div className="kk-compare-badges-list">
-                        {specs.length > 0 ? (
-                          specs.map((spec, i) => (
-                            <span key={i} className="kk-compare-tag is-law">
-                              {spec}
-                            </span>
-                          ))
-                        ) : (
-                          <span className="text-sm muted">{t('compareUi.table.generalConsulting')}</span>
-                        )}
-                      </div>
-
-                      <div className="kk-compare-license">
-                        <BadgeCheck size={14} aria-hidden />
-                        <span>{t('compare.verifiedBar', 'Oda e Avokatëve të Kosovës (OAK)')}</span>
-                      </div>
-                    </div>
-                  )
-                })}
-
-
-                {/* 3. Row: Përvoja e deklaruar (Declared Experience) */}
-                <div className="kk-compare-cell is-label">
-                  <div className="flex items-center gap-1.5">
-                    <Award size={16} className="text-primary" aria-hidden />
-                    <span>{t('compare.experience', 'Përvoja e deklaruar')}</span>
-                  </div>
-                  <span className="kk-compare-cell-sub">{t('compareUi.table.experienceSub')}</span>
-                </div>
-
-                {items.map((item) => {
-                  const years = item.profile?.yearsOfExperience
-                  const bio = item.profile?.about || item.provider.bio
-                  const work = item.profile?.workExperience || []
-                  const edu = item.profile?.education || []
-                  const isTopExp = highlightDiff && advantages.bestExpUid === item.uid
-
-                  return (
-                    <div key={`exp-${item.uid}`} className="kk-compare-cell">
-                      {years != null ? (
-                        <div className="kk-compare-exp-highlight">
-                          <Award size={15} aria-hidden />
-                          <span>{t('compareUi.table.yearsExp', { count: years })}</span>
-                          {isTopExp ? (
-                            <span className="kk-advantage-badge" title={t('compareUi.adv.mostExperienceHint')}>
-                              {t('compareUi.adv.mostExperience')}
-                            </span>
-                          ) : null}
-                        </div>
-                      ) : (
-                        <div className="kk-compare-exp-highlight">
-                          <span>{t('compareUi.table.legalExpert')}</span>
-                        </div>
-                      )}
-
-                      {bio ? <p className="kk-compare-bio-text">{bio}</p> : null}
-
-                      {/* Work and Education snippets */}
-                      {work.length > 0 || edu.length > 0 ? (
-                        <ul className="kk-compare-history-list">
-                          {work.slice(0, 2).map((w, idx) => (
-                            <li key={idx} className="kk-compare-history-item">
-                              <Briefcase size={12} className="shrink-0" aria-hidden />
-                              <span>
-                                {w.position} {w.organization ? `· ${w.organization}` : ''}
-                              </span>
-                            </li>
-                          ))}
-                          {edu.slice(0, 1).map((e, idx) => (
-                            <li key={`edu-${idx}`} className="kk-compare-history-item">
-                              <GraduationCap size={12} className="shrink-0" aria-hidden />
-                              <span>
-                                {e.degree} {e.institution ? `· ${e.institution}` : ''}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : null}
-                    </div>
-                  )
-                })}
-
-
-                {/* 4. Row: Tarifat e publikuara (Published Fees) */}
-                <div className="kk-compare-cell is-label">
-                  <div className="flex items-center gap-1.5">
-                    <Coins size={16} className="text-primary" aria-hidden />
-                    <span>{t('compare.fees', 'Tarifat e publikuara')}</span>
-                  </div>
-                  <span className="kk-compare-cell-sub">{t('compareUi.table.feesSub')}</span>
-                </div>
-
-                {items.map((item) => {
-                  const minPrice = minServicePrice(item)
-                  const isLowestPrice = highlightDiff && advantages.lowestPriceUid === item.uid
-
-                  return (
-                    <div key={`fees-${item.uid}`} className="kk-compare-cell">
-                      {minPrice != null ? (
-                        <div className="kk-compare-starting-fee">
-                          <span>{t('compareUi.priceFrom', { price: minPrice })}</span>
-                          {isLowestPrice ? (
-                            <span className="kk-advantage-badge" title={t('compareUi.adv.lowestPriceHint')}>
-                              {t('compareUi.adv.lowestPrice')}
-                            </span>
-                          ) : null}
-                        </div>
-                      ) : (
-                        <div className="text-xs font-semibold text-muted mb-2">
-                          {t('compare.noServices', 'Tarifat caktohen me marrëveshje')}
-                        </div>
-                      )}
-
-                      {item.services.length > 0 ? (
-                        <div className="kk-compare-services-list">
-                          {item.services.slice(0, 3).map((service) => {
-                            const formattedPrice = formatServicePrice(service)
-                            return (
-                              <div key={service.id} className="kk-compare-service-row">
-                                <span className="kk-compare-service-name" title={service.title}>
-                                  {service.title}
-                                </span>
-                                <span className="kk-compare-service-price">
-                                  {formattedPrice || t('compareUi.onRequest')}
-                                </span>
-                              </div>
-                            )
-                          })}
-                          {item.services.length > 3 ? (
-                            <span className="text-xs text-muted">
-                              {t('compareUi.table.moreServices', { count: item.services.length - 3 })}
-                            </span>
-                          ) : null}
-                        </div>
-                      ) : null}
-                    </div>
-                  )
-                })}
-
-
-                {/* 5. Row: Terminët e lirë (Free Slots & Availability) */}
-                <div className="kk-compare-cell is-label">
-                  <div className="flex items-center gap-1.5">
-                    <Calendar size={16} className="text-primary" aria-hidden />
-                    <span>{t('compare.slots', 'Terminët e lirë')}</span>
-                  </div>
-                  <span className="kk-compare-cell-sub">{t('compareUi.table.slotsSub')}</span>
-                </div>
-
-                {items.map((item) => {
-                  const sortedSlots = sortedOpenSlots(item)
-                  const slotCount = sortedSlots.length
-                  const earliest = sortedSlots[0]
-                  const isEarliest = highlightDiff && advantages.earliestSlotUid === item.uid
-
-                  return (
-                    <div key={`slots-${item.uid}`} className="kk-compare-cell">
-                      {slotCount > 0 ? (
-                        <>
-                          <div className="kk-compare-slot-status is-open">
-                            <Clock size={13} aria-hidden />
-                            <span>{t('compareUi.table.freeSlots', { count: slotCount })}</span>
-                            {isEarliest ? (
-                              <span className="kk-advantage-badge" title={t('compareUi.adv.earliestHint')}>
-                                {t('compareUi.adv.earliest')}
-                              </span>
-                            ) : null}
-                          </div>
-
-                          {earliest ? (
-                            <div className="kk-compare-earliest">
-                              <Calendar size={13} aria-hidden />
-                              <span>{formatDateLocale(earliest.startAt)}</span>
-                            </div>
-                          ) : null}
-
-                          <div className="kk-compare-slots-mini">
-                            {sortedSlots.slice(0, 2).map((slot) => (
-                              <div key={slot.id} className="kk-compare-slot-pill">
-                                <span>{formatDateLocale(slot.startAt)}</span>
-                                <span className="font-semibold text-primary">
-                                  {slot.mode === 'online' ? t('compareUi.mode.online') : t('compareUi.mode.office')}
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                        </>
-                      ) : (
-                        <div className="kk-compare-slot-status is-request">
-                          <Clock size={13} aria-hidden />
-                          <span>{t('compare.noSlots', 'Me marrëveshje / kërkesë')}</span>
-                        </div>
-                      )}
-                    </div>
-                  )
-                })}
-
-
-                {/* 6. Row: Gjuha dhe konsultimi online (Language & Online Consultation) */}
-                <div className="kk-compare-cell is-label">
-                  <div className="flex items-center gap-1.5">
-                    <Video size={16} className="text-primary" aria-hidden />
-                    <span>{t('compare.modes', 'Gjuha dhe konsultimi online')}</span>
-                  </div>
-                  <span className="kk-compare-cell-sub">{t('compareUi.table.modesSub')}</span>
-                </div>
-
-                {items.map((item) => {
-                  const hasOnline = lawyerHasOnline(item)
-                  const published = publishedLanguages(item)
-                  const languages = published.length ? published : [t('compareUi.defaultLanguage')]
-
-                  return (
-                    <div key={`modes-${item.uid}`} className="kk-compare-cell">
-                      {hasOnline ? (
-                        <div className="kk-compare-mode-item is-online">
-                          <Video size={16} aria-hidden />
-                          <span>{t('compare.onlineConsultation', 'Konsultim Online (Video)')}</span>
-                        </div>
-                      ) : (
-                        <div className="kk-compare-mode-item text-muted">
-                          <Video size={16} aria-hidden />
-                          <span>{t('compareUi.table.officeOnly')}</span>
-                        </div>
-                      )}
-
-                      <div className="kk-compare-mode-item is-physical">
-                        <MapPin size={16} aria-hidden />
-                        <span>
-                          {item.provider.location
-                            ? t('compareUi.table.officeAt', { location: item.provider.location })
-                            : t('compare.officeConsultation')}
-                        </span>
-                      </div>
-
-                      <div className="mt-3">
-                        <div className="text-xs font-semibold text-muted mb-1.5 flex items-center gap-1">
-                          <Globe size={13} aria-hidden />
-                          <span>{t('compare.languages', 'Gjuhët e komunikimit')}</span>
-                        </div>
-                        <div className="kk-compare-badges-list">
-                          {languages.map((lang, idx) => (
-                            <span key={idx} className="kk-compare-tag">
-                              {lang}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  )
-                })}
-
-
-                {/* 7. Row: Veprimi Përfundimtar (Bottom Actions) */}
-                <div className="kk-compare-cell is-label">
-                  <div className="flex items-center gap-1.5">
-                    <Check size={16} className="text-primary" aria-hidden />
-                    <span>{t('compare.chooseLawyer', 'Zgjidh avokatin')}</span>
-                  </div>
-                  <span className="kk-compare-cell-sub">{t('compareUi.table.chooseSub')}</span>
-                </div>
-
-                {items.map((item) => (
-                  <div key={`cta-bottom-${item.uid}`} className="kk-compare-cell kk-compare-cell-bottom-cta">
-                    <SendRequestButton
-                      providerUid={item.uid}
-                      providerName={item.provider.name}
-                      intake={intakeFor(item, (key, params) => t(key, params))}
-                      ctaLabel={t('compareUi.chooseNamed', { name: firstName(item) })}
-                    />
-                  </div>
-                ))}
-
-              </div>
-            </div>
-              </>
+        {/* ============ PICKER ============ */}
+        <section className="kh-container kcmp-picker-wrap" aria-label={t('compareV2.addLawyer')}>
+          <div className="kcmp-picker">
+            <label className="kcmp-search" htmlFor="kcmp-q">
+              <Search size={20} aria-hidden />
+              <span className="sr-only">{t('compareV2.searchLabel')}</span>
+              <input
+                id="kcmp-q"
+                ref={searchRef}
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={full ? t('compareV2.searchFull') : t('compareV2.searchPlaceholder')}
+                disabled={full}
+                autoComplete="off"
+              />
+              {query && (
+                <button type="button" className="kcmp-icon-btn" onClick={() => setQuery('')} aria-label={t('compareV2.clearSearch')}>
+                  <X size={16} aria-hidden />
+                </button>
               )}
-            </>
-          )}
-
-          {/* Suggested lawyers: only on an empty comparison. With lawyers selected the add strip covers this. */}
-          {suggestedLawyers.length > 0 && items.length === 0 && !loading ? (
-            <section className="kk-compare-suggested-section" aria-labelledby="suggested-heading">
-              <div className="kk-compare-suggested-head">
-                <h3 id="suggested-heading">
-                  {t('compare.suggestedLawyers', 'Avokatë të sugjeruar për krahasim')}
-                </h3>
-                <span>{t('compareUi.suggestedSub')}</span>
+            </label>
+            {selectedUids.length > 0 && (
+              <div className="kcmp-picker-actions">
+                <button type="button" className="kcmp-btn kcmp-btn--ghost" onClick={() => void copyLink()}>
+                  <Link2 size={16} aria-hidden />{t('compareV2.copyLink')}
+                </button>
+                <button
+                  type="button"
+                  className="kcmp-btn kcmp-btn--ghost"
+                  onClick={() => { clearComparison(); toast.info(t('compare.cleared', 'Krahasimi u pastrua')) }}
+                >
+                  <Trash2 size={16} aria-hidden />{t('compare.clear', 'Pastro')}
+                </button>
               </div>
+            )}
+          </div>
 
-              <div className="kk-compare-suggested-grid">
-                {suggestedLawyers.map((lawyer) => {
-                  const specialties = humanLabels(
-                    [...lawyer.specializations, ...lawyer.categoryLabels],
-                    lawyer.categories,
-                  )
-                  return (
-                    <div key={lawyer.uid} className="kk-suggested-card">
-                      <div className="kk-suggested-card-top">
-                        <div className="kk-suggested-card-avatar">
-                          <ProfileAvatar src={lawyer.photoUrl} seed={lawyer.uid} size="md" />
-                        </div>
-                        <div className="kk-suggested-card-info">
-                          <div className="kk-suggested-card-name">{lawyer.name}</div>
-                          <div className="kk-suggested-card-title">
-                            {lawyer.title || specialties[0] || t('compareUi.lawyerFallback')}
-                          </div>
-                          {lawyer.location ? (
-                            <div className="kk-suggested-card-location">
-                              <MapPin size={11} aria-hidden />
-                              <span>{lawyer.location}</span>
-                            </div>
-                          ) : null}
-                        </div>
-                      </div>
+          {query.trim().length >= 2 && (
+            <ul className="kcmp-results" aria-busy={searching} aria-label={t('compareV2.resultsLabel')}>
+              {searching && results.length === 0 ? (
+                <li className="kcmp-results-note">{t('compareV2.searching')}</li>
+              ) : results.length === 0 ? (
+                <li className="kcmp-results-note">{t('compareV2.noResults')}</li>
+              ) : results.map((c) => {
+                const chosen = selectedUids.includes(c.uid)
+                return (
+                  <li key={c.uid}>
+                    <Avatar uid={c.uid} name={c.name} photo={c.photo} size={40} />
+                    <span className="kcmp-result-text">
+                      <strong>{c.name}</strong>
+                      <span>{[c.subtitle, c.place].filter(Boolean).join(' · ')}</span>
+                    </span>
+                    <button
+                      type="button"
+                      className={`kcmp-btn ${chosen ? 'kcmp-btn--done' : 'kcmp-btn--dark'}`}
+                      onClick={() => (chosen ? removeLawyer(c.uid) : add(c))}
+                      disabled={!chosen && full}
+                      aria-pressed={chosen}
+                    >
+                      {chosen ? <><Check size={15} aria-hidden />{t('compareV2.added')}</> : <><Plus size={15} aria-hidden />{t('compareV2.add')}</>}
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </section>
 
+        {/* ============ EMPTY STATE ============ */}
+        {selectedUids.length === 0 && (
+          <section className="kh-container kcmp-empty" aria-labelledby="kcmp-how">
+            <h2 id="kcmp-how" className="sr-only">{t('compareV2.howTitle')}</h2>
+            <ol className="kcmp-steps">
+              {[1, 2, 3].map((n) => (
+                <li key={n}>
+                  <span className="kcmp-step-n">0{n}</span>
+                  <strong>{t(`compareV2.step${n}`)}</strong>
+                  <span>{t(`compareV2.step${n}Text`)}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
+        {/* ============ COMPARISON ============ */}
+        {selectedUids.length > 0 && (
+          <section className="kh-container kcmp-board-wrap" aria-labelledby="kcmp-board-title" aria-busy={loading}>
+            <h2 id="kcmp-board-title" className="sr-only">{t('compareV2.boardTitle')}</h2>
+            {onlyDirectory && !loading && (
+              <p className="kcmp-note">
+                <Sparkles size={16} aria-hidden />
+                {t('compareV2.directoryNote')}
+              </p>
+            )}
+            <div className="kcmp-scroll">
+              <div className="kcmp-board" style={gridStyle}>
+                {/* Header: one card per lawyer */}
+                <div className="kcmp-corner" aria-hidden />
+                {loading && entries.length === 0
+                  ? selectedUids.map((uid) => <div key={uid} className="kcmp-head is-loading" aria-hidden />)
+                  : entries.map((e) => (
+                    <article key={e.uid} className="kcmp-head">
                       <button
                         type="button"
-                        className="kk-suggested-card-add-btn"
-                        onClick={() => pickLawyer(lawyer)}
+                        className="kcmp-remove"
+                        onClick={() => removeLawyer(e.uid)}
+                        aria-label={t('compareUi.removeNamed', { name: e.name })}
                       >
-                        <Plus size={14} aria-hidden />
-                        <span>{t('compare.addLawyer', 'Shto në krahasim')}</span>
+                        <X size={15} aria-hidden />
                       </button>
-                    </div>
-                  )
-                })}
-              </div>
-            </section>
-          ) : null}
-        </div>
-      </main>
+                      <Avatar uid={e.uid} name={e.name} photo={e.photo} size={72} />
+                      <h3>
+                        <Link to={e.href}>{e.name}</Link>
+                        {e.verified && <BadgeCheck size={17} aria-label={t('compare.verified')} />}
+                      </h3>
+                      <p>{e.subtitle}</p>
+                      <span className={`kcmp-kind is-${e.kind}`}>
+                        {e.kind === 'directory' ? t('compareV2.kindDirectory') : t('compareV2.kindRegistered')}
+                      </span>
+                    </article>
+                  ))}
 
+                {/* Rows */}
+                {rows.map((row) => (
+                  <div key={row.key} className="kcmp-row" role="group" aria-label={row.label}>
+                    <div className="kcmp-label">
+                      <row.icon size={17} aria-hidden />
+                      <span>{row.label}</span>
+                    </div>
+                    {row.cells.map((cell, i) => (
+                      <div key={entries[i].uid} className={`kcmp-cell${row.best === i ? ' is-best' : ''}`}>
+                        <span className="kcmp-cell-label" aria-hidden>{row.label}</span>
+                        {cell}
+                        {row.best === i && <span className="kcmp-best"><Trophy size={12} aria-hidden />{t('compareV2.best')}</span>}
+                      </div>
+                    ))}
+                  </div>
+                ))}
+
+                {/* Actions */}
+                {entries.length > 0 && (
+                  <div className="kcmp-row kcmp-row--actions">
+                    <div className="kcmp-label" aria-hidden />
+                    {entries.map((e) => (
+                      <div key={e.uid} className="kcmp-cell kcmp-actions">
+                        {e.kind === 'registered' && e.registered ? (
+                          <>
+                            <SendRequestButton
+                              providerUid={e.uid}
+                              providerName={e.name}
+                              intake={intakeFor(e.registered, tr)}
+                              compact
+                              ctaLabel={t('compareV2.request')}
+                            />
+                            <StartChatButton
+                              providerUid={e.uid}
+                              providerName={e.name}
+                              hideGuestHint
+                              label={t('compareV2.message')}
+                              className="kcmp-btn kcmp-btn--outline"
+                            />
+                          </>
+                        ) : null}
+                        <Link to={e.href} className="kcmp-btn kcmp-btn--dark">
+                          {t('compareV2.profile')}<ArrowRight size={15} aria-hidden />
+                        </Link>
+                        {e.sourceUrl && (
+                          <a href={e.sourceUrl} target="_blank" rel="noreferrer" className="kcmp-btn kcmp-btn--outline">
+                            {t('compareV2.oakSource')}<ExternalLink size={14} aria-hidden />
+                          </a>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* ============ SUGGESTIONS ============ */}
+        {!full && (
+          <section className="kh-container kcmp-suggest" aria-labelledby="kcmp-suggest-title">
+            <div className="kcmp-suggest-head">
+              <h2 id="kcmp-suggest-title">
+                {selectedUids.length ? t('compareV2.suggestMore') : t('compareV2.suggestTitle')}
+              </h2>
+              <Link to={routePath('experts')} className="kcmp-link">{t('compareV2.allLawyers')} →</Link>
+            </div>
+            <ul className="kcmp-suggest-grid">
+              {suggestions === null
+                ? Array.from({ length: 6 }, (_, i) => <li key={i} className="kcmp-sugg is-loading" aria-hidden />)
+                : freeSuggestions.slice(0, 6).map((c) => (
+                  <li key={c.uid} className="kcmp-sugg">
+                    <Avatar uid={c.uid} name={c.name} photo={c.photo} size={48} />
+                    <span className="kcmp-result-text">
+                      <strong>{c.name}</strong>
+                      <span>{[c.subtitle, c.place].filter(Boolean).join(' · ')}</span>
+                    </span>
+                    <button
+                      type="button"
+                      className="kcmp-add-round"
+                      onClick={() => add(c)}
+                      aria-label={t('compareV2.addNamed', { name: c.name })}
+                    >
+                      <Plus size={18} aria-hidden />
+                    </button>
+                  </li>
+                ))}
+            </ul>
+          </section>
+        )}
+      </main>
       <SiteFooter />
     </div>
   )

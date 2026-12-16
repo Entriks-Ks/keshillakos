@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { ArrowRight, BadgeCheck, MapPin } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Check, MapPin, Scale } from 'lucide-react'
 import { fetchMarketplaceProviders, type DirectoryExpert, type MarketplaceProvider } from '../api/providerProfiles'
+import { directoryCompareUid, useCompareLawyers } from '../hooks/useCompareLawyers'
 import { routePath } from '../routes/routeMap'
 import { providerPath } from '../utils/publicPaths'
-import ProfileAvatar from './ProfileAvatar'
+import LawyerAvatar from './LawyerAvatar'
 
 type LawyerCard = {
   id: string
+  /** Key in the compare selection (register lawyers carry a prefix). */
+  compareUid: string
   name: string
   subtitle: string
   place?: string
@@ -19,8 +22,9 @@ type LawyerCard = {
 }
 
 const SHOWN = 8
+const PAGE_SIZE = 16
 /** The register is sorted by name, so a random page gives a different, fair mix on each visit. */
-const RANDOM_PAGES = 120
+const FALLBACK_PAGES = 80
 
 /** Albanian groups thousands with a space; browsers without Albanian locale data would print 1,507. */
 function formatCount(value: number, language: string) {
@@ -28,12 +32,6 @@ function formatCount(value: number, language: string) {
   return value.toLocaleString(language)
 }
 
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean)
-  const first = parts[0]?.[0] ?? ''
-  const last = parts.length > 1 ? parts[parts.length - 1][0] : ''
-  return (first + last).toUpperCase()
-}
 
 function pickDiverse(cards: LawyerCard[], count: number) {
   // Prefer one lawyer per municipality, then fill up with the rest.
@@ -54,14 +52,27 @@ export default function HomeLawyers() {
   const [cards, setCards] = useState<LawyerCard[] | null>(null)
   const [total, setTotal] = useState(0)
   const [failed, setFailed] = useState(false)
+  const { isLawyerSelected, toggleLawyer } = useCompareLawyers()
 
   useEffect(() => {
     const controller = new AbortController()
-    const page = 1 + Math.floor(Math.random() * RANDOM_PAGES)
-    fetchMarketplaceProviders(
-      { tab: 'experts', profession: 'lawyer', includeDirectory: true, limit: 16, page },
+    // Remember how many pages the list has, so the random page always lands inside it.
+    let pages = FALLBACK_PAGES
+    try { pages = Number(sessionStorage.getItem('kh.lawyerPages')) || FALLBACK_PAGES } catch { /* private mode */ }
+    const page = 1 + Math.floor(Math.random() * pages)
+    const load = (pageNumber: number) => fetchMarketplaceProviders(
+      { tab: 'experts', profession: 'lawyer', includeDirectory: true, limit: PAGE_SIZE, page: pageNumber },
       controller.signal,
     )
+    load(page)
+      .then(async (first) => {
+        const totalPages = Math.max(1, first.pagination.totalPages || Math.ceil((first.pagination.total || 0) / PAGE_SIZE))
+        try { sessionStorage.setItem('kh.lawyerPages', String(totalPages)) } catch { /* private mode */ }
+        // A short or empty page (past the end of the list) falls back to a full page inside it.
+        const count = (first.expertOrder ?? first).length
+        if (count >= SHOWN || controller.signal.aborted) return first
+        return load(1 + Math.floor(Math.random() * Math.max(1, totalPages - 1)))
+      })
       .then((result) => {
         if (controller.signal.aborted) return
         const registered = new Map<string, MarketplaceProvider>(result.map((provider) => [provider.id, provider]))
@@ -71,6 +82,7 @@ export default function HomeLawyers() {
             const expert = entry as DirectoryExpert
             return [{
               id: expert.id,
+              compareUid: directoryCompareUid(expert.id),
               name: expert.fullName,
               subtitle: `${t(`lawyerDirectory.professions.${expert.profession ?? 'lawyer'}`)} · ${t(expert.source === 'arbk' ? 'lawyerDirectory.listedArbk' : 'lawyerDirectory.listed')}`,
               place: expert.municipality,
@@ -83,6 +95,7 @@ export default function HomeLawyers() {
           if (!provider) return []
           return [{
             id: provider.id,
+            compareUid: provider.uid,
             name: provider.name,
             subtitle: provider.title || provider.categoryLabels[0] || t('lawyerDirectory.lawyer'),
             place: provider.location,
@@ -126,10 +139,8 @@ export default function HomeLawyers() {
           ? Array.from({ length: SHOWN }, (_, i) => <li key={i} className="khm-law-card is-loading" aria-hidden />)
           : cards.map((card) => (
             <li key={card.id} className="khm-law-card">
-              <span className="khm-law-avatar">
-                <ProfileAvatar src={card.photo} seed={card.id} size="fill" alt="" />
-                {!card.photo && <span className="khm-law-initials" aria-hidden>{initials(card.name)}</span>}
-              </span>
+              <span className="khm-law-top">
+              <LawyerAvatar name={card.name} seed={card.compareUid.replace(/^oak:/, '')} photo={card.photo} size={56} />
               <span className="khm-law-body">
                 <Link to={card.href} className="khm-law-name">
                   {card.name}
@@ -137,13 +148,23 @@ export default function HomeLawyers() {
                 </Link>
                 <span className="khm-law-sub">{card.subtitle}</span>
               </span>
+              </span>
               <span className="khm-law-meta">
                 {card.place && <span><MapPin size={14} strokeWidth={2} aria-hidden />{card.place}</span>}
                 {card.license && <span className="khm-law-license">{t('lawyerDirectory.license', { value: card.license })}</span>}
               </span>
-              <span className="khm-law-foot" aria-hidden>
-                {t('lawyerDirectory.profile')}
-                <span className="khm-law-arrow">→</span>
+              <span className="khm-law-foot">
+                <span aria-hidden>{t('lawyerDirectory.profile')}</span>
+                <button
+                  type="button"
+                  className={`khm-law-compare${isLawyerSelected(card.compareUid) ? ' is-on' : ''}`}
+                  aria-pressed={isLawyerSelected(card.compareUid)}
+                  onClick={() => toggleLawyer(card.compareUid, { name: card.name, photoUrl: card.photo, title: card.subtitle })}
+                  title={isLawyerSelected(card.compareUid) ? t('cards.compareRemove') : t('cards.compareAdd')}
+                >
+                  {isLawyerSelected(card.compareUid) ? <Check size={13} aria-hidden /> : <Scale size={13} aria-hidden />}
+                  {isLawyerSelected(card.compareUid) ? t('cards.compared') : t('cards.compare')}
+                </button>
               </span>
             </li>
           ))}

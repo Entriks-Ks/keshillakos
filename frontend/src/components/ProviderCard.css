@@ -850,3 +850,8 @@
     transform: none;
   }
 }
+
+/* Monogram avatars inside the round card media */
+.pc-media .kh-lawyer-avatar {
+  font-size: 24px;
+}

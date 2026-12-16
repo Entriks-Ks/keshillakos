@@ -1,0 +1,40 @@
+/* Monogram avatar for lawyers without a photo: a soft tint with a dark ink of the same hue. */
+.kh-lawyer-avatar {
+  --tone-bg: #E6ECFC;
+  --tone-ink: #1F4FD1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 30%;
+  background: var(--tone-bg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone-ink) 12%, transparent);
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--tone-ink);
+  user-select: none;
+}
+
+.kh-lawyer-avatar.has-photo {
+  background: var(--kh-sand);
+  box-shadow: none;
+}
+
+.kh-lawyer-avatar.tone-0 { --tone-bg: #E6ECFC; --tone-ink: #1F4FD1; } /* cobalt */
+.kh-lawyer-avatar.tone-1 { --tone-bg: #E8EBF0; --tone-ink: #17202B; } /* ink */
+.kh-lawyer-avatar.tone-2 { --tone-bg: #DDF1EC; --tone-ink: #0F6B5C; } /* teal */
+.kh-lawyer-avatar.tone-3 { --tone-bg: #FCE8DF; --tone-ink: #A63A16; } /* clay */
+.kh-lawyer-avatar.tone-4 { --tone-bg: #ECE7F6; --tone-ink: #54378A; } /* plum */
+.kh-lawyer-avatar.tone-5 { --tone-bg: #EEF0DE; --tone-ink: #4A561C; } /* olive */
+
+[data-theme='dark'] .kh-lawyer-avatar.tone-0 { --tone-bg: #1D2A55; --tone-ink: #A9BCFF; }
+[data-theme='dark'] .kh-lawyer-avatar.tone-1 { --tone-bg: #262E3A; --tone-ink: #E2E7F0; }
+[data-theme='dark'] .kh-lawyer-avatar.tone-2 { --tone-bg: #143B35; --tone-ink: #8FDCCB; }
+[data-theme='dark'] .kh-lawyer-avatar.tone-3 { --tone-bg: #46241A; --tone-ink: #FFB79C; }
+[data-theme='dark'] .kh-lawyer-avatar.tone-4 { --tone-bg: #2F2547; --tone-ink: #CDB8F5; }
+[data-theme='dark'] .kh-lawyer-avatar.tone-5 { --tone-bg: #2F3519; --tone-ink: #D3DE9A; }
