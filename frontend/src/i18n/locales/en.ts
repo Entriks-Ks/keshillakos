@@ -3414,7 +3414,24 @@ const en = {
       "trustBigMuted": "Wherever you are.",
       "askLabel": "Your question",
       "askPlaceholder": "e.g. Which documents do I need for an inheritance?",
-      "askBtn": "Ask the assistant"
+      "askBtn": "Ask the assistant",
+      "titleLead": "The right advice –",
+      "titlePre": "for every",
+      "titleWords": "matter.|contract.|business.|inheritance.|tax return.",
+      "modesLabel": "How to search",
+      "tabSearch": "Search directly",
+      "tabAi": "Describe it with AI",
+      "catPopular": "Most requested",
+      "diaKicker": "Kosovo & diaspora",
+      "diaTitle": "The matter is in Kosovo.",
+      "diaTitleAccent": "You can be anywhere.",
+      "diaText": "Powers of attorney, inheritance, property or business: many professionals advise by video and send documents digitally. No trip, no days off.",
+      "diaBtn": "See professionals",
+      "diaGuides": "Practical guides",
+      "diaMapLabel": "Map of Kosovo: professionals in the main cities, reachable online",
+      "diaHome": "Online",
+      "ctaAiKicker": "AI assistant",
+      "ctaProKicker": "For professionals"
     }
     
   },

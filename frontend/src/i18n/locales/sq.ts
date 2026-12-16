@@ -3414,7 +3414,24 @@ const sq = {
       "trustBigMuted": "Kudo që je.",
       "askLabel": "Pyetja jote",
       "askPlaceholder": "p.sh. Çfarë dokumentesh më duhen për trashëgimi?",
-      "askBtn": "Pyet asistentin"
+      "askBtn": "Pyet asistentin",
+      "titleLead": "Këshilla e duhur –",
+      "titlePre": "për çdo",
+      "titleWords": "çështje.|kontratë.|biznes.|trashëgimi.|tatim.",
+      "modesLabel": "Mënyra e kërkimit",
+      "tabSearch": "Kërko drejtpërdrejt",
+      "tabAi": "Përshkruaje me AI",
+      "catPopular": "Më e kërkuara",
+      "diaKicker": "Kosovë & diasporë",
+      "diaTitle": "Çështja në Kosovë.",
+      "diaTitleAccent": "Ti kudo që je.",
+      "diaText": "Prokura, trashëgimi, prona apo biznes: shumë profesionistë këshillojnë me video dhe i dërgojnë dokumentet në mënyrë digjitale. Pa udhëtim, pa ditë pushimi.",
+      "diaBtn": "Shiko profesionistët",
+      "diaGuides": "Udhëzues praktikë",
+      "diaMapLabel": "Harta e Kosovës: profesionistë nga qytetet kryesore, të arritshëm online",
+      "diaHome": "Online",
+      "ctaAiKicker": "Asistenti AI",
+      "ctaProKicker": "Për profesionistët"
     }
   },
 }
