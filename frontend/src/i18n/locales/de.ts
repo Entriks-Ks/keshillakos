@@ -3431,7 +3431,13 @@ const de = {
       "diaMapLabel": "Karte des Kosovo: Fachleute in den großen Städten, online erreichbar",
       "diaHome": "Online",
       "ctaAiKicker": "KI-Assistent",
-      "ctaProKicker": "Für Fachleute"
+      "ctaProKicker": "Für Fachleute",
+      "lawyersKicker": "Anwälte auf Keshillohu",
+      "lawyersTitle": "Anwälte aus dem ganzen Kosovo.",
+      "lawyersLead": "{{total}} Anwälte mit Profil, Gemeinde und Zulassung, aus dem Register der Rechtsanwaltskammer des Kosovo.",
+      "lawyersLeadNoCount": "Anwälte mit Profil, Gemeinde und Zulassung, aus dem Register der Rechtsanwaltskammer des Kosovo.",
+      "lawyersAll": "Alle Anwälte ansehen",
+      "lawyersCompare": "Anwälte vergleichen"
     }
   },
 }

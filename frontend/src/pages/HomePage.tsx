@@ -28,6 +28,7 @@ import LocationSelector from '../components/LocationSelector'
 import SendRequestButton from '../components/SendRequestButton'
 import SiteNav from '../components/SiteNav'
 import SiteFooter from '../components/SiteFooter'
+import HomeLawyers from '../components/HomeLawyers'
 import { catalogLanguage } from '../i18n'
 import { getErrorMessage } from '../utils/errors'
 import { providerPath, servicePath } from '../utils/publicPaths'
@@ -809,6 +810,9 @@ export default function HomePage() {
             </ul>
           </div>
         </section>
+
+        {/* ============ 3a · LAWYERS (real profiles and the OAK register) ============ */}
+        <HomeLawyers />
 
         {/* ============ 3b · DIASPORA ============ */}
         <section className="kh-container khm-dia-wrap" aria-labelledby="khm-dia-title">

@@ -3431,7 +3431,13 @@ const en = {
       "diaMapLabel": "Map of Kosovo: professionals in the main cities, reachable online",
       "diaHome": "Online",
       "ctaAiKicker": "AI assistant",
-      "ctaProKicker": "For professionals"
+      "ctaProKicker": "For professionals",
+      "lawyersKicker": "Lawyers on Keshillohu",
+      "lawyersTitle": "Lawyers from all over Kosovo.",
+      "lawyersLead": "{{total}} lawyers with a profile, municipality and licence, from the Kosovo Bar Association register.",
+      "lawyersLeadNoCount": "Lawyers with a profile, municipality and licence, from the Kosovo Bar Association register.",
+      "lawyersAll": "See all lawyers",
+      "lawyersCompare": "Compare lawyers"
     }
     
   },

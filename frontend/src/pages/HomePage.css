@@ -2331,3 +2331,240 @@
     animation: none;
   }
 }
+
+/* Lawyers band: real profiles first, then lawyers from the OAK register ---- */
+.khm-law {
+  padding-top: 104px;
+}
+
+.khm-law-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 36px;
+}
+
+.khm-law-lead {
+  max-width: 560px;
+  margin-top: 14px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--kh-ink-2);
+}
+
+.khm-law-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.khm .khm-pill {
+  gap: 8px;
+}
+
+.khm .khm-pill--dark {
+  background: var(--kh-ink);
+  color: var(--kh-bg);
+}
+
+.khm .khm-pill--dark:hover {
+  background: var(--kh-accent);
+  color: #fff;
+}
+
+.khm .khm-pill--outline {
+  border: 1px solid var(--kh-line-2);
+  color: var(--kh-ink);
+}
+
+.khm .khm-pill--outline:hover {
+  border-color: var(--kh-ink);
+}
+
+.khm-law-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.khm-law-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  min-height: 236px;
+  padding: 22px;
+  border: 1px solid var(--kh-line);
+  border-radius: 22px;
+  background: var(--kh-surface);
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.khm-law-card:hover,
+.khm-law-card:focus-within {
+  border-color: var(--kh-ink);
+  transform: translateY(-3px);
+  box-shadow: 0 22px 40px -30px rgba(23, 32, 43, 0.45);
+}
+
+.khm-law-card.is-loading {
+  border-color: transparent;
+  background: linear-gradient(90deg, var(--kh-sand) 0%, color-mix(in srgb, var(--kh-sand) 55%, var(--kh-surface)) 50%, var(--kh-sand) 100%);
+  background-size: 200% 100%;
+  animation: khm-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes khm-shimmer {
+  to { background-position: -200% 0; }
+}
+
+.khm-law-avatar {
+  position: relative;
+  display: block;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 18px;
+}
+
+.khm-law-initials {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.khm-law-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.khm .khm-law-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--kh-ink);
+  text-decoration: none;
+}
+
+.khm .khm-law-name svg {
+  flex: none;
+  color: var(--kh-accent);
+}
+
+/* The whole card opens the profile. */
+.khm-law-name::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.khm-law-name:focus-visible {
+  outline: none;
+}
+
+.khm-law-card:has(.khm-law-name:focus-visible) {
+  outline: 2px solid var(--kh-accent);
+  outline-offset: 2px;
+}
+
+.khm-law-sub {
+  font-size: 13px;
+  color: var(--kh-ink-2);
+}
+
+.khm-law-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.khm-law-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--kh-sand);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--kh-ink);
+}
+
+.khm-law-license {
+  font-variant-numeric: tabular-nums;
+}
+
+.khm-law-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--kh-line);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--kh-ink);
+}
+
+.khm-law-arrow {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--kh-line-2);
+  border-radius: 50%;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.khm-law-card:hover .khm-law-arrow {
+  border-color: var(--kh-ink);
+  background: var(--kh-ink);
+  color: var(--kh-bg);
+}
+
+@media (max-width: 1100px) {
+  .khm-law-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .khm-law {
+    padding-top: 64px;
+  }
+
+  .khm-law-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .khm-law-card {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .khm-law-card.is-loading {
+    animation: none;
+  }
+}
