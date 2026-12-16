@@ -786,3 +786,208 @@
   border: 0 !important;
   background: transparent !important;
 }
+
+/* ==========================================================================
+   Dark mode. The light design paints the brand panel and the submit button
+   in --kh-ink, which turns almost white in dark mode (white text on white).
+   Here: a deep page, a lifted card, a darker brand panel, sunken fields and
+   a blue submit with enough contrast for white text.
+   ========================================================================== */
+:root[data-theme='dark'] .auth-shell {
+  --auth-page: #070b16;
+  --auth-card: #121a30;
+  --auth-brand: #0c1224;
+  --auth-field: #0b1122;
+  --auth-field-border: rgb(255 255 255 / 14%);
+  --auth-field-border-hover: rgb(255 255 255 / 26%);
+  --auth-primary: #4a66e8;
+  --auth-primary-hover: #5d78f2;
+  --auth-danger: #ff8f85;
+
+  background: var(--auth-page) !important;
+}
+
+:root[data-theme='dark'] .auth-shell::after {
+  background-image: radial-gradient(rgb(123 147 255 / 22%) 1.3px, transparent 1.3px);
+}
+
+:root[data-theme='dark'] .auth-shell .login-split {
+  border-color: rgb(255 255 255 / 10%) !important;
+  background: var(--auth-card) !important;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 4%) inset,
+    0 30px 80px -20px rgb(0 0 0 / 60%) !important;
+}
+
+/* Brand panel */
+:root[data-theme='dark'] .auth-shell .auth-brand.login-visual {
+  background: var(--auth-brand) !important;
+  border-right: 1px solid rgb(255 255 255 / 8%);
+}
+
+:root[data-theme='dark'] .auth-shell .auth-brand::after {
+  background-image: radial-gradient(rgb(123 147 255 / 20%) 1.4px, transparent 1.4px);
+}
+
+:root[data-theme='dark'] .auth-brand-icon {
+  background: rgb(123 147 255 / 14%);
+  color: #a8b8ff;
+}
+
+:root[data-theme='dark'] .auth-brand-chips li {
+  border-color: rgb(255 255 255 / 12%);
+  background: rgb(255 255 255 / 3%);
+}
+
+:root[data-theme='dark'] .auth-brand-chips svg {
+  color: #a8b8ff;
+}
+
+/* Text */
+:root[data-theme='dark'] .auth-shell .auth-panel h1 {
+  color: #f5f7ff;
+}
+
+:root[data-theme='dark'] .auth-shell .auth-lead,
+:root[data-theme='dark'] .auth-shell .switch,
+:root[data-theme='dark'] .auth-back {
+  color: #b6bdd6;
+}
+
+:root[data-theme='dark'] .auth-back:hover {
+  color: #fff;
+}
+
+:root[data-theme='dark'] .auth-shell .switch a {
+  color: #b7c4ff;
+}
+
+/* Fields */
+:root[data-theme='dark'] .auth-shell .auth-form .input-group,
+:root[data-theme='dark'] .auth-shell .auth-form > input,
+:root[data-theme='dark'] .auth-shell .auth-form .input:not(.input-group *) {
+  border-color: var(--auth-field-border);
+  background: var(--auth-field);
+  color: #f5f7ff;
+}
+
+:root[data-theme='dark'] .auth-shell .auth-form .input-group input {
+  background: transparent;
+  color: #f5f7ff;
+}
+
+:root[data-theme='dark'] .auth-shell .auth-form .input-group:hover {
+  border-color: var(--auth-field-border-hover);
+}
+
+:root[data-theme='dark'] .auth-shell .auth-form input:focus,
+:root[data-theme='dark'] .auth-shell .auth-form .input:focus,
+:root[data-theme='dark'] .auth-shell .auth-form .input-group:focus-within {
+  border-color: #7b93ff;
+  outline: 4px solid rgb(123 147 255 / 18%);
+}
+
+:root[data-theme='dark'] .auth-shell .auth-form .input-group:focus-within [data-slot='input-group-prefix'],
+:root[data-theme='dark'] .auth-shell .auth-form .input-group:focus-within .input-group__prefix {
+  color: #a8b8ff;
+}
+
+:root[data-theme='dark'] .auth-shell .auth-form .input-group .button:hover,
+:root[data-theme='dark'] .auth-shell .password-toggle:hover {
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+}
+
+/* Browser autofill keeps the dark field instead of a light-yellow box */
+:root[data-theme='dark'] .auth-shell .auth-form input:-webkit-autofill,
+:root[data-theme='dark'] .auth-shell .auth-form input:-webkit-autofill:hover,
+:root[data-theme='dark'] .auth-shell .auth-form input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f5f7ff;
+  caret-color: #f5f7ff;
+  -webkit-box-shadow: 0 0 0 1000px var(--auth-field) inset;
+  box-shadow: 0 0 0 1000px var(--auth-field) inset;
+  transition: background-color 9999s ease-out 0s;
+}
+
+/* Submit */
+:root[data-theme='dark'] .auth-shell .auth-submit,
+:root[data-theme='dark'] .auth-shell .auth-form .button[type='submit'],
+:root[data-theme='dark'] .auth-shell .login-form .button[type='submit'] {
+  background: var(--auth-primary) !important;
+  color: #fff !important;
+}
+
+:root[data-theme='dark'] .auth-shell .auth-submit:hover,
+:root[data-theme='dark'] .auth-shell .auth-form .button[type='submit']:hover,
+:root[data-theme='dark'] .auth-shell .login-form .button[type='submit']:hover {
+  background: var(--auth-primary-hover) !important;
+  color: #fff !important;
+}
+
+:root[data-theme='dark'] .auth-shell .auth-submit:focus-visible,
+:root[data-theme='dark'] .auth-shell .auth-form .button[type='submit']:focus-visible {
+  outline: 2px solid #a8b8ff;
+  outline-offset: 2px;
+}
+
+/* Google button + divider */
+:root[data-theme='dark'] .auth-shell .auth-divider {
+  color: #8d96b3;
+}
+
+:root[data-theme='dark'] .auth-shell .auth-divider::before,
+:root[data-theme='dark'] .auth-shell .auth-divider::after {
+  background: rgb(255 255 255 / 10%);
+}
+
+:root[data-theme='dark'] .auth-shell .auth-google:not(.auth-apple) {
+  border-color: var(--auth-field-border);
+  background: rgb(255 255 255 / 4%);
+  color: #f5f7ff;
+}
+
+:root[data-theme='dark'] .auth-shell .auth-google:not(.auth-apple):hover:not(:disabled) {
+  border-color: var(--auth-field-border-hover);
+  background: rgb(255 255 255 / 8%);
+}
+
+:root[data-theme='dark'] .auth-shell .auth-social .auth-google:focus-visible {
+  outline-color: #a8b8ff;
+}
+
+/* Errors: the light red is unreadable on navy */
+:root[data-theme='dark'] .auth-shell .auth-form [data-slot='field-error'],
+:root[data-theme='dark'] .auth-shell .auth-form .field-error,
+:root[data-theme='dark'] .auth-shell .error {
+  color: var(--auth-danger);
+}
+
+:root[data-theme='dark'] .auth-shell .auth-form [data-invalid='true'] .input-group,
+:root[data-theme='dark'] .auth-shell .auth-form [data-invalid='true'] input {
+  border-color: var(--auth-danger);
+}
+
+/* Register bits that share this shell */
+:root[data-theme='dark'] .auth-shell .register-progress-track {
+  background: rgb(255 255 255 / 10%);
+}
+
+:root[data-theme='dark'] .auth-shell .register-progress-track > * {
+  background: #7b93ff;
+}
+
+:root[data-theme='dark'] .auth-shell .register-role,
+:root[data-theme='dark'] .auth-shell .register-back {
+  border-color: var(--auth-field-border);
+  background: var(--auth-field);
+  color: #f5f7ff;
+}
+
+:root[data-theme='dark'] .auth-shell .register-role[aria-pressed='true'],
+:root[data-theme='dark'] .auth-shell .register-role[aria-checked='true'],
+:root[data-theme='dark'] .auth-shell .register-role.is-selected,
+:root[data-theme='dark'] .auth-shell .register-role:has(input:checked) {
+  border-color: #7b93ff;
+  background: rgb(123 147 255 / 12%);
+  color: #fff;
+}

@@ -1,12 +1,35 @@
 import { useTranslation } from 'react-i18next'
 import { Dropdown, Label } from '@heroui/react'
-import { Check, ChevronDown, Globe } from 'lucide-react'
+import { Check, ChevronDown } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { applyLanguage, LANGUAGES, type AppLanguage } from '../i18n'
 import { KEEP_SCROLL_STATE, switchLocaleUrl } from '../routes/routeMap'
 
 /** Each language named in itself, so people find their own language. */
 const NATIVE_NAMES: Record<string, string> = { sq: 'Shqip', en: 'English', de: 'Deutsch' }
+
+/**
+ * Flag per language, as SVG files (public/flags, from flag-icons). Emoji flags are not used because Windows shows
+ * them as two letters. Albanian uses the Albanian flag; public/flags/xk.svg is there for Kosovo if preferred.
+ */
+const FLAGS: Record<string, string> = { sq: '/flags/al.svg', en: '/flags/gb.svg', de: '/flags/de.svg' }
+
+function LangFlag({ language, className = '' }: { language: string; className?: string }) {
+  const src = FLAGS[language]
+  if (!src) return null
+  return (
+    <img
+      src={src}
+      alt=""
+      aria-hidden="true"
+      width={20}
+      height={15}
+      decoding="async"
+      draggable={false}
+      className={`kk-lang-flag ${className}`.trim()}
+    />
+  )
+}
 
 export default function LanguageSwitcher({
   variant = 'pill',
@@ -43,6 +66,7 @@ export default function LanguageSwitcher({
               aria-pressed={current === language}
               onClick={() => choose(language as AppLanguage)}
             >
+              <LangFlag language={language} />
               {language.toUpperCase()}
             </button>
           </span>
@@ -55,7 +79,7 @@ export default function LanguageSwitcher({
     return (
       <Dropdown>
         <Dropdown.Trigger className={`kh-lang-menu ${className}`.trim()} aria-label={t('lang.label')}>
-          <Globe size={17} strokeWidth={1.8} aria-hidden />
+          <LangFlag language={current} />
           <span className="kh-lang-menu-code">{current.toUpperCase()}</span>
           <ChevronDown size={14} aria-hidden className="kh-lang-menu-caret" />
         </Dropdown.Trigger>
@@ -68,9 +92,7 @@ export default function LanguageSwitcher({
                 textValue={NATIVE_NAMES[language]}
                 onAction={() => choose(language as AppLanguage)}
               >
-                <span className="kh-lang-item-code" aria-hidden>
-                  {language.toUpperCase()}
-                </span>
+                <LangFlag language={language} className="kh-lang-item-flag" />
                 <Label lang={language}>{NATIVE_NAMES[language]}</Label>
                 {current === language ? <Check size={16} aria-hidden className="kh-lang-item-check" /> : null}
               </Dropdown.Item>
@@ -108,6 +130,7 @@ export default function LanguageSwitcher({
           aria-pressed={current === language}
           onClick={() => choose(language as AppLanguage)}
         >
+          <LangFlag language={language} />
           {language.toUpperCase()}
         </button>
       ))}

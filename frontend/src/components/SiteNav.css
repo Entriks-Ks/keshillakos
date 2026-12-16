@@ -1189,3 +1189,10 @@
 .kh-nav button:active {
   transform: scale(0.97);
 }
+
+/* The header gets tight below ~1130px: keep the language codes, drop the flags there. */
+@container kk-nav (max-width: 1129px) {
+  .kk-nav .kk-lang .kk-lang-flag {
+    display: none;
+  }
+}

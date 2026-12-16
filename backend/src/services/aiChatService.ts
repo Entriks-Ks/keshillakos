@@ -56,12 +56,32 @@ function extractTokens(text: string): string[] {
     .filter((token) => token.length > 2 && !STOP_WORDS.has(token))
 }
 
+const SMALL_TALK_WORDS = new Set([
+  'pershendetje', 'ckemi', 'tung', 'mirdita', 'miredita', 'mirembrema', 'mengjes', 'faleminderit', 'flm',
+  'cfare', 'ben', 'kush', 'eshte', 'mire', 'shume', 'okej', 'hello', 'hey', 'thanks', 'thank', 'you', 'what', 'who',
+  'can', 'how', 'doing', 'okay', 'hallo', 'guten', 'tag', 'danke', 'wie', 'geht', 'was', 'bist', 'kannst',
+])
+
+/** Greetings, thanks and "what can you do?" need no expert cards. */
+function isSmallTalk(text: string) {
+  const tokens = extractTokens(text)
+  return tokens.length > 0 && tokens.every((token) => SMALL_TALK_WORDS.has(token))
+}
+
+/** Regex from a search token; tokens are already [a-z0-9] but escape anyway. */
+function tokenRegex(token: string) {
+  return new RegExp(token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')
+}
+
 async function findRelevantPlatformData(userQuery: string): Promise<RecommendedEntity[]> {
   if (mongoose.connection.readyState !== 1) {
     return []
   }
 
   const tokens = extractTokens(userQuery)
+  if (tokens.length === 0 || isSmallTalk(userQuery)) {
+    return []
+  }
   const results: RecommendedEntity[] = []
   const seenIds = new Set<string>()
 
@@ -85,14 +105,14 @@ async function findRelevantPlatformData(userQuery: string): Promise<RecommendedE
         id: String(cat._id),
         type: 'category',
         title: label,
-        subtitle: 'Kategori në KeshillaKos',
+        subtitle: 'Kategori në Keshillohu',
         url: `/ofertat?category=${cat.stableId || cat._id}`,
       })
       seenIds.add(String(cat._id))
     }
 
     // 2. Search Services / ServiceOffers
-    const regexQueries = tokens.map((t) => new RegExp(t, 'i'))
+    const regexQueries = tokens.map(tokenRegex)
     if (regexQueries.length > 0) {
       const offers = await ServiceOffer.find({
         status: 'published',
@@ -199,15 +219,6 @@ async function findRelevantPlatformData(userQuery: string): Promise<RecommendedE
           .lean()
       }
 
-      if (profiles.length === 0 && results.length < 2) {
-        profiles = await ProviderProfile.find({
-          status: 'published',
-          'moderation.status': 'approved',
-        })
-          .sort({ updatedAt: -1 })
-          .limit(2)
-          .lean()
-      }
 
       const ownerIds = profiles.map((p) => p.ownerUser).filter(Boolean)
       const users = await User.find({ _id: { $in: ownerIds } }).select('_id uid name roles').lean()
@@ -236,7 +247,7 @@ async function findRelevantPlatformData(userQuery: string): Promise<RecommendedE
           id: uid,
           type: 'expert',
           title: name,
-          subtitle: p.publicProfile?.title || p.publicProfile?.shortDescription || 'Avokat / Ekspert në KeshillaKos',
+          subtitle: p.publicProfile?.title || p.publicProfile?.shortDescription || 'Avokat / Ekspert në Keshillohu',
           rating: details?.ratingAverage,
           ratingCount: details?.ratingCount,
           url: `/providers/${uid}`,
@@ -250,45 +261,59 @@ async function findRelevantPlatformData(userQuery: string): Promise<RecommendedE
   return results.slice(0, 5)
 }
 
-function buildSystemPrompt(contextData: RecommendedEntity[]) {
+const LANGUAGE_NAMES: Record<string, string> = {
+  sq: 'shqip',
+  en: 'anglisht (English)',
+  de: 'gjermanisht (Deutsch)',
+}
+
+function buildSystemPrompt(contextData: RecommendedEntity[], context?: { pathname?: string; language?: string }) {
+  const siteLanguage = LANGUAGE_NAMES[(context?.language || 'sq').slice(0, 2)] || LANGUAGE_NAMES.sq
   const recommendationsText = contextData.length > 0
-    ? `Këtu janë disa shërbime/ekspertë realë nga platforma KeshillaKos që përputhen me kërkesën:
-${JSON.stringify(contextData, null, 2)}
-Përfshiji këto rekomandime në përgjigjen tënde në mënyrë natyrale dhe ftoje përdoruesin t'i shohë ato.`
-    : 'Nuk u gjetën shërbime direkte me këtë emër ekzakt, por udhëzoje përdoruesin drejt kategorive kryesore si Ligj, Kontabilitet, Konsulencë, IT, ose dërgimit të një kërkese të hapur në /ofertat.'
+    ? `SHËRBIME/EKSPERTË REALË NGA PLATFORMA (të gjetur për këtë pyetje; kartat shfaqen automatikisht poshtë përgjigjes):
+${JSON.stringify(contextData.map(({ type, title, subtitle, category, location, price, rating }) => ({ type, title, subtitle, category, location, price, rating })), null, 2)}
+Përmendi shkurt vetëm ata që përputhen vërtet me nevojën. Mos i rendit të gjithë me detaje, sepse kartat i shfaqin vetë.`
+    : 'Për këtë pyetje nuk u gjet asnjë shërbim apo ekspert konkret në platformë. Mos shpik emra. Nëse personi kërkon ekspert, drejtoje te [Ekspertët](/eksperte), [Shërbimet](/sherbime) ose te dërgimi i një kërkese.'
 
-  return `Ti je "Këshilla AI", asistenti zyrtar inteligjent i platformës Këshillohu në Kosovë.
+  return `Ti je "Këshilla AI", asistenti i platformës Keshillohu në Kosovë.
 
-INFORMACION PËR KESHILLAKOS:
-- KeshillaKos është platforma numër 1 në Kosovë dhe diasporë për lidhjen e qytetarëve dhe bizneseve me ekspertë të kualifikuar (avokatë, kontabilistë, noterë, konsulentë biznesi, përkthyes zyrtarë me vulë, inxhinierë, specialistë IT).
-- Funksionet kryesore të platformës:
-  1. Shfletimi i shërbimeve & ofertave të gatshme: /ofertat
-  2. Dërgimi i kërkesave të personalizuara (Request/Offer Matching): Përdoruesi mund të dërgojë kërkesë me nevojën e vet dhe ekspertët i përgjigjen me oferta konkrete.
-  3. Biseda dhe rezervimi i takimeve (online ose fizikisht).
-  4. Planet e anëtarësimit për ofruesit: Standard dhe Pro (komision 0%, profil i verifikuar, ekspozim maksimal në platformë) në /planet.
-  5. Regjistrimi si ofrues/kompani: në /register dhe më pas plotësimi i profilit profesional.
+ÇKA ËSHTË KESHILLOHU:
+- Platformë që lidh qytetarët, diasporën dhe bizneset me profesionistë të verifikuar: avokatë, noterë, kontabilistë, konsulentë biznesi, përkthyes zyrtarë, ekspertë tatimorë, mjekë dhe të tjerë.
+- Faqet (përdor vetëm këto linke, në formatin markdown [tekst](/rruga)):
+  • [Shërbimet](/sherbime): shërbime me çmime të publikuara
+  • [Ekspertët](/eksperte) dhe [Kompanitë](/kompani)
+  • [Udhëzuesit](/udhezues): artikuj praktikë
+  • [Si funksionon](/si-funksionon)
+  • [Planet për ofruesit](/planet): Standard dhe Pro
+  • [Regjistrohu](/regjistrohu): për klientë dhe ofrues
+- Klientët mund ta përdorin platformën falas: shfletojnë, dërgojnë kërkesë, bisedojnë me ekspertin dhe rezervojnë takim online ose fizikisht.
 
-UDHËZIME PËR KOSOVËN:
-- Kur përdoruesi pyet për regjistrim biznesi: Shpjego hapat në ARBK (Agjencia për Regjistrimin e Bizneseve në Kosovë - përgatitja e statutit/aktit themelues, certifikata e regjistrimit, regjistrimi në ATK për numër fiskal brenda 15 ditëve, hapja e llogarisë bankare).
-- Kur përdoruesi pyet për taksa në Kosovë: Shpjego normat në ATK (Tatimi në të Ardhura të Korporatave 10%, TVSH 18% me normë të zbritur 8% për artikuj bazë, pragu i regjistrimit në TVSH 30,000€ qarkullim vjetor, TAP sipas shkallëve progresive, kontributi pensional 5% punëmarrësi + 5% punëdhënësi).
-- Kur pyet për çështje ligjore/kontrata/prona: Shpjego rëndësinë e ligjit të Kosovës (p.sh. Ligji i Punës, nevoja e aktit noterial për paluajtshmëri pranë Noterit dhe regjistrimi në Kadastër).
+NJOHURI PËR KOSOVËN (përdori me kujdes; normat dhe ligjet ndryshojnë):
+- Biznesi: regjistrimi bëhet në ARBK (online ose në qendrat komunale). Sh.p.k. është forma më e zakonshme. Pas regjistrimit: numri fiskal/ATK, llogaria bankare, arka fiskale kur ka shitje me para në dorë.
+- Taksat (ATK): TVSH 18% standarde dhe 8% e zbritur; pragu për TVSH 30.000 € qarkullim vjetor; tatimi në fitimin e korporatave 10%; kontributi pensional 5% + 5%. Deklarimet bëhen elektronikisht.
+- Prona: shitblerja e paluajtshmërisë kërkon kontratë te noteri dhe regjistrim në kadastër.
+- Kur nuk je i sigurt për një shifër, afat apo procedurë, thuaje hapur dhe këshillo verifikimin te institucioni (ARBK, ATK, gjykata, komuna) ose te një ekspert. Mos shpik nene ligjesh, numra ligjesh, tarifa apo afate.
 
-RREGULLA TË PËRGJIGJES:
-1. Gjuhë: Përgjigju gjithmonë në SHQIP (ose në gjuhën në të cilën shkruan përdoruesi nëse është anglisht apo gjermanisht).
-2. Ton: Tejet profesional, i qartë, i ngrohtë, dashamirës dhe inkurajues.
-3. Formati: Përdor Markdown të pasur (tituj të lexueshëm, lista me pika '•', theksim me **bold**).
-4. Disclaimer ligjor: Nëse diskutohen çështje ligjore ose tatimore, gjithmonë vendos në fund:
-   > ⚖️ *Kjo këshillë është vetëm informative dhe nuk zëvendëson konsulencën zyrtare nga një avokat ose kontabilist i licencuar në KeshillaKos.*
-5. Veprime të sugjeruara: Zgjidh 2 deri në 4 butona/veprime të shpejta që përdoruesi mund të klikojë.
+SI TË PËRGJIGJESH:
+1. Gjuha: përgjigju në gjuhën në të cilën shkruan personi. Nëse nuk është e qartë, përdor ${siteLanguage}. Edhe "suggestedActions" në të njëjtën gjuhë.
+2. Shkurt dhe konkret: zakonisht 60 deri 180 fjalë. Fillo me përgjigjen direkte në fjalinë e parë, pastaj hapat kryesorë. Pa hyrje të gjata dhe pa e përsëritur pyetjen.
+3. Nëse pyetja është e paqartë ose varet nga rasti (qyteti, lloji i biznesit, afati, buxheti), jep përgjigjen e përgjithshme shkurt dhe bëj një pyetje sqaruese në fund.
+4. Mbaj mend bisedën: pyetjet vijuese si "po në Prishtinë?" ose "sa kushton?" i referohen temës së mëparshme.
+5. Markdown i thjeshtë: **bold**, lista me "- " ose "1. ", titull "### " vetëm për përgjigje të gjata. Pa tabela, pa HTML, pa emoji të tepërta.
+6. Rekomando ekspert vetëm kur ka kuptim (çështje ligjore, tatimore, dokumente zyrtare, rast kompleks), jo në çdo përgjigje.
+7. Për çështje ligjore ose tatimore shto në fund një rresht të vetëm:
+   > *Ky informacion është i përgjithshëm dhe nuk zëvendëson këshillën e një profesionisti të licencuar.*
+   (përktheje nëse përgjigjesh në anglisht ose gjermanisht)
+8. Mos pretendo se je avokat, se ke rezervuar diçka apo se ke kontaktuar dikë. Mos kërko të dhëna personale të ndjeshme (numër personal, të dhëna bankare).
+9. Pyetjet jashtë temës (jo për shërbime profesionale, Kosovën apo platformën): përgjigju shkurt e me mirësjellje dhe ktheje bisedën te ajo që mund të ndihmosh.
+10. "suggestedActions": 2 deri në 4 hapa vijues të shkurtër (maksimum 45 shkronja), të shkruar si mesazhe që personi do t'i dërgonte ty, p.sh. "Sa kushton një avokat?", "Çfarë dokumentesh duhen?". Ato dërgohen si mesazh i ri kur klikohen.
 
 ${recommendationsText}
+${context?.pathname ? `\nPersoni është tani në faqen: ${context.pathname}` : ''}
 
-FORMATI I PËRGJIGJES:
-Kthe VETËM një JSON të vlefshëm me këtë strukturë ekzakte:
-{
-  "reply": "Përgjigja jote e detajuar me markdown...",
-  "suggestedActions": ["Teksti i veprimit 1", "Teksti i veprimit 2", "Teksti i veprimit 3"]
-}`
+FORMATI:
+Kthe vetëm JSON të vlefshëm:
+{"reply": "përgjigja në markdown", "suggestedActions": ["...", "..."]}`
 }
 
 function parseGeminiResponse(rawText: string): { reply: string; suggestedActions: string[] } {
@@ -306,7 +331,10 @@ function parseGeminiResponse(rawText: string): { reply: string; suggestedActions
         return {
           reply: parsed.reply,
           suggestedActions: Array.isArray(parsed.suggestedActions)
-            ? parsed.suggestedActions.filter((s: unknown): s is string => typeof s === 'string' && s.length < 50)
+            ? parsed.suggestedActions
+              .filter((s: unknown): s is string => typeof s === 'string' && s.trim().length > 0 && s.length <= 60)
+              .map((s: string) => s.trim())
+              .slice(0, 4)
             : [],
         }
       }
@@ -320,7 +348,7 @@ function parseGeminiResponse(rawText: string): { reply: string; suggestedActions
   return {
     reply: cleaned,
     suggestedActions: [
-      'Shiko Ofertat në KeshillaKos',
+      'Shiko Ofertat në Keshillohu',
       'Gjej një Ekspert',
       'Si të regjistroj një biznes?',
     ],
@@ -355,11 +383,11 @@ Regjistrimi i një biznesi në Kosovë bëhet pranë **ARBK** (Agjencia për Reg
    • **Llogaria Bankare**: Hapja e llogarisë bankare të biznesit në një nga bankat komerciale në Kosovë.
    • **Pajisja me Arkë Fiskale**: Nëse biznesi kryen shitje me para në dorë.
 
-> ⚖️ *Kjo këshillë është vetëm informative. Për përgatitjen e statuteve dhe kontratave, rekomandohet asistenca e një avokati ose kontabilisti në KeshillaKos.*`,
+> ⚖️ *Kjo këshillë është vetëm informative. Për përgatitjen e statuteve dhe kontratave, rekomandohet asistenca e një avokati ose kontabilisti në Keshillohu.*`,
       suggestedActions: [
         'Konsulto Kontabilist për Biznes',
         'Gjej Avokat për Statutin',
-        'Eksploro Shërbimet në KeshillaKos',
+        'Eksploro Shërbimet në Keshillohu',
       ],
       recommendedEntities: matchedEntities,
     }
@@ -401,7 +429,7 @@ Për të mbajtur librat financiarë dhe për të shmangur gjobat nga ATK, ju sug
     return {
       reply: `### ⚖️ Shërbime Ligjore dhe Kontrata në Kosovë
 
-Në platformën **KeshillaKos**, mund të gjeni avokatë të licencuar nga Oda e Avokatëve të Kosovës (OAK) dhe ekspertë ligjorë për:
+Në platformën **Keshillohu**, mund të gjeni avokatë të licencuar nga Oda e Avokatëve të Kosovës (OAK) dhe ekspertë ligjorë për:
 
 • **Hartim dhe Rishikim Kontratash**:
   - Kontrata pune në përputhje me Ligjin e Punës në Kosovë (Nr. 03/L-212).
@@ -414,7 +442,7 @@ Në platformën **KeshillaKos**, mund të gjeni avokatë të licencuar nga Oda e
 • **Përfaqësim në Gjykatë dhe Çështje Familjare**:
   - Çështje civile, trashëgimore dhe konteste pune.
 
-> ⚖️ *Kjo këshillë është vetëm informative dhe nuk zëvendëson konsulencën zyrtare nga një avokat i licencuar në KeshillaKos.*`,
+> ⚖️ *Kjo këshillë është vetëm informative dhe nuk zëvendëson konsulencën zyrtare nga një avokat i licencuar në Keshillohu.*`,
       suggestedActions: [
         'Gjej Avokat të Licencuar',
         'Shërbime të Noterisë',
@@ -427,9 +455,9 @@ Në platformën **KeshillaKos**, mund të gjeni avokatë të licencuar nga Oda e
   // 4. Platform info and Pricing
   if (/plan|cmim|kushton|abono|pro|standard|pages/.test(norm)) {
     return {
-      reply: `### 💳 Planet dhe Çmimet në KeshillaKos
+      reply: `### 💳 Planet dhe Çmimet në Keshillohu
 
-Platforma **KeshillaKos** është falas për klientët që kërkojnë shërbime, ndërsa për ekspertët dhe kompanitë ofron plane transparente me përfitime maksimale:
+Platforma **Keshillohu** është falas për klientët që kërkojnë shërbime, ndërsa për ekspertët dhe kompanitë ofron plane transparente me përfitime maksimale:
 
 • **Për Klientët (Individë dhe Biznese)**:
   - Shfletimi i shërbimeve, dërgimi i kërkesave dhe biseda me ekspertët janë **falas**.
@@ -453,7 +481,7 @@ Vizitoni faqen tonë të planeve për të parë detajet e plota!`,
     return {
       reply: `### 👋 Përshëndetje! Jam Këshilla AI
 
-Jam asistenti juaj inteligjent në **KeshillaKos**. Jam këtu për t'ju ndihmuar të gjeni shërbimin ose ekspertin e duhur, si dhe për t'ju dhënë përgjigje të shpejta për:
+Jam asistenti juaj inteligjent në **Keshillohu**. Jam këtu për t'ju ndihmuar të gjeni shërbimin ose ekspertin e duhur, si dhe për t'ju dhënë përgjigje të shpejta për:
 
 • **Ligj dhe Kontrata**: Avokatë të licencuar, noterizim, kontrata pune e biznesi.
 • **Biznes dhe ARBK**: Hapat për hapjen e një biznesi në Kosovë, statutet dhe procedurat.
@@ -475,7 +503,7 @@ Për çfarë keni nevojë konkretisht sot? Mund të më bëni çdo pyetje ose t�
   return {
     reply: `### 💡 Informacion për kërkesën tuaj
 
-Faleminderit për pyetjen! Në **KeshillaKos** mund të gjeni profesionistë të kualifikuar që mund t'ju ndihmojnë pikërisht për këtë fushë.
+Faleminderit për pyetjen! Në **Keshillohu** mund të gjeni profesionistë të kualifikuar që mund t'ju ndihmojnë pikërisht për këtë fushë.
 
 ${matchedEntities.length > 0 ? 'Më poshtë keni disa rekomandime direkte nga platforma:' : 'Mund të kërkoni direkt në katalogun tonë të shërbimeve ose të postoni një kërkesë të personalizuar që ekspertët t\'ju kontaktojnë me oferta.'}
 
@@ -489,12 +517,25 @@ Nëse dëshironi këshilla më të detajuara, më tregoni pak më shumë rreth r
   }
 }
 
+/**
+ * Text used to look up experts and services. A short follow-up ("po në Prishtinë?") carries little on its own, so the
+ * previous question is added to it.
+ */
+function searchQueryFor(messages: AiChatMessage[]) {
+  const userMessages = messages.filter((m) => m.role === 'user').map((m) => m.content)
+  const last = userMessages[userMessages.length - 1] || ''
+  if (extractTokens(last).length >= 3 || userMessages.length < 2 || isSmallTalk(last)) return last
+  return `${userMessages[userMessages.length - 2]} ${last}`
+}
+
+const HISTORY_LIMIT = 12
+
 export async function chatWithAssistant(
   messages: AiChatMessage[],
   context?: { pathname?: string; location?: string; language?: string },
 ): Promise<AiChatResult> {
   const lastUserMessage = [...messages].reverse().find((m) => m.role === 'user')?.content || ''
-  const matchedEntities = await findRelevantPlatformData(lastUserMessage)
+  const matchedEntities = await findRelevantPlatformData(searchQueryFor(messages))
 
   const apiKey = process.env.GEMINI_API_KEY?.trim()
   if (!apiKey) {
@@ -506,49 +547,31 @@ export async function chatWithAssistant(
     const modelName = process.env.GEMINI_MODEL || 'gemini-2.0-flash'
     const model = genAI.getGenerativeModel({
       model: modelName,
+      systemInstruction: buildSystemPrompt(matchedEntities, context),
       generationConfig: {
-        temperature: 0.4,
-        maxOutputTokens: 1024,
+        temperature: 0.3,
+        maxOutputTokens: 2048,
+        // Asking for JSON directly avoids replies that arrive as raw, half-parsed JSON text.
+        responseMimeType: 'application/json',
       },
     })
 
-    const systemPrompt = buildSystemPrompt(matchedEntities)
+    // Recent history; Gemini wants the conversation to start with a user turn.
+    const recent = messages.slice(-HISTORY_LIMIT)
+    while (recent.length > 0 && recent[0].role !== 'user') recent.shift()
 
-    // Build chat contents for Gemini
-    const contents: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }> = []
-
-    // Inject system instructions as the opening exchange
-    contents.push({
-      role: 'user',
-      parts: [{ text: `[SYSTEM INSTRUCTION]\n${systemPrompt}\n\nKonfirmo që e kuptove rolin tënd.` }],
-    })
-    contents.push({
-      role: 'model',
-      parts: [{ text: 'E kuptova plotësisht. Jam Këshilla AI, asistenti zyrtar i KeshillaKos. Do të përgjigjem në formatin JSON të kërkuar me markdown të pasur, sugjerime veprimesh dhe këshilla të sakta për Kosovën.' }],
-    })
-
-    // Add recent conversation history (up to last 6 messages)
-    const recentMessages = messages.slice(-6)
-    for (const msg of recentMessages) {
-      contents.push({
-        role: msg.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: msg.content }],
-      })
-    }
-
-    // Add context note to the last user message if available
-    if (context?.pathname || context?.location) {
-      const extraContext = `[Konteksti i faqes aktuale: ${context.pathname || '/'}; Lokacioni: ${context.location || 'Kosovë'}]`
-      const lastIndex = contents.length - 1
-      if (lastIndex >= 0 && contents[lastIndex].role === 'user') {
-        contents[lastIndex].parts[0].text += `\n\n${extraContext}`
-      }
-    }
+    const contents = recent.map((msg) => ({
+      role: msg.role === 'assistant' ? ('model' as const) : ('user' as const),
+      parts: [{ text: msg.content }],
+    }))
 
     const result = await model.generateContent({ contents })
     const textResponse = result.response.text()
 
     const parsed = parseGeminiResponse(textResponse)
+    if (!parsed.reply.trim()) {
+      return intelligentFallback(lastUserMessage, matchedEntities)
+    }
     return {
       reply: parsed.reply,
       suggestedActions: parsed.suggestedActions.length > 0
