@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, type FormEvent, type KeyboardEvent, type ChangeEvent } from 'react'
-import { useLocation, Link } from 'react-router-dom'
+import { useLocation, useNavigate, Link } from 'react-router-dom'
 import {
   X,
   Maximize2,
@@ -74,6 +74,9 @@ const STARTER_TOPICS: StarterTopic[] = [
 
 const STORAGE_KEY = 'kk_ai_chat_session'
 
+/** How many recent messages are sent with each question. */
+const HISTORY_LIMIT = 12
+
 const ERROR_ACTION_KEYS = ['notifications.retry', 'home.seeOffers', 'ai.chat.homePage']
 
 /** Unique id plus creation time; the time is formatted at render in the active language. */
@@ -121,6 +124,7 @@ function useFooterInView(pathname: string) {
 export default function AiChatWidget() {
   const { t, i18n } = useTranslation()
   const location = useLocation()
+  const navigate = useNavigate()
   const isDedicatedAiPage = routeKeyOf(location.pathname) === 'aiAssistant'
   const { count: compareCount } = useCompareLawyers()
   const hasCompareDock =
@@ -211,7 +215,7 @@ export default function AiChatWidget() {
     }
   }
 
-  async function handleSendMessage(textToSend?: string) {
+  async function handleSendMessage(textToSend?: string, base: ChatMessageItem[] = messages) {
     const text = (textToSend ?? inputValue).trim()
     if (!text || loading) return
 
@@ -229,12 +233,13 @@ export default function AiChatWidget() {
       content: text,
     }
 
-    const updatedMessages = [...messages, userMessage]
+    const updatedMessages = [...base, userMessage]
     setMessages(updatedMessages)
     setLoading(true)
 
     try {
-      const payload: AiChatMessage[] = updatedMessages.map((m) => ({
+      // Error bubbles are UI only; the assistant never sees them. Recent turns are enough context.
+      const payload: AiChatMessage[] = updatedMessages.filter((m) => !m.errorKey).slice(-HISTORY_LIMIT).map((m) => ({
         role: m.role,
         content: messageText(m),
       }))
@@ -265,6 +270,25 @@ export default function AiChatWidget() {
     } finally {
       setLoading(false)
     }
+  }
+
+  /** Suggested action clicked. Error bubbles carry real actions (retry, open a page), not follow-up questions. */
+  function handleAction(msg: ChatMessageItem, index: number, label: string) {
+    const key = msg.suggestedActionKeys?.[index]
+    if (key === 'notifications.retry') {
+      const at = messages.findIndex((m) => m.id === msg.id)
+      const before = at === -1 ? messages : messages.slice(0, at)
+      const lastUserIndex = before.map((m) => m.role).lastIndexOf('user')
+      if (lastUserIndex === -1) return
+      void handleSendMessage(before[lastUserIndex].content, before.slice(0, lastUserIndex))
+      return
+    }
+    if (key === 'home.seeOffers' || key === 'ai.chat.homePage') {
+      setIsOpen(false)
+      navigate(routePath(key === 'home.seeOffers' ? 'services' : 'home'))
+      return
+    }
+    void handleSendMessage(label)
   }
 
   function handleKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
@@ -545,7 +569,7 @@ export default function AiChatWidget() {
                         key={idx}
                         type="button"
                         className="kk-ai-action-btn"
-                        onClick={() => handleSendMessage(action)}
+                        onClick={() => handleAction(msg, idx, action)}
                       >
                         <ArrowUpRight size={11} className="kk-ai-action-sparkle" />
                         <span>{action}</span>

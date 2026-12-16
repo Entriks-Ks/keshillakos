@@ -2024,3 +2024,8 @@ header.kh-header.is-menu-open {
   padding: 0 16px;
   font-size: 14.5px;
 }
+
+/* Language flags on the dark footer: a light ring instead of a dark one. */
+.khf .kk-lang-flag {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 20%);
+}

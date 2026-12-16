@@ -1,0 +1,139 @@
+/* Dashboard background: a soft band at the top whose colour follows the time of day. */
+.dash-main.has-company-backdrop {
+  position: relative;
+  isolation: isolate;
+}
+
+.kh-company-backdrop {
+  /* Each part of the day sets these four. */
+  --cb-tint: #1F4FD1;
+  --cb-tint-2: #1F4FD1;
+  --cb-dot: rgba(31, 79, 209, 0.22);
+  --cb-orb: rgba(79, 116, 240, 0.35);
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 360px;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+}
+
+/* The band itself: two tints blended left to right, with the dot grid on top. */
+.kh-cb-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(var(--cb-dot) 1.1px, transparent 1.4px) 0 0 / 22px 22px,
+    linear-gradient(100deg,
+      color-mix(in srgb, var(--cb-tint) 9%, var(--background, #F7F8FB)) 0%,
+      color-mix(in srgb, var(--cb-tint-2) 12%, var(--background, #F7F8FB)) 100%);
+}
+
+/* Sun or moon: one soft disc in the top-right corner. */
+.kh-cb-orb {
+  position: absolute;
+  top: -120px;
+  right: 6%;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--cb-orb) 0%, transparent 68%);
+}
+
+/* Morning: warm sunrise low on the horizon. */
+.kh-company-backdrop[data-period='morning'] {
+  --cb-tint: #FF8A5C;
+  --cb-tint-2: #4F74F0;
+  --cb-dot: rgba(214, 104, 60, 0.22);
+  --cb-orb: rgba(255, 170, 110, 0.55);
+}
+
+.kh-company-backdrop[data-period='morning'] .kh-cb-orb {
+  top: -60px;
+}
+
+/* Day: clear blue. */
+.kh-company-backdrop[data-period='day'] {
+  --cb-tint: #4F74F0;
+  --cb-tint-2: #1F4FD1;
+  --cb-dot: rgba(31, 79, 209, 0.22);
+  --cb-orb: rgba(255, 214, 120, 0.45);
+}
+
+/* Evening: dusk from orange to violet. */
+.kh-company-backdrop[data-period='evening'] {
+  --cb-tint: #FF6B3D;
+  --cb-tint-2: #7C5CD6;
+  --cb-dot: rgba(124, 92, 214, 0.24);
+  --cb-orb: rgba(255, 120, 80, 0.45);
+}
+
+.kh-company-backdrop[data-period='evening'] .kh-cb-orb {
+  top: -40px;
+  right: 14%;
+}
+
+/* Night: deep indigo, a pale moon and the dots read as stars. */
+.kh-company-backdrop[data-period='night'] {
+  --cb-tint: #3B3F9E;
+  --cb-tint-2: #1E2A6B;
+  --cb-dot: rgba(59, 63, 158, 0.3);
+  --cb-orb: rgba(200, 210, 255, 0.5);
+}
+
+.kh-company-backdrop[data-period='night'] .kh-cb-sky {
+  background:
+    radial-gradient(var(--cb-dot) 1.1px, transparent 1.4px) 0 0 / 22px 22px,
+    radial-gradient(rgba(59, 63, 158, 0.35) 1.4px, transparent 1.8px) 11px 7px / 66px 54px,
+    linear-gradient(100deg,
+      color-mix(in srgb, var(--cb-tint) 13%, var(--background, #F7F8FB)) 0%,
+      color-mix(in srgb, var(--cb-tint-2) 16%, var(--background, #F7F8FB)) 100%);
+}
+
+.kh-company-backdrop[data-period='night'] .kh-cb-orb {
+  width: 180px;
+  height: 180px;
+  top: -40px;
+  right: 10%;
+}
+
+/* Dark theme: the same idea, lighter tints on the dark ground. */
+[data-theme='dark'] .kh-company-backdrop {
+  --cb-dot: rgba(142, 166, 255, 0.16);
+}
+
+[data-theme='dark'] .kh-company-backdrop[data-period='morning'] { --cb-orb: rgba(255, 150, 100, 0.22); }
+[data-theme='dark'] .kh-company-backdrop[data-period='day'] { --cb-orb: rgba(142, 166, 255, 0.22); }
+[data-theme='dark'] .kh-company-backdrop[data-period='evening'] { --cb-orb: rgba(255, 110, 80, 0.22); }
+[data-theme='dark'] .kh-company-backdrop[data-period='night'] { --cb-orb: rgba(210, 220, 255, 0.2); --cb-dot: rgba(210, 220, 255, 0.18); }
+
+[data-theme='dark'] .kh-company-backdrop[data-period='night'] .kh-cb-sky {
+  background:
+    radial-gradient(var(--cb-dot) 1.1px, transparent 1.4px) 0 0 / 22px 22px,
+    radial-gradient(rgba(230, 236, 255, 0.32) 1.3px, transparent 1.7px) 11px 7px / 66px 54px,
+    linear-gradient(100deg,
+      color-mix(in srgb, var(--cb-tint) 18%, var(--background, #0B1020)) 0%,
+      color-mix(in srgb, var(--cb-tint-2) 22%, var(--background, #0B1020)) 100%);
+}
+
+@media (max-width: 760px) {
+  .kh-company-backdrop {
+    height: 280px;
+  }
+
+  .kh-cb-orb {
+    width: 200px;
+    height: 200px;
+    right: -30px;
+  }
+}
+
+@media print {
+  .kh-company-backdrop {
+    display: none;
+  }
+}

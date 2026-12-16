@@ -249,6 +249,40 @@ html {
   color: #fff;
 }
 
+/* Language flags (LanguageSwitcher). A thin ring keeps white parts of a flag visible on white. */
+.kk-lang-flag {
+  display: inline-block;
+  flex: none;
+  width: 18px;
+  height: 13.5px;
+  border-radius: 2px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 12%);
+  vertical-align: -2px;
+}
+
+[data-theme='dark'] .kk-lang-flag {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 18%);
+}
+
+.kk-lang button,
+.kh-lang button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.kh-lang-menu .kk-lang-flag {
+  width: 20px;
+  height: 15px;
+}
+
+.kk-lang-flag.kh-lang-item-flag {
+  width: 24px;
+  height: 18px;
+  border-radius: 3px;
+}
+
 .kk-theme-toggle {
   display: inline-grid;
   place-items: center;

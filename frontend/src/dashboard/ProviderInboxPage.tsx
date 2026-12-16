@@ -3,7 +3,7 @@ import KeshillaPagination from '../components/KeshillaPagination'
 import { usePagination } from '../hooks/usePagination'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { dateLocale } from '../i18n'
+import i18n, { dateLocale } from '../i18n'
 import { Link, useLocation } from 'react-router-dom'
 import {
   Alert,
@@ -18,9 +18,9 @@ import {
   TextField,
   toast,
 } from '@heroui/react'
-import { Briefcase, CalendarDays, Inbox, Mail, MapPin, MessageCircle, MessageSquareText, Phone } from 'lucide-react'
+import { Briefcase, CalendarDays, CheckCircle2, Hourglass, Inbox, Mail, MapPin, MessageCircle, MessageSquareText, Phone } from 'lucide-react'
 import { fetchRequestInbox, updateRequestStatus, type RequestStatus, type ServiceRequestItem } from '../api/requests'
-import ProfileAvatar from '../components/ProfileAvatar'
+import LawyerAvatar from '../components/LawyerAvatar'
 import StartChatButton from '../components/StartChatButton'
 import { getErrorMessage } from '../utils/errors'
 import { formatAmount, formatWhen, REQUEST_STATUS, type ChipColor } from './requestDisplay'
@@ -68,6 +68,31 @@ function rank(status: RequestStatus) {
   return 3
 }
 
+/** "3 hours ago" in the interface language, falling back to the date for anything older than a week. */
+function relativeTime(iso: string, now: number) {
+  const then = new Date(iso).getTime()
+  if (Number.isNaN(then)) return ''
+  const minutes = Math.round((then - now) / 60000)
+  // Many browsers ship no Albanian data for relative times, so Albanian is spelled out here.
+  if ((i18n.language || 'sq').startsWith('sq')) {
+    const ago = Math.max(0, -minutes)
+    if (ago < 1) return 'tani'
+    if (ago < 60) return ago === 1 ? 'para 1 minute' : `para ${ago} minutash`
+    const h = Math.round(ago / 60)
+    if (h < 24) return h === 1 ? 'para 1 ore' : `para ${h} orësh`
+    const d = Math.round(h / 24)
+    if (d < 7) return d === 1 ? 'dje' : `para ${d} ditësh`
+    return formatWhen(iso)
+  }
+  const rtf = new Intl.RelativeTimeFormat(i18n.language, { numeric: 'auto' })
+  if (Math.abs(minutes) < 60) return rtf.format(minutes, 'minute')
+  const hours = Math.round(minutes / 60)
+  if (Math.abs(hours) < 24) return rtf.format(hours, 'hour')
+  const days = Math.round(hours / 24)
+  if (Math.abs(days) < 7) return rtf.format(days, 'day')
+  return formatWhen(iso)
+}
+
 function formatAppointment(startAt?: string, endAt?: string) {
   if (!startAt || !endAt) return null
   const start = new Date(startAt)
@@ -93,18 +118,23 @@ function Stats({ requests, now }: { requests: ServiceRequestItem[]; now: number 
     .sort((a, b) => new Date(a.requestedStartAt!).getTime() - new Date(b.requestedStartAt!).getTime())
 
   const stats = [
-    { label: t('req.waiting'), value: awaiting, highlight: awaiting > 0 },
-    { label: t('req.accepted'), value: accepted },
-    { label: t('req.appointments'), value: collectionSummary(requests).upcoming ?? upcoming.length },
+    { key: 'waiting', icon: Hourglass, label: t('req.waiting'), value: awaiting, highlight: awaiting > 0 },
+    { key: 'accepted', icon: CheckCircle2, label: t('req.accepted'), value: accepted, highlight: false },
+    { key: 'appointments', icon: CalendarDays, label: t('req.appointments'), value: collectionSummary(requests).upcoming ?? upcoming.length, highlight: false },
   ]
 
   return (
     <Card className="uo-card">
       <ul className="ur-stats" aria-label={t('req.summary')}>
         {stats.map((stat) => (
-          <li key={stat.label} className="ur-stat">
-            <span className="ur-stat-label">{stat.label}</span>
-            <strong className={`ur-stat-value${stat.highlight ? ' is-highlight' : ''}`}>{stat.value}</strong>
+          <li key={stat.key} className={`ur-stat ri-stat is-${stat.key}${stat.highlight ? ' is-live' : ''}`}>
+            <span className="ri-stat-icon" aria-hidden>
+              <stat.icon size={18} />
+            </span>
+            <span className="ri-stat-copy">
+              <span className="ur-stat-label">{stat.label}</span>
+              <strong className={`ur-stat-value${stat.highlight ? ' is-highlight' : ''}`}>{stat.value}</strong>
+            </span>
           </li>
         ))}
       </ul>
@@ -148,8 +178,10 @@ function RequestRow({
   onNote,
   busy,
   onStatus,
+  now,
 }: {
   item: ServiceRequestItem
+  now: number
   note: string
   onNote: (value: string) => void
   busy: RequestStatus | null
@@ -192,28 +224,38 @@ function RequestRow({
 
   return (
     <li className={`ri-item is-${tone}`}>
-      <ProfileAvatar seed={item.seekerUid || client} size={40} alt="" className="ri-avatar" />
+      <LawyerAvatar name={client} seed={item.seekerUid || client} size={44} className="ri-avatar" />
 
       <div className="ri-head">
         <h3 className="ri-name" title={client}>
           {client}
         </h3>
         <p className="ri-meta">
-          <span className="ri-service">{item.serviceTitle || t('req.serviceRequest')}</span>
-          <time dateTime={item.createdAt}>
-            {t('req.received')} {formatWhen(item.createdAt)}
+          <span className="ri-service">
+            <Briefcase size={13} aria-hidden />
+            {item.serviceTitle || t('req.serviceRequest')}
+          </span>
+          <time dateTime={item.createdAt} title={formatWhen(item.createdAt)}>
+            {relativeTime(item.createdAt, now)}
           </time>
         </p>
       </div>
 
-      <Chip size="sm" variant="soft" color={status.color} className="ri-status">
-        <Chip.Label>{t(status.label)}</Chip.Label>
-      </Chip>
+      {waiting ? (
+        <span className="ri-status ri-badge-waiting">
+          <span className="ri-attention-dot" aria-hidden />
+          {t('req.needsAnswer')}
+        </span>
+      ) : (
+        <Chip size="sm" variant="soft" color={status.color} className="ri-status">
+          <Chip.Label>{t(status.label)}</Chip.Label>
+        </Chip>
+      )}
 
       <div className="ri-body">
         {need ? (
           <div className="ri-need-wrap">
-            <p ref={needRef} className={`ri-need${expanded ? '' : ' is-clamped'}`}>
+            <p ref={needRef} className={`ri-need ri-quote${expanded ? '' : ' is-clamped'}`}>
               {need}
             </p>
             {longNeed ? (
@@ -421,21 +463,41 @@ export function ProviderInboxPage() {
       ),
     [requests],
   )
+  // On "All", requests that still need an answer sit in their own group at the top.
+  const groups = useMemo(() => {
+    const waitingItems = sorted.filter((item) => isAwaiting(item.status))
+    const otherItems = sorted.filter((item) => !isAwaiting(item.status))
+    if (filter !== 'all' || waitingItems.length === 0 || otherItems.length === 0) {
+      return [{ id: 'all', title: t('req.all'), items: sorted }]
+    }
+    return [
+      { id: 'waiting', title: t('req.groupWaiting'), items: waitingItems },
+      { id: 'other', title: t('req.groupOther'), items: otherItems },
+    ]
+  }, [sorted, filter, t])
   const summary = collectionSummary(requests)
   // The summary covers every status, so tab counts stay the same whichever tab is open.
   const countFor = (statuses?: RequestStatus[]) =>
     statuses
       ? statuses.reduce((sum, status) => sum + (summary.statusCounts?.[status] ?? 0), 0)
       : summary.total ?? collectionTotal(requests)
+  const awaitingCount = countFor(AWAITING)
   const firstLoad = loading && !hasLoaded
   const inboxEmpty = hasLoaded && !loading && filter === 'all' && requests.length === 0
 
   return (
     <section className="uo ur ri">
-      <header className="uo-head">
+      <header className="uo-head ri-head-bar">
         <div className="uo-head-copy">
           <h1>{t('dash.received')}</h1>
+          <p className="ri-lead">{t('req.inboxLead')}</p>
         </div>
+        {awaitingCount > 0 ? (
+          <span className="ri-attention" role="status">
+            <span className="ri-attention-dot" aria-hidden />
+            {t('req.needsReply', { count: awaitingCount })}
+          </span>
+        ) : null}
       </header>
 
       {error && !hasLoaded ? (
@@ -495,18 +557,31 @@ export function ProviderInboxPage() {
                       </Button>
                     </div>
                   ) : (
-                    <ul className="ri-list" aria-busy={busy !== null}>
-                      {sorted.map((request) => (
-                        <RequestRow
-                          key={request.id}
-                          item={request}
-                          note={notes[request.id] || ''}
-                          onNote={(value) => setNotes((prev) => ({ ...prev, [request.id]: value }))}
-                          busy={busy?.id === request.id ? busy.status : null}
-                          onStatus={(status) => void setStatus(request.id, status)}
-                        />
+                    <div className="ri-groups" aria-busy={busy !== null}>
+                      {groups.map((group) => (
+                        <section key={group.id} className={`ri-group is-${group.id}`} aria-label={group.title}>
+                          {groups.length > 1 ? (
+                            <h2 className="ri-group-title">
+                              {group.title}
+                              <span className="ri-group-count">{group.items.length}</span>
+                            </h2>
+                          ) : null}
+                          <ul className="ri-list">
+                            {group.items.map((request) => (
+                              <RequestRow
+                                key={request.id}
+                                item={request}
+                                now={loadedAt}
+                                note={notes[request.id] || ''}
+                                onNote={(value) => setNotes((prev) => ({ ...prev, [request.id]: value }))}
+                                busy={busy?.id === request.id ? busy.status : null}
+                                onStatus={(status) => void setStatus(request.id, status)}
+                              />
+                            ))}
+                          </ul>
+                        </section>
                       ))}
-                    </ul>
+                    </div>
                   )}
                 </Tabs.Panel>
               ))}

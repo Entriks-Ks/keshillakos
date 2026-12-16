@@ -7,6 +7,7 @@ import type { DashboardContext } from '../api/auth'
 import { useAuth } from '../auth/AuthContext'
 import { getErrorMessage } from '../utils/errors'
 import { getDashboardPath, resolveActiveContext } from '../utils/dashboardPath'
+import CompanyBackdrop from '../components/CompanyBackdrop'
 import DashboardSidebar, { type ContextOption } from './DashboardSidebar'
 import DashboardTopBar from './DashboardTopBar'
 import { getDashboardNav, getMobilePrimaryNav } from './nav'
@@ -90,9 +91,16 @@ export default function DashboardShell() {
           onLogout={handleLogout}
         />
 
-        <main className="dash-main">
-          <Outlet />
-        </main>
+        {/* Every dashboard page gets the soft brand band at the top, except the full-height messages view. */}
+        {(() => {
+          const withBand = !/\/messages(\/|$)/.test(location.pathname)
+          return (
+            <main className={`dash-main${withBand ? ' has-company-backdrop' : ''}`}>
+              {withBand && <CompanyBackdrop />}
+              <Outlet />
+            </main>
+          )
+        })()}
       </div>
 
       <nav className="dash-bottom-nav" aria-label={t('dash.mobileNav')}>

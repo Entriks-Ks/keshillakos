@@ -1,0 +1,369 @@
+/* ==========================================================================
+   Dashboard plans (Dec 2026): a dark band with the current plan, profile
+   numbers and the trial offer; below it the three plan cards, Pro monthly
+   as the dark recommended card. Scoped to .pl-dash so the public /planet
+   page keeps its own look.
+   ========================================================================== */
+.pl-dash {
+  --pld-ink: #17202B;
+  --pld-cobalt: #8EA6FF;
+  --pld-signal: #FF6B3D;
+}
+
+.pld-lead {
+  max-width: 620px;
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+/* Band ------------------------------------------------------------------- */
+.pld-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 24px 40px;
+  padding: 26px 28px;
+  border-radius: 22px;
+  background-color: var(--pld-ink);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1.1px, transparent 1.3px);
+  background-size: 20px 20px;
+  color: #fff;
+}
+
+.pld-current {
+  display: flex;
+  flex: 0 1 300px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pld-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--pld-cobalt);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pld-plan {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.4vw, 2.6rem);
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  color: #fff;
+}
+
+.pld-band.is-pro .pld-plan svg {
+  color: #FFC861;
+}
+
+.pld-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pld-chips li {
+  padding: 4px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  color: #DCE1EA;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.pld-trial {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pld-signal);
+  color: #2A1006;
+  font: 800 14px var(--font-body, Inter, sans-serif);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 12px 26px -14px rgba(255, 107, 61, 0.9);
+}
+
+.pld-trial:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.pld-trial:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.pld-trial:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.pld-note {
+  margin: 4px 0 0;
+  color: #AEB6C3;
+  font-size: 13px;
+}
+
+.pld-stats-wrap {
+  display: flex;
+  flex: 1 1 420px;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pld-stats {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pld-stats li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.pld-stats li svg {
+  color: var(--pld-cobalt);
+}
+
+.pld-stats strong {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.pld-stats span {
+  color: #AEB6C3;
+  font-size: 13px;
+}
+
+.pld-stats-empty {
+  flex: 1 1 380px;
+  align-self: center;
+  max-width: 460px;
+  margin: 0;
+  padding: 16px 18px;
+  border: 1px dashed rgba(255, 255, 255, 0.22);
+  border-radius: 16px;
+  color: #C3C9D4;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* Plan cards ------------------------------------------------------------- */
+.pl-dash .pl-grid {
+  gap: 16px;
+}
+
+.pl-dash .pl-box {
+  padding: 28px 24px 24px;
+  border-radius: 22px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.pl-dash .pl-box:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 24px 44px -32px rgba(15, 23, 42, 0.5);
+}
+
+/* Pro monthly: the dark, recommended card */
+.pl-dash .pl-box.is-featured {
+  background-color: var(--pld-ink);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1.1px, transparent 1.3px);
+  background-size: 20px 20px;
+  color: #fff;
+}
+
+.pl-dash .pl-box.is-featured h3,
+.pl-dash .pl-box.is-featured .pl-price,
+.pl-dash .pl-box.is-featured li {
+  color: #fff;
+}
+
+.pl-dash .pl-box.is-featured .pl-price small {
+  color: #AEB6C3;
+}
+
+.pl-dash .pl-box.is-featured li svg {
+  background: rgba(142, 166, 255, 0.18);
+  color: var(--pld-cobalt);
+}
+
+.pl-dash .pl-ribbon {
+  background: var(--pld-signal);
+  color: #2A1006;
+  box-shadow: none;
+}
+
+.pl-dash .pl-save {
+  background: color-mix(in srgb, var(--pld-signal) 14%, var(--surface));
+  color: #B4421C;
+  box-shadow: none;
+}
+
+.pl-dash .pl-box h3 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.pl-dash .pl-box.is-featured h3 {
+  color: var(--pld-cobalt);
+}
+
+.pl-dash .pl-price {
+  font-size: clamp(2.4rem, 3.4vw, 3.1rem);
+}
+
+/* Checks inside small tinted circles */
+.pl-dash .pl-box li svg {
+  width: 20px;
+  height: 20px;
+  padding: 3px;
+  margin-top: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  color: var(--accent);
+}
+
+/* Buttons */
+.pl-dash .pl-box button {
+  min-height: 48px;
+  border-color: var(--heading);
+  background: var(--heading);
+  color: var(--surface);
+}
+
+.pl-dash .pl-box button:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.pl-dash .pl-box.is-featured button {
+  border-color: transparent;
+  background: var(--pld-signal);
+  color: #2A1006;
+}
+
+.pl-dash .pl-box.is-featured button:hover:not(:disabled) {
+  background: #fff;
+  color: var(--pld-ink);
+}
+
+/* The plan in use: cobalt ring and a quiet, checked button */
+.pl-dash .pl-box.is-current {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.pl-dash .pl-box.is-featured.is-current {
+  box-shadow: 0 0 0 2px var(--pld-signal);
+}
+
+.pl-dash .pl-box.is-current button:disabled {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  color: var(--accent);
+  opacity: 1;
+}
+
+.pl-dash .pl-box.is-featured.is-current button:disabled {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+/* Notices */
+.pl-dash .pl-test,
+.pl-dash .pl-expired,
+.pl-dash .pl-ok,
+.pl-dash .pl-error {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pl-dash .pl-test {
+  background: color-mix(in srgb, #F59E0B 14%, var(--surface));
+  color: #92400E;
+}
+
+.pl-dash .pl-ok {
+  background: color-mix(in srgb, #10B981 14%, var(--surface));
+  color: #047857;
+}
+
+.pl-dash .pl-expired,
+.pl-dash .pl-error {
+  background: color-mix(in srgb, #DC2626 10%, var(--surface));
+  color: #B42318;
+}
+
+[data-theme='dark'] .pl-dash {
+  --pld-ink: #0E1430;
+}
+
+@media (max-width: 900px) {
+  .pld-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .pld-band {
+    padding: 22px 18px;
+  }
+
+  .pld-stats strong {
+    font-size: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-dash .pl-box,
+  .pld-trial {
+    transition: none;
+  }
+
+  .pl-dash .pl-box:hover {
+    transform: none;
+  }
+}

@@ -8,7 +8,7 @@ import {
   type KeyboardEvent,
   type ChangeEvent,
 } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   User,
   ArrowUp,
@@ -63,6 +63,9 @@ interface ChatMessageItem {
 }
 
 const STORAGE_KEY = 'kk_ai_chat_session'
+
+/** How many recent messages are sent with each question. */
+const HISTORY_LIMIT = 12
 
 const ERROR_ACTION_KEYS = ['notifications.retry', 'home.seeOffers', 'ai.chat.homePage']
 
@@ -184,6 +187,7 @@ function TypewriterHint({ phrases }: { phrases: string[] }) {
 
 export default function AiChatPage() {
   const { t, i18n } = useTranslation()
+  const navigate = useNavigate()
   const typewriterHints = useMemo(() => TYPEWRITER_HINT_KEYS.map((key) => t(key)), [t])
   // A question typed on the homepage arrives as ?q= and pre-fills the input.
   const [inputValue, setInputValue] = useState(() =>
@@ -246,7 +250,7 @@ export default function AiChatPage() {
     }
   }
 
-  async function handleSendMessage(textToSend?: string) {
+  async function handleSendMessage(textToSend?: string, base: ChatMessageItem[] = messages) {
     const text = (textToSend ?? inputValue).trim()
     if (!text || loading) return
 
@@ -262,12 +266,13 @@ export default function AiChatPage() {
       content: text,
     }
 
-    const updated = [...messages, userMessage]
+    const updated = [...base, userMessage]
     setMessages(updated)
     setLoading(true)
 
     try {
-      const payload: AiChatMessage[] = updated.map((m) => ({
+      // Error bubbles are UI only; the assistant never sees them. Recent turns are enough context.
+      const payload: AiChatMessage[] = updated.filter((m) => !m.errorKey).slice(-HISTORY_LIMIT).map((m) => ({
         role: m.role,
         content: messageText(m),
       }))
@@ -298,6 +303,24 @@ export default function AiChatPage() {
     } finally {
       setLoading(false)
     }
+  }
+
+  /** Suggested action clicked. Error bubbles carry real actions (retry, open a page), not follow-up questions. */
+  function handleAction(msg: ChatMessageItem, index: number, label: string) {
+    const key = msg.suggestedActionKeys?.[index]
+    if (key === 'notifications.retry') {
+      const at = messages.findIndex((m) => m.id === msg.id)
+      const before = at === -1 ? messages : messages.slice(0, at)
+      const lastUserIndex = before.map((m) => m.role).lastIndexOf('user')
+      if (lastUserIndex === -1) return
+      void handleSendMessage(before[lastUserIndex].content, before.slice(0, lastUserIndex))
+      return
+    }
+    if (key === 'home.seeOffers' || key === 'ai.chat.homePage') {
+      navigate(routePath(key === 'home.seeOffers' ? 'services' : 'home'))
+      return
+    }
+    void handleSendMessage(label)
   }
 
   function handleKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
@@ -648,7 +671,7 @@ export default function AiChatPage() {
                               key={idx}
                               type="button"
                               className="kk-ai-action-btn"
-                              onClick={() => handleSendMessage(action)}
+                              onClick={() => handleAction(msg, idx, action)}
                             >
                               <ArrowUpRight size={12} className="kk-ai-action-sparkle" aria-hidden />
                               <span>{action}</span>
