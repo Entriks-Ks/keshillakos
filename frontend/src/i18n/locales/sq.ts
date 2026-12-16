@@ -3431,7 +3431,13 @@ const sq = {
       "diaMapLabel": "Harta e Kosovës: profesionistë nga qytetet kryesore, të arritshëm online",
       "diaHome": "Online",
       "ctaAiKicker": "Asistenti AI",
-      "ctaProKicker": "Për profesionistët"
+      "ctaProKicker": "Për profesionistët",
+      "lawyersKicker": "Avokatë në Keshillohu",
+      "lawyersTitle": "Avokatë nga e gjithë Kosova.",
+      "lawyersLead": "{{total}} avokatë me profil, komunë dhe licencë, nga regjistri i Odës së Avokatëve të Kosovës.",
+      "lawyersLeadNoCount": "Avokatë me profil, komunë dhe licencë, nga regjistri i Odës së Avokatëve të Kosovës.",
+      "lawyersAll": "Shiko të gjithë avokatët",
+      "lawyersCompare": "Krahaso avokatët"
     }
   },
 }
