@@ -4,10 +4,10 @@ import { Link } from 'react-router-dom'
 import { routePath } from '../routes/routeMap'
 import { Award, Building2, Check, MapPin, Scale, Video } from 'lucide-react'
 import type { DirectoryExpert, MarketplaceProvider } from '../api/providerProfiles'
-import { useCompareLawyers } from '../hooks/useCompareLawyers'
+import { directoryCompareUid, useCompareLawyers } from '../hooks/useCompareLawyers'
 import { humanLabels } from '../utils/displayLabels'
 import { providerPath } from '../utils/publicPaths'
-import ProfileAvatar from './ProfileAvatar'
+import LawyerAvatar from './LawyerAvatar'
 import ProviderCardActions from './ProviderCardActions'
 import { CardMeta, CardShell, CardTitle, ProviderDescription, ProviderTags, RatingMeta } from './ProviderCardParts'
 import { isProviderVerified } from './providerCardUtils'
@@ -18,16 +18,42 @@ type Props = {
 
 export function DirectoryExpertCard({ expert }: { expert: DirectoryExpert }) {
   const { t } = useTranslation()
+  const { isLawyerSelected, toggleLawyer } = useCompareLawyers()
+  const compareUid = directoryCompareUid(expert.id)
+  const compared = isLawyerSelected(compareUid)
   const profilePath = routePath('lawyer', { params: { slug: expert.id } })
   const location = expert.municipality === expert.region ? expert.municipality : `${expert.municipality} · ${expert.region}`
   return (
     <CardShell
       href={profilePath}
       label={expert.fullName}
-      media={<ProfileAvatar seed={expert.id} size="fill" />}
+      media={<LawyerAvatar name={expert.fullName} seed={expert.id} />}
       footer={<Link className="pc-read-more" to={profilePath}>{t('lawyerDirectory.profile')}</Link>}
     >
-      <CardTitle to={profilePath}>{expert.fullName}</CardTitle>
+      <CardTitle
+        to={profilePath}
+        action={(
+          <button
+            type="button"
+            className={`pc-compare-toggle${compared ? ' is-selected' : ''}`}
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              toggleLawyer(compareUid, {
+                name: expert.fullName,
+                title: t(`lawyerDirectory.professions.${expert.profession ?? 'lawyer'}`),
+              })
+            }}
+            aria-pressed={compared}
+            title={compared ? t('cards.compareRemove') : t('cards.compareAdd')}
+          >
+            {compared ? <Check size={12} aria-hidden /> : <Scale size={12} aria-hidden />}
+            <span>{compared ? t('cards.compared') : t('cards.compare')}</span>
+          </button>
+        )}
+      >
+        {expert.fullName}
+      </CardTitle>
       <p className="pc-subtitle">
         {t(`lawyerDirectory.professions.${expert.profession ?? 'lawyer'}`)} · {t(expert.source === 'arbk' ? 'lawyerDirectory.listedArbk' : 'lawyerDirectory.listed')}
       </p>
@@ -67,7 +93,7 @@ export default function ExpertCard({ provider }: Props) {
       href={profilePath}
       label={t('cards.viewProfileNamed', { name: provider.name })}
       mediaKind="person"
-      media={<ProfileAvatar src={provider.photoUrl} seed={provider.uid} size="fill" />}
+      media={<LawyerAvatar name={provider.name} seed={provider.uid} photo={provider.photoUrl} />}
       footer={<ProviderCardActions provider={provider} profilePath={profilePath} need={provider.title || provider.name} />}
     >
       <CardTitle

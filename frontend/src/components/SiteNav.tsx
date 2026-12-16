@@ -12,6 +12,7 @@ import {
   LogOut,
   Menu,
   MessageCircle,
+  Scale,
   Settings,
   UserRound,
   Users,
@@ -160,16 +161,7 @@ export default function SiteNav() {
     { key: 'how', to: routePath('howItWorks'), label: t('kh.nav.how'), current: routeKey === 'howItWorks' },
     { key: 'providers', to: routePath('plans'), label: t('kh.nav.forProviders'), current: routeKey === 'plans' },
   ]
-  const communityActive = routeKey === 'community' || routeKey === 'guides' || routeKey === 'guideDetail'
-  if (compareCount > 0 || routeKey === 'compare') {
-    links.push({
-      key: 'compare',
-      to: routePath('compare'),
-      label: t('kh.nav.compare'),
-      current: routeKey === 'compare',
-      badge: compareCount,
-    })
-  }
+  const communityActive = routeKey === 'community' || routeKey === 'guides' || routeKey === 'guideDetail' || routeKey === 'compare'
 
   return (
     <header className={`kh-header${scrolled ? ' is-scrolled' : ''}${menuOpen ? ' is-menu-open' : ''}`}>
@@ -217,6 +209,23 @@ export default function SiteNav() {
                   <span className="kh-nav-menu-text">
                     <Label>{t('kh.nav.guides')}</Label>
                     <span className="kh-nav-menu-desc">{t('kh.nav.guidesDesc')}</span>
+                  </span>
+                </Dropdown.Item>
+                <Dropdown.Item
+                  id="compare"
+                  href={routePath('compare')}
+                  textValue={t('kh.nav.compareLawyers')}
+                  className={routeKey === 'compare' ? 'is-current' : undefined}
+                >
+                  <span className="kh-nav-menu-icon" aria-hidden>
+                    <Scale size={18} />
+                  </span>
+                  <span className="kh-nav-menu-text">
+                    <Label>
+                      {t('kh.nav.compareLawyers')}
+                      {compareCount > 0 ? <span className="kh-nav-badge">{compareCount}</span> : null}
+                    </Label>
+                    <span className="kh-nav-menu-desc">{t('kh.nav.compareDesc')}</span>
                   </span>
                 </Dropdown.Item>
               </Dropdown.Menu>
@@ -279,6 +288,12 @@ export default function SiteNav() {
               </li>
               <li>
                 <Link to={routePath('community')}>{t('nav.community')}</Link>
+              </li>
+              <li>
+                <Link to={routePath('compare')} aria-current={routeKey === 'compare' ? 'page' : undefined}>
+                  {t('kh.nav.compareLawyers')}
+                  {compareCount > 0 ? <span className="kh-nav-badge">{compareCount}</span> : null}
+                </Link>
               </li>
             </ul>
             <div className="kh-mobile-menu-foot">

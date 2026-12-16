@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowRight, Scale, X, Trash2, Plus } from 'lucide-react'
 import { toast } from '@heroui/react'
 import { MAX_COMPARE_LAWYERS, setCompareTranslator, useCompareLawyers } from '../hooks/useCompareLawyers'
-import ProfileAvatar from './ProfileAvatar'
+import LawyerAvatar from './LawyerAvatar'
 import { routeKeyOf, routePath } from '../routes/routeMap'
 import './CompareDock.css'
 
@@ -68,7 +68,7 @@ export default function CompareDock() {
             return (
               <div key={uid} className="kk-dock-chip" title={name}>
                 <div className="kk-dock-avatar">
-                  <ProfileAvatar src={meta?.photoUrl} seed={uid} size="sm" alt={name} />
+                  <LawyerAvatar name={name} seed={uid.replace(/^oak:/, '')} photo={meta?.photoUrl} size={28} />
                 </div>
                 <button
                   type="button"
