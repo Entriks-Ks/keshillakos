@@ -13,9 +13,12 @@ import {
   Globe,
   Grid2x2,
   HeartPulse,
+  MessageCircle,
+  Columns2,
   Scale,
   Search,
   ShieldCheck,
+  Sparkles,
   type LucideIcon,
 } from 'lucide-react'
 import { fetchCategories, type CatalogCategory } from '../api/catalog'
@@ -32,6 +35,8 @@ import { useSavedLocation } from '../hooks/useSavedLocation'
 import { PROFESSION_TAXONOMY, type ProfessionGroupItem } from '../data/taxonomy'
 import { localeOfPath, routePath, type Locale } from '../routes/routeMap'
 import { fetchMarketplaceCityCounts } from '../api/providerProfiles'
+import { KOSOVO_CITY_POINTS } from '../data/kosovoCityPoints'
+import { KOSOVO_REGIONS } from '../data/kosovoRegions'
 import type { HeroMapColors } from '../components/HeroKosovoMap'
 import './HomePage.css'
 
@@ -171,6 +176,15 @@ export default function HomePage() {
   const [reduceMotion] = useState(() => {
     try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch { return false }
   })
+
+  // The last word of the headline rotates through common matters (kh.home.titleWords).
+  const titleWords = t('kh.home.titleWords').split('|').map((word) => word.trim()).filter(Boolean)
+  const [wordIndex, setWordIndex] = useState(0)
+  useEffect(() => {
+    if (reduceMotion || titleWords.length < 2) return
+    const timer = window.setInterval(() => setWordIndex((index) => (index + 1) % titleWords.length), 2600)
+    return () => window.clearInterval(timer)
+  }, [reduceMotion, titleWords.length])
 
   const matching = searchMode === 'guided'
   const groups = PROFESSION_TAXONOMY
@@ -370,10 +384,31 @@ export default function HomePage() {
                 <ShieldCheck size={18} strokeWidth={1.6} aria-hidden />
                 {t('kh.home.kicker')}
               </p>
-              <h1 id="khm-hero-title" className="khm-h1">
-                {t('kh.home.title')}
+              <h1 id="khm-hero-title" className="khm-h1 khm-h1--rotate">
+                <span className="khm-sr">{t('kh.home.title')}</span>
+                <span aria-hidden>
+                  {t('kh.home.titleLead')}
+                  <br />
+                  {t('kh.home.titlePre')}{' '}
+                  <span className="khm-rotator">
+                    {titleWords.map((word, i) => (
+                      <span key={word} className={i === wordIndex % titleWords.length ? 'is-on' : undefined}>{word}</span>
+                    ))}
+                  </span>
+                </span>
               </h1>
               <p className="khm-intro">{t('kh.home.intro')}</p>
+
+              <div className="khm-modes" role="group" aria-label={t('kh.home.modesLabel')}>
+                <button type="button" className="khm-mode" aria-pressed={!matching} onClick={startBrowse}>
+                  <Search size={16} strokeWidth={2.2} aria-hidden />
+                  {t('kh.home.tabSearch')}
+                </button>
+                <button type="button" className="khm-mode" aria-pressed={matching} onClick={startGuided}>
+                  <Sparkles size={16} strokeWidth={2} aria-hidden />
+                  {t('kh.home.tabAi')}
+                </button>
+              </div>
 
               {!matching && (
                 <>
@@ -729,7 +764,7 @@ export default function HomePage() {
                 const shown = group.professions.slice(0, 3)
                 const rest = group.professions.length - shown.length
                 return (
-                  <li key={group.id} className={`khm-cat${isMore ? ' khm-cat--more' : ''}`}>
+                  <li key={group.id} className={`khm-cat${isMore ? ' khm-cat--more' : ''}${i === 0 ? ' khm-cat--feature' : ''}`}>
                     <div className="khm-cat-media">
                       {photo && !isMore && (
                         <img src={photo} alt="" width={480} height={270} loading="lazy" decoding="async" />
@@ -740,6 +775,7 @@ export default function HomePage() {
                       <span className="khm-cat-n" aria-hidden>
                         {String(i + 1).padStart(2, '0')}
                       </span>
+                      {i === 0 && <span className="khm-cat-badge">{t('kh.home.catPopular')}</span>}
                     </div>
                     <div className="khm-cat-body">
                       <h3 className="khm-cat-title">
@@ -774,6 +810,25 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* ============ 3b · DIASPORA ============ */}
+        <section className="kh-container khm-dia-wrap" aria-labelledby="khm-dia-title">
+          <div className="khm-dia">
+            <div className="khm-dia-copy">
+              <span className="khm-eyebrow khm-eyebrow--warm">{t('kh.home.diaKicker')}</span>
+              <h2 id="khm-dia-title" className="khm-h2">
+                {t('kh.home.diaTitle')}
+                <span>{t('kh.home.diaTitleAccent')}</span>
+              </h2>
+              <p>{t('kh.home.diaText')}</p>
+              <div className="khm-dia-actions">
+                <Link to={routePath('experts')} className="khm-pill khm-pill--light">{t('kh.home.diaBtn')}</Link>
+                <Link to={routePath('guides')} className="khm-pill khm-pill--ghost">{t('kh.home.diaGuides')}</Link>
+              </div>
+            </div>
+            <DiasporaArcs label={t('kh.home.diaMapLabel')} home={t('kh.home.diaHome')} />
+          </div>
+        </section>
+
         {/* ============ 4 · HOW IT WORKS ============ */}
         <section className="khm-dark" aria-labelledby="khm-how-title">
           <div className="kh-container khm-section">
@@ -792,8 +847,11 @@ export default function HomePage() {
             <ol className="khm-steps">
               {steps.map((s) => (
                 <li key={s.n}>
-                  <span className="khm-step-n" aria-hidden>
-                    {String(s.n).padStart(2, '0')}
+                  <span className="khm-step-top" aria-hidden>
+                    <span className="khm-step-n">{String(s.n).padStart(2, '0')}</span>
+                    <span className="khm-step-icon">
+                      {s.n === 1 ? <Search size={22} strokeWidth={2} /> : s.n === 2 ? <Columns2 size={22} strokeWidth={2} /> : <MessageCircle size={22} strokeWidth={2} />}
+                    </span>
                   </span>
                   <h3>{s.title}</h3>
                   <p>{s.text}</p>
@@ -811,7 +869,7 @@ export default function HomePage() {
           <div className="khm-trust-grid">
             {trust.map(({ icon: Icon, title, text }) => (
               <div key={title}>
-                <Icon size={26} strokeWidth={1.6} aria-hidden />
+                <span className="khm-trust-icon" aria-hidden><Icon size={22} strokeWidth={2} /></span>
                 <h3>{title}</h3>
                 <p>{text}</p>
               </div>
@@ -823,6 +881,7 @@ export default function HomePage() {
         <section className="kh-container khm-section khm-section--tight" aria-label={t('kh.home.ctaLabel')}>
           <div className="khm-cta-pair">
             <div className="khm-cta">
+              <span className="khm-eyebrow">{t('kh.home.ctaAiKicker')}</span>
               <h2>{t('kh.home.cta1Title')}</h2>
               <p>{t('kh.home.cta1Text')}</p>
               <form className="khm-ask" onSubmit={onAskSubmit}>
@@ -843,6 +902,7 @@ export default function HomePage() {
               </form>
             </div>
             <div className="khm-cta khm-cta--accent">
+              <span className="khm-eyebrow">{t('kh.home.ctaProKicker')}</span>
               <h2>{t('kh.home.cta2Title')}</h2>
               <p>{t('kh.home.cta2Text')}</p>
               <Link to={routePath('plans')} className="kh-btn kh-btn-light">
@@ -855,5 +915,51 @@ export default function HomePage() {
 
       <SiteFooter />
     </div>
+  )
+}
+
+/** Main cities linked to the online hub; the rest of the municipalities show as small points. */
+const ONLINE_HUB = { x: 300, y: 340 }
+const LINKED_CITIES: Array<{ slug: string; anchor: 'start' | 'middle' | 'end'; dx: number; dy: number }> = [
+  { slug: 'pristina', anchor: 'start', dx: 12, dy: -8 },
+  { slug: 'prizren', anchor: 'middle', dx: 0, dy: 26 },
+  { slug: 'peja', anchor: 'end', dx: -12, dy: 5 },
+  { slug: 'gjakova', anchor: 'end', dx: -12, dy: 5 },
+  { slug: 'ferizaj', anchor: 'start', dx: 12, dy: 5 },
+  { slug: 'gjilan', anchor: 'start', dx: 12, dy: 5 },
+  { slug: 'mitrovica', anchor: 'middle', dx: 0, dy: -16 },
+]
+
+/** Kosovo only: its seven regions, every municipality seat, and the main cities joined to an "online" hub. */
+function DiasporaArcs({ label, home }: { label: string; home: string }) {
+  const linked = LINKED_CITIES.flatMap((link) => {
+    const point = KOSOVO_CITY_POINTS.find((city) => city.slug === link.slug)
+    return point ? [{ ...link, point }] : []
+  })
+  return (
+    <svg className="khm-dia-map" viewBox="-40 20 692 600" role="img" aria-label={label}>
+      <g className="khm-dia-regions">
+        {KOSOVO_REGIONS.map((region) => <path key={region.id} d={region.path} />)}
+      </g>
+      <g className="khm-dia-dots">
+        {KOSOVO_CITY_POINTS.map((city) => <circle key={city.slug} cx={city.x} cy={city.y} r={3} />)}
+      </g>
+      <g className="khm-dia-arcs">
+        {linked.map(({ slug, point }) => {
+          const midX = (point.x + ONLINE_HUB.x) / 2
+          const midY = (point.y + ONLINE_HUB.y) / 2 - 40
+          return <path key={slug} d={`M${ONLINE_HUB.x} ${ONLINE_HUB.y} Q ${midX} ${midY} ${point.x} ${point.y}`} />
+        })}
+      </g>
+      {linked.map(({ slug, point, anchor, dx, dy }) => (
+        <g key={`${slug}-pin`}>
+          <circle cx={point.x} cy={point.y} r={6} className="khm-dia-city" />
+          <text x={point.x + dx} y={point.y + dy} textAnchor={anchor} className="khm-dia-label">{point.name}</text>
+        </g>
+      ))}
+      <circle cx={ONLINE_HUB.x} cy={ONLINE_HUB.y} r={12} className="khm-dia-pulse" />
+      <circle cx={ONLINE_HUB.x} cy={ONLINE_HUB.y} r={11} className="khm-dia-home" />
+      <text x={ONLINE_HUB.x} y={ONLINE_HUB.y + 32} textAnchor="middle" className="khm-dia-home-label">{home}</text>
+    </svg>
   )
 }

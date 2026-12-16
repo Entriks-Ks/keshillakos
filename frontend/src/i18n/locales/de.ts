@@ -3414,7 +3414,24 @@ const de = {
       "trustBigMuted": "Wo immer du bist.",
       "askLabel": "Deine Frage",
       "askPlaceholder": "z. B. Welche Unterlagen brauche ich für eine Erbschaft?",
-      "askBtn": "Assistent fragen"
+      "askBtn": "Assistent fragen",
+      "titleLead": "Die richtige Beratung –",
+      "titlePre": "für",
+      "titleWords": "jedes Anliegen.|jeden Vertrag.|jede Gründung.|jedes Erbe.|jede Steuer.",
+      "modesLabel": "Art der Suche",
+      "tabSearch": "Direkt suchen",
+      "tabAi": "Mit KI beschreiben",
+      "catPopular": "Am meisten gefragt",
+      "diaKicker": "Kosovo & Diaspora",
+      "diaTitle": "Das Anliegen ist im Kosovo.",
+      "diaTitleAccent": "Du bist, wo du bist.",
+      "diaText": "Vollmachten, Erbschaft, Immobilien oder Gründung: Viele Fachleute beraten per Video und schicken Dokumente digital. Keine Reise, kein Urlaubstag.",
+      "diaBtn": "Fachleute ansehen",
+      "diaGuides": "Praktische Ratgeber",
+      "diaMapLabel": "Karte des Kosovo: Fachleute in den großen Städten, online erreichbar",
+      "diaHome": "Online",
+      "ctaAiKicker": "KI-Assistent",
+      "ctaProKicker": "Für Fachleute"
     }
   },
 }
